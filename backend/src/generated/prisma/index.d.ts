@@ -4583,7 +4583,7 @@ export namespace Prisma {
     userId: string | null
     tokenHash: string | null
     familyId: string | null
-    expiresAt: string | null
+    expiresAt: Date | null
     createdAt: Date | null
     revokedAt: Date | null
   }
@@ -4593,7 +4593,7 @@ export namespace Prisma {
     userId: string | null
     tokenHash: string | null
     familyId: string | null
-    expiresAt: string | null
+    expiresAt: Date | null
     createdAt: Date | null
     revokedAt: Date | null
   }
@@ -4718,7 +4718,7 @@ export namespace Prisma {
     userId: string
     tokenHash: string
     familyId: string
-    expiresAt: string
+    expiresAt: Date
     createdAt: Date
     revokedAt: Date | null
     _count: RefreshTokenCountAggregateOutputType | null
@@ -4804,7 +4804,7 @@ export namespace Prisma {
       userId: string
       tokenHash: string
       familyId: string
-      expiresAt: string
+      expiresAt: Date
       createdAt: Date
       revokedAt: Date | null
     }, ExtArgs["result"]["refreshToken"]>
@@ -5235,7 +5235,7 @@ export namespace Prisma {
     readonly userId: FieldRef<"RefreshToken", 'String'>
     readonly tokenHash: FieldRef<"RefreshToken", 'String'>
     readonly familyId: FieldRef<"RefreshToken", 'String'>
-    readonly expiresAt: FieldRef<"RefreshToken", 'String'>
+    readonly expiresAt: FieldRef<"RefreshToken", 'DateTime'>
     readonly createdAt: FieldRef<"RefreshToken", 'DateTime'>
     readonly revokedAt: FieldRef<"RefreshToken", 'DateTime'>
   }
@@ -6030,7 +6030,7 @@ export namespace Prisma {
     userId?: StringFilter<"RefreshToken"> | string
     tokenHash?: StringFilter<"RefreshToken"> | string
     familyId?: StringFilter<"RefreshToken"> | string
-    expiresAt?: StringFilter<"RefreshToken"> | string
+    expiresAt?: DateTimeFilter<"RefreshToken"> | Date | string
     createdAt?: DateTimeFilter<"RefreshToken"> | Date | string
     revokedAt?: DateTimeNullableFilter<"RefreshToken"> | Date | string | null
     user?: XOR<UserScalarRelationFilter, UserWhereInput>
@@ -6055,7 +6055,7 @@ export namespace Prisma {
     NOT?: RefreshTokenWhereInput | RefreshTokenWhereInput[]
     userId?: StringFilter<"RefreshToken"> | string
     familyId?: StringFilter<"RefreshToken"> | string
-    expiresAt?: StringFilter<"RefreshToken"> | string
+    expiresAt?: DateTimeFilter<"RefreshToken"> | Date | string
     createdAt?: DateTimeFilter<"RefreshToken"> | Date | string
     revokedAt?: DateTimeNullableFilter<"RefreshToken"> | Date | string | null
     user?: XOR<UserScalarRelationFilter, UserWhereInput>
@@ -6082,7 +6082,7 @@ export namespace Prisma {
     userId?: StringWithAggregatesFilter<"RefreshToken"> | string
     tokenHash?: StringWithAggregatesFilter<"RefreshToken"> | string
     familyId?: StringWithAggregatesFilter<"RefreshToken"> | string
-    expiresAt?: StringWithAggregatesFilter<"RefreshToken"> | string
+    expiresAt?: DateTimeWithAggregatesFilter<"RefreshToken"> | Date | string
     createdAt?: DateTimeWithAggregatesFilter<"RefreshToken"> | Date | string
     revokedAt?: DateTimeNullableWithAggregatesFilter<"RefreshToken"> | Date | string | null
   }
@@ -6297,7 +6297,7 @@ export namespace Prisma {
     id?: string
     tokenHash: string
     familyId: string
-    expiresAt: string
+    expiresAt: Date | string
     createdAt?: Date | string
     revokedAt?: Date | string | null
     user: UserCreateNestedOneWithoutRefreshTokensInput
@@ -6308,7 +6308,7 @@ export namespace Prisma {
     userId: string
     tokenHash: string
     familyId: string
-    expiresAt: string
+    expiresAt: Date | string
     createdAt?: Date | string
     revokedAt?: Date | string | null
   }
@@ -6317,7 +6317,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     tokenHash?: StringFieldUpdateOperationsInput | string
     familyId?: StringFieldUpdateOperationsInput | string
-    expiresAt?: StringFieldUpdateOperationsInput | string
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     revokedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     user?: UserUpdateOneRequiredWithoutRefreshTokensNestedInput
@@ -6328,7 +6328,7 @@ export namespace Prisma {
     userId?: StringFieldUpdateOperationsInput | string
     tokenHash?: StringFieldUpdateOperationsInput | string
     familyId?: StringFieldUpdateOperationsInput | string
-    expiresAt?: StringFieldUpdateOperationsInput | string
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     revokedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
@@ -6338,7 +6338,7 @@ export namespace Prisma {
     userId: string
     tokenHash: string
     familyId: string
-    expiresAt: string
+    expiresAt: Date | string
     createdAt?: Date | string
     revokedAt?: Date | string | null
   }
@@ -6347,7 +6347,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     tokenHash?: StringFieldUpdateOperationsInput | string
     familyId?: StringFieldUpdateOperationsInput | string
-    expiresAt?: StringFieldUpdateOperationsInput | string
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     revokedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
@@ -6357,7 +6357,7 @@ export namespace Prisma {
     userId?: StringFieldUpdateOperationsInput | string
     tokenHash?: StringFieldUpdateOperationsInput | string
     familyId?: StringFieldUpdateOperationsInput | string
-    expiresAt?: StringFieldUpdateOperationsInput | string
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     revokedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
@@ -7086,7 +7086,7 @@ export namespace Prisma {
     id?: string
     tokenHash: string
     familyId: string
-    expiresAt: string
+    expiresAt: Date | string
     createdAt?: Date | string
     revokedAt?: Date | string | null
   }
@@ -7095,7 +7095,7 @@ export namespace Prisma {
     id?: string
     tokenHash: string
     familyId: string
-    expiresAt: string
+    expiresAt: Date | string
     createdAt?: Date | string
     revokedAt?: Date | string | null
   }
@@ -7162,7 +7162,7 @@ export namespace Prisma {
     userId?: StringFilter<"RefreshToken"> | string
     tokenHash?: StringFilter<"RefreshToken"> | string
     familyId?: StringFilter<"RefreshToken"> | string
-    expiresAt?: StringFilter<"RefreshToken"> | string
+    expiresAt?: DateTimeFilter<"RefreshToken"> | Date | string
     createdAt?: DateTimeFilter<"RefreshToken"> | Date | string
     revokedAt?: DateTimeNullableFilter<"RefreshToken"> | Date | string | null
   }
@@ -7397,7 +7397,7 @@ export namespace Prisma {
     id?: string
     tokenHash: string
     familyId: string
-    expiresAt: string
+    expiresAt: Date | string
     createdAt?: Date | string
     revokedAt?: Date | string | null
   }
@@ -7430,7 +7430,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     tokenHash?: StringFieldUpdateOperationsInput | string
     familyId?: StringFieldUpdateOperationsInput | string
-    expiresAt?: StringFieldUpdateOperationsInput | string
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     revokedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
@@ -7439,7 +7439,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     tokenHash?: StringFieldUpdateOperationsInput | string
     familyId?: StringFieldUpdateOperationsInput | string
-    expiresAt?: StringFieldUpdateOperationsInput | string
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     revokedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
@@ -7448,7 +7448,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     tokenHash?: StringFieldUpdateOperationsInput | string
     familyId?: StringFieldUpdateOperationsInput | string
-    expiresAt?: StringFieldUpdateOperationsInput | string
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     revokedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
