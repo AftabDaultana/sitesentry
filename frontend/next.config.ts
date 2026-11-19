@@ -1,5 +1,7 @@
 import type { NextConfig } from "next";
 
+const devHost = process.env.DEV_ORIGIN_HOST;
+
 const nextConfig: NextConfig = {
   /* config options here */
   turbopack: {
@@ -10,6 +12,7 @@ const nextConfig: NextConfig = {
       },
     },
   },
+  allowedDevOrigins: devHost ? [devHost] : [],
 };
 
 export default nextConfig;
