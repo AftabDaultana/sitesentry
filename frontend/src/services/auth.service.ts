@@ -2,7 +2,7 @@ import { isAxiosError } from "axios";
 import { api } from "./api";
 
 export interface RegisterPayload {
-  eamil: string;
+  email: string;
   password: string;
   name: string;
   organizationName: string;

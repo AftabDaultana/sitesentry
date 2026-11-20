@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Input } from "../ui/Input";
 import { Button } from "../ui/Button";
 import { authService, getApiErrorMessage } from "@/services/auth.service";
+import { useAuth } from "@/hooks/useAuth";
 
 type AuthMode = "login" | "register" | "forgot-password";
 
@@ -25,6 +26,8 @@ export function AuthForm({
   const [name, setName] = useState("");
   const [password, setPassword] = useState("");
   const [organizationName, setOrganizationName] = useState("");
+
+  const { refreshUser } = useAuth();
 
   const [errors, setErrors] = useState<{
     email?: string;
@@ -95,15 +98,17 @@ export function AuthForm({
           email: trimmedEmail,
           password,
         });
+        await refreshUser();
         router.push(redirectTo);
         router.refresh();
       } else if (mode === "register") {
         await authService.register({
           name: name.trim(),
-          eamil: trimmedEmail,
+          email: trimmedEmail,
           password,
           organizationName: organizationName.trim(),
         });
+        await refreshUser();
         router.push(redirectTo);
         router.refresh();
       } else if (mode === "forgot-password") {
