@@ -33,6 +33,11 @@ export type OrganizationMember = $Result.DefaultSelection<Prisma.$OrganizationMe
  * 
  */
 export type RefreshToken = $Result.DefaultSelection<Prisma.$RefreshTokenPayload>
+/**
+ * Model DiscoveryCampaign
+ * 
+ */
+export type DiscoveryCampaign = $Result.DefaultSelection<Prisma.$DiscoveryCampaignPayload>
 
 /**
  * Enums
@@ -46,6 +51,14 @@ export namespace $Enums {
 export type UserRole = (typeof UserRole)[keyof typeof UserRole]
 
 
+export const UserStatus: {
+  ACTIVE: 'ACTIVE',
+  INACTIVE: 'INACTIVE'
+};
+
+export type UserStatus = (typeof UserStatus)[keyof typeof UserStatus]
+
+
 export const OrganizationRole: {
   OWNER: 'OWNER',
   ADMIN: 'ADMIN',
@@ -54,15 +67,34 @@ export const OrganizationRole: {
 
 export type OrganizationRole = (typeof OrganizationRole)[keyof typeof OrganizationRole]
 
+
+export const CampaignStatus: {
+  DRAFT: 'DRAFT',
+  RUNNING: 'RUNNING',
+  COMPLETED: 'COMPLETED',
+  PAUSED: 'PAUSED',
+  FAILED: 'FAILED'
+};
+
+export type CampaignStatus = (typeof CampaignStatus)[keyof typeof CampaignStatus]
+
 }
 
 export type UserRole = $Enums.UserRole
 
 export const UserRole: typeof $Enums.UserRole
 
+export type UserStatus = $Enums.UserStatus
+
+export const UserStatus: typeof $Enums.UserStatus
+
 export type OrganizationRole = $Enums.OrganizationRole
 
 export const OrganizationRole: typeof $Enums.OrganizationRole
+
+export type CampaignStatus = $Enums.CampaignStatus
+
+export const CampaignStatus: typeof $Enums.CampaignStatus
 
 /**
  * ##  Prisma Client ʲˢ
@@ -224,6 +256,16 @@ export class PrismaClient<
     * ```
     */
   get refreshToken(): Prisma.RefreshTokenDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.discoveryCampaign`: Exposes CRUD operations for the **DiscoveryCampaign** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more DiscoveryCampaigns
+    * const discoveryCampaigns = await prisma.discoveryCampaign.findMany()
+    * ```
+    */
+  get discoveryCampaign(): Prisma.DiscoveryCampaignDelegate<ExtArgs, ClientOptions>;
 }
 
 export namespace Prisma {
@@ -674,7 +716,8 @@ export namespace Prisma {
     User: 'User',
     Organization: 'Organization',
     OrganizationMember: 'OrganizationMember',
-    RefreshToken: 'RefreshToken'
+    RefreshToken: 'RefreshToken',
+    DiscoveryCampaign: 'DiscoveryCampaign'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -690,7 +733,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "organization" | "organizationMember" | "refreshToken"
+      modelProps: "user" | "organization" | "organizationMember" | "refreshToken" | "discoveryCampaign"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -990,6 +1033,80 @@ export namespace Prisma {
           }
         }
       }
+      DiscoveryCampaign: {
+        payload: Prisma.$DiscoveryCampaignPayload<ExtArgs>
+        fields: Prisma.DiscoveryCampaignFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.DiscoveryCampaignFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DiscoveryCampaignPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.DiscoveryCampaignFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DiscoveryCampaignPayload>
+          }
+          findFirst: {
+            args: Prisma.DiscoveryCampaignFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DiscoveryCampaignPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.DiscoveryCampaignFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DiscoveryCampaignPayload>
+          }
+          findMany: {
+            args: Prisma.DiscoveryCampaignFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DiscoveryCampaignPayload>[]
+          }
+          create: {
+            args: Prisma.DiscoveryCampaignCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DiscoveryCampaignPayload>
+          }
+          createMany: {
+            args: Prisma.DiscoveryCampaignCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.DiscoveryCampaignCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DiscoveryCampaignPayload>[]
+          }
+          delete: {
+            args: Prisma.DiscoveryCampaignDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DiscoveryCampaignPayload>
+          }
+          update: {
+            args: Prisma.DiscoveryCampaignUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DiscoveryCampaignPayload>
+          }
+          deleteMany: {
+            args: Prisma.DiscoveryCampaignDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.DiscoveryCampaignUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.DiscoveryCampaignUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DiscoveryCampaignPayload>[]
+          }
+          upsert: {
+            args: Prisma.DiscoveryCampaignUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DiscoveryCampaignPayload>
+          }
+          aggregate: {
+            args: Prisma.DiscoveryCampaignAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateDiscoveryCampaign>
+          }
+          groupBy: {
+            args: Prisma.DiscoveryCampaignGroupByArgs<ExtArgs>
+            result: $Utils.Optional<DiscoveryCampaignGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.DiscoveryCampaignCountArgs<ExtArgs>
+            result: $Utils.Optional<DiscoveryCampaignCountAggregateOutputType> | number
+          }
+        }
+      }
     }
   } & {
     other: {
@@ -1117,6 +1234,7 @@ export namespace Prisma {
     organization?: OrganizationOmit
     organizationMember?: OrganizationMemberOmit
     refreshToken?: RefreshTokenOmit
+    discoveryCampaign?: DiscoveryCampaignOmit
   }
 
   /* Types for Logging */
@@ -1199,11 +1317,13 @@ export namespace Prisma {
   export type UserCountOutputType = {
     memberships: number
     refreshTokens: number
+    createdCampaigns: number
   }
 
   export type UserCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     memberships?: boolean | UserCountOutputTypeCountMembershipsArgs
     refreshTokens?: boolean | UserCountOutputTypeCountRefreshTokensArgs
+    createdCampaigns?: boolean | UserCountOutputTypeCountCreatedCampaignsArgs
   }
 
   // Custom InputTypes
@@ -1231,6 +1351,13 @@ export namespace Prisma {
     where?: RefreshTokenWhereInput
   }
 
+  /**
+   * UserCountOutputType without action
+   */
+  export type UserCountOutputTypeCountCreatedCampaignsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: DiscoveryCampaignWhereInput
+  }
+
 
   /**
    * Count Type OrganizationCountOutputType
@@ -1238,10 +1365,12 @@ export namespace Prisma {
 
   export type OrganizationCountOutputType = {
     members: number
+    discoveryCampaigns: number
   }
 
   export type OrganizationCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     members?: boolean | OrganizationCountOutputTypeCountMembersArgs
+    discoveryCampaigns?: boolean | OrganizationCountOutputTypeCountDiscoveryCampaignsArgs
   }
 
   // Custom InputTypes
@@ -1260,6 +1389,13 @@ export namespace Prisma {
    */
   export type OrganizationCountOutputTypeCountMembersArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: OrganizationMemberWhereInput
+  }
+
+  /**
+   * OrganizationCountOutputType without action
+   */
+  export type OrganizationCountOutputTypeCountDiscoveryCampaignsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: DiscoveryCampaignWhereInput
   }
 
 
@@ -1283,6 +1419,7 @@ export namespace Prisma {
     passwordHash: string | null
     name: string | null
     role: $Enums.UserRole | null
+    status: $Enums.UserStatus | null
     isEmailVerified: boolean | null
     createdAt: Date | null
     updatedAt: Date | null
@@ -1294,6 +1431,7 @@ export namespace Prisma {
     passwordHash: string | null
     name: string | null
     role: $Enums.UserRole | null
+    status: $Enums.UserStatus | null
     isEmailVerified: boolean | null
     createdAt: Date | null
     updatedAt: Date | null
@@ -1305,6 +1443,7 @@ export namespace Prisma {
     passwordHash: number
     name: number
     role: number
+    status: number
     isEmailVerified: number
     createdAt: number
     updatedAt: number
@@ -1318,6 +1457,7 @@ export namespace Prisma {
     passwordHash?: true
     name?: true
     role?: true
+    status?: true
     isEmailVerified?: true
     createdAt?: true
     updatedAt?: true
@@ -1329,6 +1469,7 @@ export namespace Prisma {
     passwordHash?: true
     name?: true
     role?: true
+    status?: true
     isEmailVerified?: true
     createdAt?: true
     updatedAt?: true
@@ -1340,6 +1481,7 @@ export namespace Prisma {
     passwordHash?: true
     name?: true
     role?: true
+    status?: true
     isEmailVerified?: true
     createdAt?: true
     updatedAt?: true
@@ -1424,6 +1566,7 @@ export namespace Prisma {
     passwordHash: string
     name: string | null
     role: $Enums.UserRole
+    status: $Enums.UserStatus
     isEmailVerified: boolean
     createdAt: Date
     updatedAt: Date
@@ -1452,11 +1595,13 @@ export namespace Prisma {
     passwordHash?: boolean
     name?: boolean
     role?: boolean
+    status?: boolean
     isEmailVerified?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     memberships?: boolean | User$membershipsArgs<ExtArgs>
     refreshTokens?: boolean | User$refreshTokensArgs<ExtArgs>
+    createdCampaigns?: boolean | User$createdCampaignsArgs<ExtArgs>
     _count?: boolean | UserCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["user"]>
 
@@ -1466,6 +1611,7 @@ export namespace Prisma {
     passwordHash?: boolean
     name?: boolean
     role?: boolean
+    status?: boolean
     isEmailVerified?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -1477,6 +1623,7 @@ export namespace Prisma {
     passwordHash?: boolean
     name?: boolean
     role?: boolean
+    status?: boolean
     isEmailVerified?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -1488,15 +1635,17 @@ export namespace Prisma {
     passwordHash?: boolean
     name?: boolean
     role?: boolean
+    status?: boolean
     isEmailVerified?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type UserOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "email" | "passwordHash" | "name" | "role" | "isEmailVerified" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
+  export type UserOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "email" | "passwordHash" | "name" | "role" | "status" | "isEmailVerified" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
   export type UserInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     memberships?: boolean | User$membershipsArgs<ExtArgs>
     refreshTokens?: boolean | User$refreshTokensArgs<ExtArgs>
+    createdCampaigns?: boolean | User$createdCampaignsArgs<ExtArgs>
     _count?: boolean | UserCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type UserIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
@@ -1507,6 +1656,7 @@ export namespace Prisma {
     objects: {
       memberships: Prisma.$OrganizationMemberPayload<ExtArgs>[]
       refreshTokens: Prisma.$RefreshTokenPayload<ExtArgs>[]
+      createdCampaigns: Prisma.$DiscoveryCampaignPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -1514,6 +1664,7 @@ export namespace Prisma {
       passwordHash: string
       name: string | null
       role: $Enums.UserRole
+      status: $Enums.UserStatus
       isEmailVerified: boolean
       createdAt: Date
       updatedAt: Date
@@ -1913,6 +2064,7 @@ export namespace Prisma {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     memberships<T extends User$membershipsArgs<ExtArgs> = {}>(args?: Subset<T, User$membershipsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$OrganizationMemberPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     refreshTokens<T extends User$refreshTokensArgs<ExtArgs> = {}>(args?: Subset<T, User$refreshTokensArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RefreshTokenPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    createdCampaigns<T extends User$createdCampaignsArgs<ExtArgs> = {}>(args?: Subset<T, User$createdCampaignsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DiscoveryCampaignPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1947,6 +2099,7 @@ export namespace Prisma {
     readonly passwordHash: FieldRef<"User", 'String'>
     readonly name: FieldRef<"User", 'String'>
     readonly role: FieldRef<"User", 'UserRole'>
+    readonly status: FieldRef<"User", 'UserStatus'>
     readonly isEmailVerified: FieldRef<"User", 'Boolean'>
     readonly createdAt: FieldRef<"User", 'DateTime'>
     readonly updatedAt: FieldRef<"User", 'DateTime'>
@@ -2391,6 +2544,30 @@ export namespace Prisma {
   }
 
   /**
+   * User.createdCampaigns
+   */
+  export type User$createdCampaignsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DiscoveryCampaign
+     */
+    select?: DiscoveryCampaignSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DiscoveryCampaign
+     */
+    omit?: DiscoveryCampaignOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DiscoveryCampaignInclude<ExtArgs> | null
+    where?: DiscoveryCampaignWhereInput
+    orderBy?: DiscoveryCampaignOrderByWithRelationInput | DiscoveryCampaignOrderByWithRelationInput[]
+    cursor?: DiscoveryCampaignWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: DiscoveryCampaignScalarFieldEnum | DiscoveryCampaignScalarFieldEnum[]
+  }
+
+  /**
    * User without action
    */
   export type UserDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -2574,6 +2751,7 @@ export namespace Prisma {
     createdAt?: boolean
     updatedAt?: boolean
     members?: boolean | Organization$membersArgs<ExtArgs>
+    discoveryCampaigns?: boolean | Organization$discoveryCampaignsArgs<ExtArgs>
     _count?: boolean | OrganizationCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["organization"]>
 
@@ -2604,6 +2782,7 @@ export namespace Prisma {
   export type OrganizationOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "slug" | "createdAt" | "updatedAt", ExtArgs["result"]["organization"]>
   export type OrganizationInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     members?: boolean | Organization$membersArgs<ExtArgs>
+    discoveryCampaigns?: boolean | Organization$discoveryCampaignsArgs<ExtArgs>
     _count?: boolean | OrganizationCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type OrganizationIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
@@ -2613,6 +2792,7 @@ export namespace Prisma {
     name: "Organization"
     objects: {
       members: Prisma.$OrganizationMemberPayload<ExtArgs>[]
+      discoveryCampaigns: Prisma.$DiscoveryCampaignPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -3015,6 +3195,7 @@ export namespace Prisma {
   export interface Prisma__OrganizationClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     members<T extends Organization$membersArgs<ExtArgs> = {}>(args?: Subset<T, Organization$membersArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$OrganizationMemberPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    discoveryCampaigns<T extends Organization$discoveryCampaignsArgs<ExtArgs> = {}>(args?: Subset<T, Organization$discoveryCampaignsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DiscoveryCampaignPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -3463,6 +3644,30 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: OrganizationMemberScalarFieldEnum | OrganizationMemberScalarFieldEnum[]
+  }
+
+  /**
+   * Organization.discoveryCampaigns
+   */
+  export type Organization$discoveryCampaignsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DiscoveryCampaign
+     */
+    select?: DiscoveryCampaignSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DiscoveryCampaign
+     */
+    omit?: DiscoveryCampaignOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DiscoveryCampaignInclude<ExtArgs> | null
+    where?: DiscoveryCampaignWhereInput
+    orderBy?: DiscoveryCampaignOrderByWithRelationInput | DiscoveryCampaignOrderByWithRelationInput[]
+    cursor?: DiscoveryCampaignWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: DiscoveryCampaignScalarFieldEnum | DiscoveryCampaignScalarFieldEnum[]
   }
 
   /**
@@ -5658,6 +5863,1208 @@ export namespace Prisma {
 
 
   /**
+   * Model DiscoveryCampaign
+   */
+
+  export type AggregateDiscoveryCampaign = {
+    _count: DiscoveryCampaignCountAggregateOutputType | null
+    _avg: DiscoveryCampaignAvgAggregateOutputType | null
+    _sum: DiscoveryCampaignSumAggregateOutputType | null
+    _min: DiscoveryCampaignMinAggregateOutputType | null
+    _max: DiscoveryCampaignMaxAggregateOutputType | null
+  }
+
+  export type DiscoveryCampaignAvgAggregateOutputType = {
+    maxResults: number | null
+  }
+
+  export type DiscoveryCampaignSumAggregateOutputType = {
+    maxResults: number | null
+  }
+
+  export type DiscoveryCampaignMinAggregateOutputType = {
+    id: string | null
+    organizationId: string | null
+    createdById: string | null
+    name: string | null
+    query: string | null
+    location: string | null
+    niche: string | null
+    maxResults: number | null
+    status: $Enums.CampaignStatus | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type DiscoveryCampaignMaxAggregateOutputType = {
+    id: string | null
+    organizationId: string | null
+    createdById: string | null
+    name: string | null
+    query: string | null
+    location: string | null
+    niche: string | null
+    maxResults: number | null
+    status: $Enums.CampaignStatus | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type DiscoveryCampaignCountAggregateOutputType = {
+    id: number
+    organizationId: number
+    createdById: number
+    name: number
+    query: number
+    location: number
+    niche: number
+    maxResults: number
+    status: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type DiscoveryCampaignAvgAggregateInputType = {
+    maxResults?: true
+  }
+
+  export type DiscoveryCampaignSumAggregateInputType = {
+    maxResults?: true
+  }
+
+  export type DiscoveryCampaignMinAggregateInputType = {
+    id?: true
+    organizationId?: true
+    createdById?: true
+    name?: true
+    query?: true
+    location?: true
+    niche?: true
+    maxResults?: true
+    status?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type DiscoveryCampaignMaxAggregateInputType = {
+    id?: true
+    organizationId?: true
+    createdById?: true
+    name?: true
+    query?: true
+    location?: true
+    niche?: true
+    maxResults?: true
+    status?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type DiscoveryCampaignCountAggregateInputType = {
+    id?: true
+    organizationId?: true
+    createdById?: true
+    name?: true
+    query?: true
+    location?: true
+    niche?: true
+    maxResults?: true
+    status?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type DiscoveryCampaignAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which DiscoveryCampaign to aggregate.
+     */
+    where?: DiscoveryCampaignWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of DiscoveryCampaigns to fetch.
+     */
+    orderBy?: DiscoveryCampaignOrderByWithRelationInput | DiscoveryCampaignOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: DiscoveryCampaignWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` DiscoveryCampaigns from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` DiscoveryCampaigns.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned DiscoveryCampaigns
+    **/
+    _count?: true | DiscoveryCampaignCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: DiscoveryCampaignAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: DiscoveryCampaignSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: DiscoveryCampaignMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: DiscoveryCampaignMaxAggregateInputType
+  }
+
+  export type GetDiscoveryCampaignAggregateType<T extends DiscoveryCampaignAggregateArgs> = {
+        [P in keyof T & keyof AggregateDiscoveryCampaign]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateDiscoveryCampaign[P]>
+      : GetScalarType<T[P], AggregateDiscoveryCampaign[P]>
+  }
+
+
+
+
+  export type DiscoveryCampaignGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: DiscoveryCampaignWhereInput
+    orderBy?: DiscoveryCampaignOrderByWithAggregationInput | DiscoveryCampaignOrderByWithAggregationInput[]
+    by: DiscoveryCampaignScalarFieldEnum[] | DiscoveryCampaignScalarFieldEnum
+    having?: DiscoveryCampaignScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: DiscoveryCampaignCountAggregateInputType | true
+    _avg?: DiscoveryCampaignAvgAggregateInputType
+    _sum?: DiscoveryCampaignSumAggregateInputType
+    _min?: DiscoveryCampaignMinAggregateInputType
+    _max?: DiscoveryCampaignMaxAggregateInputType
+  }
+
+  export type DiscoveryCampaignGroupByOutputType = {
+    id: string
+    organizationId: string
+    createdById: string | null
+    name: string
+    query: string
+    location: string | null
+    niche: string | null
+    maxResults: number
+    status: $Enums.CampaignStatus
+    createdAt: Date
+    updatedAt: Date
+    _count: DiscoveryCampaignCountAggregateOutputType | null
+    _avg: DiscoveryCampaignAvgAggregateOutputType | null
+    _sum: DiscoveryCampaignSumAggregateOutputType | null
+    _min: DiscoveryCampaignMinAggregateOutputType | null
+    _max: DiscoveryCampaignMaxAggregateOutputType | null
+  }
+
+  type GetDiscoveryCampaignGroupByPayload<T extends DiscoveryCampaignGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<DiscoveryCampaignGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof DiscoveryCampaignGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], DiscoveryCampaignGroupByOutputType[P]>
+            : GetScalarType<T[P], DiscoveryCampaignGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type DiscoveryCampaignSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    organizationId?: boolean
+    createdById?: boolean
+    name?: boolean
+    query?: boolean
+    location?: boolean
+    niche?: boolean
+    maxResults?: boolean
+    status?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    organization?: boolean | OrganizationDefaultArgs<ExtArgs>
+    createdBy?: boolean | DiscoveryCampaign$createdByArgs<ExtArgs>
+  }, ExtArgs["result"]["discoveryCampaign"]>
+
+  export type DiscoveryCampaignSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    organizationId?: boolean
+    createdById?: boolean
+    name?: boolean
+    query?: boolean
+    location?: boolean
+    niche?: boolean
+    maxResults?: boolean
+    status?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    organization?: boolean | OrganizationDefaultArgs<ExtArgs>
+    createdBy?: boolean | DiscoveryCampaign$createdByArgs<ExtArgs>
+  }, ExtArgs["result"]["discoveryCampaign"]>
+
+  export type DiscoveryCampaignSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    organizationId?: boolean
+    createdById?: boolean
+    name?: boolean
+    query?: boolean
+    location?: boolean
+    niche?: boolean
+    maxResults?: boolean
+    status?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    organization?: boolean | OrganizationDefaultArgs<ExtArgs>
+    createdBy?: boolean | DiscoveryCampaign$createdByArgs<ExtArgs>
+  }, ExtArgs["result"]["discoveryCampaign"]>
+
+  export type DiscoveryCampaignSelectScalar = {
+    id?: boolean
+    organizationId?: boolean
+    createdById?: boolean
+    name?: boolean
+    query?: boolean
+    location?: boolean
+    niche?: boolean
+    maxResults?: boolean
+    status?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type DiscoveryCampaignOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "organizationId" | "createdById" | "name" | "query" | "location" | "niche" | "maxResults" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["discoveryCampaign"]>
+  export type DiscoveryCampaignInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    organization?: boolean | OrganizationDefaultArgs<ExtArgs>
+    createdBy?: boolean | DiscoveryCampaign$createdByArgs<ExtArgs>
+  }
+  export type DiscoveryCampaignIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    organization?: boolean | OrganizationDefaultArgs<ExtArgs>
+    createdBy?: boolean | DiscoveryCampaign$createdByArgs<ExtArgs>
+  }
+  export type DiscoveryCampaignIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    organization?: boolean | OrganizationDefaultArgs<ExtArgs>
+    createdBy?: boolean | DiscoveryCampaign$createdByArgs<ExtArgs>
+  }
+
+  export type $DiscoveryCampaignPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "DiscoveryCampaign"
+    objects: {
+      organization: Prisma.$OrganizationPayload<ExtArgs>
+      createdBy: Prisma.$UserPayload<ExtArgs> | null
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      organizationId: string
+      createdById: string | null
+      name: string
+      query: string
+      location: string | null
+      niche: string | null
+      maxResults: number
+      status: $Enums.CampaignStatus
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["discoveryCampaign"]>
+    composites: {}
+  }
+
+  type DiscoveryCampaignGetPayload<S extends boolean | null | undefined | DiscoveryCampaignDefaultArgs> = $Result.GetResult<Prisma.$DiscoveryCampaignPayload, S>
+
+  type DiscoveryCampaignCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<DiscoveryCampaignFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: DiscoveryCampaignCountAggregateInputType | true
+    }
+
+  export interface DiscoveryCampaignDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['DiscoveryCampaign'], meta: { name: 'DiscoveryCampaign' } }
+    /**
+     * Find zero or one DiscoveryCampaign that matches the filter.
+     * @param {DiscoveryCampaignFindUniqueArgs} args - Arguments to find a DiscoveryCampaign
+     * @example
+     * // Get one DiscoveryCampaign
+     * const discoveryCampaign = await prisma.discoveryCampaign.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends DiscoveryCampaignFindUniqueArgs>(args: SelectSubset<T, DiscoveryCampaignFindUniqueArgs<ExtArgs>>): Prisma__DiscoveryCampaignClient<$Result.GetResult<Prisma.$DiscoveryCampaignPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one DiscoveryCampaign that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {DiscoveryCampaignFindUniqueOrThrowArgs} args - Arguments to find a DiscoveryCampaign
+     * @example
+     * // Get one DiscoveryCampaign
+     * const discoveryCampaign = await prisma.discoveryCampaign.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends DiscoveryCampaignFindUniqueOrThrowArgs>(args: SelectSubset<T, DiscoveryCampaignFindUniqueOrThrowArgs<ExtArgs>>): Prisma__DiscoveryCampaignClient<$Result.GetResult<Prisma.$DiscoveryCampaignPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first DiscoveryCampaign that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DiscoveryCampaignFindFirstArgs} args - Arguments to find a DiscoveryCampaign
+     * @example
+     * // Get one DiscoveryCampaign
+     * const discoveryCampaign = await prisma.discoveryCampaign.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends DiscoveryCampaignFindFirstArgs>(args?: SelectSubset<T, DiscoveryCampaignFindFirstArgs<ExtArgs>>): Prisma__DiscoveryCampaignClient<$Result.GetResult<Prisma.$DiscoveryCampaignPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first DiscoveryCampaign that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DiscoveryCampaignFindFirstOrThrowArgs} args - Arguments to find a DiscoveryCampaign
+     * @example
+     * // Get one DiscoveryCampaign
+     * const discoveryCampaign = await prisma.discoveryCampaign.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends DiscoveryCampaignFindFirstOrThrowArgs>(args?: SelectSubset<T, DiscoveryCampaignFindFirstOrThrowArgs<ExtArgs>>): Prisma__DiscoveryCampaignClient<$Result.GetResult<Prisma.$DiscoveryCampaignPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more DiscoveryCampaigns that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DiscoveryCampaignFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all DiscoveryCampaigns
+     * const discoveryCampaigns = await prisma.discoveryCampaign.findMany()
+     * 
+     * // Get first 10 DiscoveryCampaigns
+     * const discoveryCampaigns = await prisma.discoveryCampaign.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const discoveryCampaignWithIdOnly = await prisma.discoveryCampaign.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends DiscoveryCampaignFindManyArgs>(args?: SelectSubset<T, DiscoveryCampaignFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DiscoveryCampaignPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a DiscoveryCampaign.
+     * @param {DiscoveryCampaignCreateArgs} args - Arguments to create a DiscoveryCampaign.
+     * @example
+     * // Create one DiscoveryCampaign
+     * const DiscoveryCampaign = await prisma.discoveryCampaign.create({
+     *   data: {
+     *     // ... data to create a DiscoveryCampaign
+     *   }
+     * })
+     * 
+     */
+    create<T extends DiscoveryCampaignCreateArgs>(args: SelectSubset<T, DiscoveryCampaignCreateArgs<ExtArgs>>): Prisma__DiscoveryCampaignClient<$Result.GetResult<Prisma.$DiscoveryCampaignPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many DiscoveryCampaigns.
+     * @param {DiscoveryCampaignCreateManyArgs} args - Arguments to create many DiscoveryCampaigns.
+     * @example
+     * // Create many DiscoveryCampaigns
+     * const discoveryCampaign = await prisma.discoveryCampaign.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends DiscoveryCampaignCreateManyArgs>(args?: SelectSubset<T, DiscoveryCampaignCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many DiscoveryCampaigns and returns the data saved in the database.
+     * @param {DiscoveryCampaignCreateManyAndReturnArgs} args - Arguments to create many DiscoveryCampaigns.
+     * @example
+     * // Create many DiscoveryCampaigns
+     * const discoveryCampaign = await prisma.discoveryCampaign.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many DiscoveryCampaigns and only return the `id`
+     * const discoveryCampaignWithIdOnly = await prisma.discoveryCampaign.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends DiscoveryCampaignCreateManyAndReturnArgs>(args?: SelectSubset<T, DiscoveryCampaignCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DiscoveryCampaignPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a DiscoveryCampaign.
+     * @param {DiscoveryCampaignDeleteArgs} args - Arguments to delete one DiscoveryCampaign.
+     * @example
+     * // Delete one DiscoveryCampaign
+     * const DiscoveryCampaign = await prisma.discoveryCampaign.delete({
+     *   where: {
+     *     // ... filter to delete one DiscoveryCampaign
+     *   }
+     * })
+     * 
+     */
+    delete<T extends DiscoveryCampaignDeleteArgs>(args: SelectSubset<T, DiscoveryCampaignDeleteArgs<ExtArgs>>): Prisma__DiscoveryCampaignClient<$Result.GetResult<Prisma.$DiscoveryCampaignPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one DiscoveryCampaign.
+     * @param {DiscoveryCampaignUpdateArgs} args - Arguments to update one DiscoveryCampaign.
+     * @example
+     * // Update one DiscoveryCampaign
+     * const discoveryCampaign = await prisma.discoveryCampaign.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends DiscoveryCampaignUpdateArgs>(args: SelectSubset<T, DiscoveryCampaignUpdateArgs<ExtArgs>>): Prisma__DiscoveryCampaignClient<$Result.GetResult<Prisma.$DiscoveryCampaignPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more DiscoveryCampaigns.
+     * @param {DiscoveryCampaignDeleteManyArgs} args - Arguments to filter DiscoveryCampaigns to delete.
+     * @example
+     * // Delete a few DiscoveryCampaigns
+     * const { count } = await prisma.discoveryCampaign.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends DiscoveryCampaignDeleteManyArgs>(args?: SelectSubset<T, DiscoveryCampaignDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more DiscoveryCampaigns.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DiscoveryCampaignUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many DiscoveryCampaigns
+     * const discoveryCampaign = await prisma.discoveryCampaign.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends DiscoveryCampaignUpdateManyArgs>(args: SelectSubset<T, DiscoveryCampaignUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more DiscoveryCampaigns and returns the data updated in the database.
+     * @param {DiscoveryCampaignUpdateManyAndReturnArgs} args - Arguments to update many DiscoveryCampaigns.
+     * @example
+     * // Update many DiscoveryCampaigns
+     * const discoveryCampaign = await prisma.discoveryCampaign.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more DiscoveryCampaigns and only return the `id`
+     * const discoveryCampaignWithIdOnly = await prisma.discoveryCampaign.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends DiscoveryCampaignUpdateManyAndReturnArgs>(args: SelectSubset<T, DiscoveryCampaignUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DiscoveryCampaignPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one DiscoveryCampaign.
+     * @param {DiscoveryCampaignUpsertArgs} args - Arguments to update or create a DiscoveryCampaign.
+     * @example
+     * // Update or create a DiscoveryCampaign
+     * const discoveryCampaign = await prisma.discoveryCampaign.upsert({
+     *   create: {
+     *     // ... data to create a DiscoveryCampaign
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the DiscoveryCampaign we want to update
+     *   }
+     * })
+     */
+    upsert<T extends DiscoveryCampaignUpsertArgs>(args: SelectSubset<T, DiscoveryCampaignUpsertArgs<ExtArgs>>): Prisma__DiscoveryCampaignClient<$Result.GetResult<Prisma.$DiscoveryCampaignPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of DiscoveryCampaigns.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DiscoveryCampaignCountArgs} args - Arguments to filter DiscoveryCampaigns to count.
+     * @example
+     * // Count the number of DiscoveryCampaigns
+     * const count = await prisma.discoveryCampaign.count({
+     *   where: {
+     *     // ... the filter for the DiscoveryCampaigns we want to count
+     *   }
+     * })
+    **/
+    count<T extends DiscoveryCampaignCountArgs>(
+      args?: Subset<T, DiscoveryCampaignCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], DiscoveryCampaignCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a DiscoveryCampaign.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DiscoveryCampaignAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends DiscoveryCampaignAggregateArgs>(args: Subset<T, DiscoveryCampaignAggregateArgs>): Prisma.PrismaPromise<GetDiscoveryCampaignAggregateType<T>>
+
+    /**
+     * Group by DiscoveryCampaign.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DiscoveryCampaignGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends DiscoveryCampaignGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: DiscoveryCampaignGroupByArgs['orderBy'] }
+        : { orderBy?: DiscoveryCampaignGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, DiscoveryCampaignGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetDiscoveryCampaignGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the DiscoveryCampaign model
+   */
+  readonly fields: DiscoveryCampaignFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for DiscoveryCampaign.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__DiscoveryCampaignClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    organization<T extends OrganizationDefaultArgs<ExtArgs> = {}>(args?: Subset<T, OrganizationDefaultArgs<ExtArgs>>): Prisma__OrganizationClient<$Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    createdBy<T extends DiscoveryCampaign$createdByArgs<ExtArgs> = {}>(args?: Subset<T, DiscoveryCampaign$createdByArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the DiscoveryCampaign model
+   */
+  interface DiscoveryCampaignFieldRefs {
+    readonly id: FieldRef<"DiscoveryCampaign", 'String'>
+    readonly organizationId: FieldRef<"DiscoveryCampaign", 'String'>
+    readonly createdById: FieldRef<"DiscoveryCampaign", 'String'>
+    readonly name: FieldRef<"DiscoveryCampaign", 'String'>
+    readonly query: FieldRef<"DiscoveryCampaign", 'String'>
+    readonly location: FieldRef<"DiscoveryCampaign", 'String'>
+    readonly niche: FieldRef<"DiscoveryCampaign", 'String'>
+    readonly maxResults: FieldRef<"DiscoveryCampaign", 'Int'>
+    readonly status: FieldRef<"DiscoveryCampaign", 'CampaignStatus'>
+    readonly createdAt: FieldRef<"DiscoveryCampaign", 'DateTime'>
+    readonly updatedAt: FieldRef<"DiscoveryCampaign", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * DiscoveryCampaign findUnique
+   */
+  export type DiscoveryCampaignFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DiscoveryCampaign
+     */
+    select?: DiscoveryCampaignSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DiscoveryCampaign
+     */
+    omit?: DiscoveryCampaignOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DiscoveryCampaignInclude<ExtArgs> | null
+    /**
+     * Filter, which DiscoveryCampaign to fetch.
+     */
+    where: DiscoveryCampaignWhereUniqueInput
+  }
+
+  /**
+   * DiscoveryCampaign findUniqueOrThrow
+   */
+  export type DiscoveryCampaignFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DiscoveryCampaign
+     */
+    select?: DiscoveryCampaignSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DiscoveryCampaign
+     */
+    omit?: DiscoveryCampaignOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DiscoveryCampaignInclude<ExtArgs> | null
+    /**
+     * Filter, which DiscoveryCampaign to fetch.
+     */
+    where: DiscoveryCampaignWhereUniqueInput
+  }
+
+  /**
+   * DiscoveryCampaign findFirst
+   */
+  export type DiscoveryCampaignFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DiscoveryCampaign
+     */
+    select?: DiscoveryCampaignSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DiscoveryCampaign
+     */
+    omit?: DiscoveryCampaignOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DiscoveryCampaignInclude<ExtArgs> | null
+    /**
+     * Filter, which DiscoveryCampaign to fetch.
+     */
+    where?: DiscoveryCampaignWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of DiscoveryCampaigns to fetch.
+     */
+    orderBy?: DiscoveryCampaignOrderByWithRelationInput | DiscoveryCampaignOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for DiscoveryCampaigns.
+     */
+    cursor?: DiscoveryCampaignWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` DiscoveryCampaigns from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` DiscoveryCampaigns.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of DiscoveryCampaigns.
+     */
+    distinct?: DiscoveryCampaignScalarFieldEnum | DiscoveryCampaignScalarFieldEnum[]
+  }
+
+  /**
+   * DiscoveryCampaign findFirstOrThrow
+   */
+  export type DiscoveryCampaignFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DiscoveryCampaign
+     */
+    select?: DiscoveryCampaignSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DiscoveryCampaign
+     */
+    omit?: DiscoveryCampaignOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DiscoveryCampaignInclude<ExtArgs> | null
+    /**
+     * Filter, which DiscoveryCampaign to fetch.
+     */
+    where?: DiscoveryCampaignWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of DiscoveryCampaigns to fetch.
+     */
+    orderBy?: DiscoveryCampaignOrderByWithRelationInput | DiscoveryCampaignOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for DiscoveryCampaigns.
+     */
+    cursor?: DiscoveryCampaignWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` DiscoveryCampaigns from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` DiscoveryCampaigns.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of DiscoveryCampaigns.
+     */
+    distinct?: DiscoveryCampaignScalarFieldEnum | DiscoveryCampaignScalarFieldEnum[]
+  }
+
+  /**
+   * DiscoveryCampaign findMany
+   */
+  export type DiscoveryCampaignFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DiscoveryCampaign
+     */
+    select?: DiscoveryCampaignSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DiscoveryCampaign
+     */
+    omit?: DiscoveryCampaignOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DiscoveryCampaignInclude<ExtArgs> | null
+    /**
+     * Filter, which DiscoveryCampaigns to fetch.
+     */
+    where?: DiscoveryCampaignWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of DiscoveryCampaigns to fetch.
+     */
+    orderBy?: DiscoveryCampaignOrderByWithRelationInput | DiscoveryCampaignOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing DiscoveryCampaigns.
+     */
+    cursor?: DiscoveryCampaignWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` DiscoveryCampaigns from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` DiscoveryCampaigns.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of DiscoveryCampaigns.
+     */
+    distinct?: DiscoveryCampaignScalarFieldEnum | DiscoveryCampaignScalarFieldEnum[]
+  }
+
+  /**
+   * DiscoveryCampaign create
+   */
+  export type DiscoveryCampaignCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DiscoveryCampaign
+     */
+    select?: DiscoveryCampaignSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DiscoveryCampaign
+     */
+    omit?: DiscoveryCampaignOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DiscoveryCampaignInclude<ExtArgs> | null
+    /**
+     * The data needed to create a DiscoveryCampaign.
+     */
+    data: XOR<DiscoveryCampaignCreateInput, DiscoveryCampaignUncheckedCreateInput>
+  }
+
+  /**
+   * DiscoveryCampaign createMany
+   */
+  export type DiscoveryCampaignCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many DiscoveryCampaigns.
+     */
+    data: DiscoveryCampaignCreateManyInput | DiscoveryCampaignCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * DiscoveryCampaign createManyAndReturn
+   */
+  export type DiscoveryCampaignCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DiscoveryCampaign
+     */
+    select?: DiscoveryCampaignSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the DiscoveryCampaign
+     */
+    omit?: DiscoveryCampaignOmit<ExtArgs> | null
+    /**
+     * The data used to create many DiscoveryCampaigns.
+     */
+    data: DiscoveryCampaignCreateManyInput | DiscoveryCampaignCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DiscoveryCampaignIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * DiscoveryCampaign update
+   */
+  export type DiscoveryCampaignUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DiscoveryCampaign
+     */
+    select?: DiscoveryCampaignSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DiscoveryCampaign
+     */
+    omit?: DiscoveryCampaignOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DiscoveryCampaignInclude<ExtArgs> | null
+    /**
+     * The data needed to update a DiscoveryCampaign.
+     */
+    data: XOR<DiscoveryCampaignUpdateInput, DiscoveryCampaignUncheckedUpdateInput>
+    /**
+     * Choose, which DiscoveryCampaign to update.
+     */
+    where: DiscoveryCampaignWhereUniqueInput
+  }
+
+  /**
+   * DiscoveryCampaign updateMany
+   */
+  export type DiscoveryCampaignUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update DiscoveryCampaigns.
+     */
+    data: XOR<DiscoveryCampaignUpdateManyMutationInput, DiscoveryCampaignUncheckedUpdateManyInput>
+    /**
+     * Filter which DiscoveryCampaigns to update
+     */
+    where?: DiscoveryCampaignWhereInput
+    /**
+     * Limit how many DiscoveryCampaigns to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * DiscoveryCampaign updateManyAndReturn
+   */
+  export type DiscoveryCampaignUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DiscoveryCampaign
+     */
+    select?: DiscoveryCampaignSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the DiscoveryCampaign
+     */
+    omit?: DiscoveryCampaignOmit<ExtArgs> | null
+    /**
+     * The data used to update DiscoveryCampaigns.
+     */
+    data: XOR<DiscoveryCampaignUpdateManyMutationInput, DiscoveryCampaignUncheckedUpdateManyInput>
+    /**
+     * Filter which DiscoveryCampaigns to update
+     */
+    where?: DiscoveryCampaignWhereInput
+    /**
+     * Limit how many DiscoveryCampaigns to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DiscoveryCampaignIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * DiscoveryCampaign upsert
+   */
+  export type DiscoveryCampaignUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DiscoveryCampaign
+     */
+    select?: DiscoveryCampaignSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DiscoveryCampaign
+     */
+    omit?: DiscoveryCampaignOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DiscoveryCampaignInclude<ExtArgs> | null
+    /**
+     * The filter to search for the DiscoveryCampaign to update in case it exists.
+     */
+    where: DiscoveryCampaignWhereUniqueInput
+    /**
+     * In case the DiscoveryCampaign found by the `where` argument doesn't exist, create a new DiscoveryCampaign with this data.
+     */
+    create: XOR<DiscoveryCampaignCreateInput, DiscoveryCampaignUncheckedCreateInput>
+    /**
+     * In case the DiscoveryCampaign was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<DiscoveryCampaignUpdateInput, DiscoveryCampaignUncheckedUpdateInput>
+  }
+
+  /**
+   * DiscoveryCampaign delete
+   */
+  export type DiscoveryCampaignDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DiscoveryCampaign
+     */
+    select?: DiscoveryCampaignSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DiscoveryCampaign
+     */
+    omit?: DiscoveryCampaignOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DiscoveryCampaignInclude<ExtArgs> | null
+    /**
+     * Filter which DiscoveryCampaign to delete.
+     */
+    where: DiscoveryCampaignWhereUniqueInput
+  }
+
+  /**
+   * DiscoveryCampaign deleteMany
+   */
+  export type DiscoveryCampaignDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which DiscoveryCampaigns to delete
+     */
+    where?: DiscoveryCampaignWhereInput
+    /**
+     * Limit how many DiscoveryCampaigns to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * DiscoveryCampaign.createdBy
+   */
+  export type DiscoveryCampaign$createdByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the User
+     */
+    select?: UserSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the User
+     */
+    omit?: UserOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserInclude<ExtArgs> | null
+    where?: UserWhereInput
+  }
+
+  /**
+   * DiscoveryCampaign without action
+   */
+  export type DiscoveryCampaignDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DiscoveryCampaign
+     */
+    select?: DiscoveryCampaignSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DiscoveryCampaign
+     */
+    omit?: DiscoveryCampaignOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DiscoveryCampaignInclude<ExtArgs> | null
+  }
+
+
+  /**
    * Enums
    */
 
@@ -5677,6 +7084,7 @@ export namespace Prisma {
     passwordHash: 'passwordHash',
     name: 'name',
     role: 'role',
+    status: 'status',
     isEmailVerified: 'isEmailVerified',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
@@ -5719,6 +7127,23 @@ export namespace Prisma {
   };
 
   export type RefreshTokenScalarFieldEnum = (typeof RefreshTokenScalarFieldEnum)[keyof typeof RefreshTokenScalarFieldEnum]
+
+
+  export const DiscoveryCampaignScalarFieldEnum: {
+    id: 'id',
+    organizationId: 'organizationId',
+    createdById: 'createdById',
+    name: 'name',
+    query: 'query',
+    location: 'location',
+    niche: 'niche',
+    maxResults: 'maxResults',
+    status: 'status',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type DiscoveryCampaignScalarFieldEnum = (typeof DiscoveryCampaignScalarFieldEnum)[keyof typeof DiscoveryCampaignScalarFieldEnum]
 
 
   export const SortOrder: {
@@ -5779,6 +7204,20 @@ export namespace Prisma {
 
 
   /**
+   * Reference to a field of type 'UserStatus'
+   */
+  export type EnumUserStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'UserStatus'>
+    
+
+
+  /**
+   * Reference to a field of type 'UserStatus[]'
+   */
+  export type ListEnumUserStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'UserStatus[]'>
+    
+
+
+  /**
    * Reference to a field of type 'Boolean'
    */
   export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
@@ -5825,6 +7264,34 @@ export namespace Prisma {
    */
   export type ListIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int[]'>
     
+
+
+  /**
+   * Reference to a field of type 'CampaignStatus'
+   */
+  export type EnumCampaignStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CampaignStatus'>
+    
+
+
+  /**
+   * Reference to a field of type 'CampaignStatus[]'
+   */
+  export type ListEnumCampaignStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'CampaignStatus[]'>
+    
+
+
+  /**
+   * Reference to a field of type 'Float'
+   */
+  export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>
+    
+
+
+  /**
+   * Reference to a field of type 'Float[]'
+   */
+  export type ListFloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float[]'>
+    
   /**
    * Deep Input Types
    */
@@ -5839,11 +7306,13 @@ export namespace Prisma {
     passwordHash?: StringFilter<"User"> | string
     name?: StringNullableFilter<"User"> | string | null
     role?: EnumUserRoleFilter<"User"> | $Enums.UserRole
+    status?: EnumUserStatusFilter<"User"> | $Enums.UserStatus
     isEmailVerified?: BoolFilter<"User"> | boolean
     createdAt?: DateTimeFilter<"User"> | Date | string
     updatedAt?: DateTimeFilter<"User"> | Date | string
     memberships?: OrganizationMemberListRelationFilter
     refreshTokens?: RefreshTokenListRelationFilter
+    createdCampaigns?: DiscoveryCampaignListRelationFilter
   }
 
   export type UserOrderByWithRelationInput = {
@@ -5852,11 +7321,13 @@ export namespace Prisma {
     passwordHash?: SortOrder
     name?: SortOrderInput | SortOrder
     role?: SortOrder
+    status?: SortOrder
     isEmailVerified?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     memberships?: OrganizationMemberOrderByRelationAggregateInput
     refreshTokens?: RefreshTokenOrderByRelationAggregateInput
+    createdCampaigns?: DiscoveryCampaignOrderByRelationAggregateInput
   }
 
   export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -5868,11 +7339,13 @@ export namespace Prisma {
     passwordHash?: StringFilter<"User"> | string
     name?: StringNullableFilter<"User"> | string | null
     role?: EnumUserRoleFilter<"User"> | $Enums.UserRole
+    status?: EnumUserStatusFilter<"User"> | $Enums.UserStatus
     isEmailVerified?: BoolFilter<"User"> | boolean
     createdAt?: DateTimeFilter<"User"> | Date | string
     updatedAt?: DateTimeFilter<"User"> | Date | string
     memberships?: OrganizationMemberListRelationFilter
     refreshTokens?: RefreshTokenListRelationFilter
+    createdCampaigns?: DiscoveryCampaignListRelationFilter
   }, "id" | "email">
 
   export type UserOrderByWithAggregationInput = {
@@ -5881,6 +7354,7 @@ export namespace Prisma {
     passwordHash?: SortOrder
     name?: SortOrderInput | SortOrder
     role?: SortOrder
+    status?: SortOrder
     isEmailVerified?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -5898,6 +7372,7 @@ export namespace Prisma {
     passwordHash?: StringWithAggregatesFilter<"User"> | string
     name?: StringNullableWithAggregatesFilter<"User"> | string | null
     role?: EnumUserRoleWithAggregatesFilter<"User"> | $Enums.UserRole
+    status?: EnumUserStatusWithAggregatesFilter<"User"> | $Enums.UserStatus
     isEmailVerified?: BoolWithAggregatesFilter<"User"> | boolean
     createdAt?: DateTimeWithAggregatesFilter<"User"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"User"> | Date | string
@@ -5913,6 +7388,7 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"Organization"> | Date | string
     updatedAt?: DateTimeFilter<"Organization"> | Date | string
     members?: OrganizationMemberListRelationFilter
+    discoveryCampaigns?: DiscoveryCampaignListRelationFilter
   }
 
   export type OrganizationOrderByWithRelationInput = {
@@ -5922,6 +7398,7 @@ export namespace Prisma {
     createdAt?: SortOrder
     updatedAt?: SortOrder
     members?: OrganizationMemberOrderByRelationAggregateInput
+    discoveryCampaigns?: DiscoveryCampaignOrderByRelationAggregateInput
   }
 
   export type OrganizationWhereUniqueInput = Prisma.AtLeast<{
@@ -5934,6 +7411,7 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"Organization"> | Date | string
     updatedAt?: DateTimeFilter<"Organization"> | Date | string
     members?: OrganizationMemberListRelationFilter
+    discoveryCampaigns?: DiscoveryCampaignListRelationFilter
   }, "id" | "slug">
 
   export type OrganizationOrderByWithAggregationInput = {
@@ -6087,17 +7565,109 @@ export namespace Prisma {
     revokedAt?: DateTimeNullableWithAggregatesFilter<"RefreshToken"> | Date | string | null
   }
 
+  export type DiscoveryCampaignWhereInput = {
+    AND?: DiscoveryCampaignWhereInput | DiscoveryCampaignWhereInput[]
+    OR?: DiscoveryCampaignWhereInput[]
+    NOT?: DiscoveryCampaignWhereInput | DiscoveryCampaignWhereInput[]
+    id?: StringFilter<"DiscoveryCampaign"> | string
+    organizationId?: StringFilter<"DiscoveryCampaign"> | string
+    createdById?: StringNullableFilter<"DiscoveryCampaign"> | string | null
+    name?: StringFilter<"DiscoveryCampaign"> | string
+    query?: StringFilter<"DiscoveryCampaign"> | string
+    location?: StringNullableFilter<"DiscoveryCampaign"> | string | null
+    niche?: StringNullableFilter<"DiscoveryCampaign"> | string | null
+    maxResults?: IntFilter<"DiscoveryCampaign"> | number
+    status?: EnumCampaignStatusFilter<"DiscoveryCampaign"> | $Enums.CampaignStatus
+    createdAt?: DateTimeFilter<"DiscoveryCampaign"> | Date | string
+    updatedAt?: DateTimeFilter<"DiscoveryCampaign"> | Date | string
+    organization?: XOR<OrganizationScalarRelationFilter, OrganizationWhereInput>
+    createdBy?: XOR<UserNullableScalarRelationFilter, UserWhereInput> | null
+  }
+
+  export type DiscoveryCampaignOrderByWithRelationInput = {
+    id?: SortOrder
+    organizationId?: SortOrder
+    createdById?: SortOrderInput | SortOrder
+    name?: SortOrder
+    query?: SortOrder
+    location?: SortOrderInput | SortOrder
+    niche?: SortOrderInput | SortOrder
+    maxResults?: SortOrder
+    status?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    organization?: OrganizationOrderByWithRelationInput
+    createdBy?: UserOrderByWithRelationInput
+  }
+
+  export type DiscoveryCampaignWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: DiscoveryCampaignWhereInput | DiscoveryCampaignWhereInput[]
+    OR?: DiscoveryCampaignWhereInput[]
+    NOT?: DiscoveryCampaignWhereInput | DiscoveryCampaignWhereInput[]
+    organizationId?: StringFilter<"DiscoveryCampaign"> | string
+    createdById?: StringNullableFilter<"DiscoveryCampaign"> | string | null
+    name?: StringFilter<"DiscoveryCampaign"> | string
+    query?: StringFilter<"DiscoveryCampaign"> | string
+    location?: StringNullableFilter<"DiscoveryCampaign"> | string | null
+    niche?: StringNullableFilter<"DiscoveryCampaign"> | string | null
+    maxResults?: IntFilter<"DiscoveryCampaign"> | number
+    status?: EnumCampaignStatusFilter<"DiscoveryCampaign"> | $Enums.CampaignStatus
+    createdAt?: DateTimeFilter<"DiscoveryCampaign"> | Date | string
+    updatedAt?: DateTimeFilter<"DiscoveryCampaign"> | Date | string
+    organization?: XOR<OrganizationScalarRelationFilter, OrganizationWhereInput>
+    createdBy?: XOR<UserNullableScalarRelationFilter, UserWhereInput> | null
+  }, "id">
+
+  export type DiscoveryCampaignOrderByWithAggregationInput = {
+    id?: SortOrder
+    organizationId?: SortOrder
+    createdById?: SortOrderInput | SortOrder
+    name?: SortOrder
+    query?: SortOrder
+    location?: SortOrderInput | SortOrder
+    niche?: SortOrderInput | SortOrder
+    maxResults?: SortOrder
+    status?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: DiscoveryCampaignCountOrderByAggregateInput
+    _avg?: DiscoveryCampaignAvgOrderByAggregateInput
+    _max?: DiscoveryCampaignMaxOrderByAggregateInput
+    _min?: DiscoveryCampaignMinOrderByAggregateInput
+    _sum?: DiscoveryCampaignSumOrderByAggregateInput
+  }
+
+  export type DiscoveryCampaignScalarWhereWithAggregatesInput = {
+    AND?: DiscoveryCampaignScalarWhereWithAggregatesInput | DiscoveryCampaignScalarWhereWithAggregatesInput[]
+    OR?: DiscoveryCampaignScalarWhereWithAggregatesInput[]
+    NOT?: DiscoveryCampaignScalarWhereWithAggregatesInput | DiscoveryCampaignScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"DiscoveryCampaign"> | string
+    organizationId?: StringWithAggregatesFilter<"DiscoveryCampaign"> | string
+    createdById?: StringNullableWithAggregatesFilter<"DiscoveryCampaign"> | string | null
+    name?: StringWithAggregatesFilter<"DiscoveryCampaign"> | string
+    query?: StringWithAggregatesFilter<"DiscoveryCampaign"> | string
+    location?: StringNullableWithAggregatesFilter<"DiscoveryCampaign"> | string | null
+    niche?: StringNullableWithAggregatesFilter<"DiscoveryCampaign"> | string | null
+    maxResults?: IntWithAggregatesFilter<"DiscoveryCampaign"> | number
+    status?: EnumCampaignStatusWithAggregatesFilter<"DiscoveryCampaign"> | $Enums.CampaignStatus
+    createdAt?: DateTimeWithAggregatesFilter<"DiscoveryCampaign"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"DiscoveryCampaign"> | Date | string
+  }
+
   export type UserCreateInput = {
     id?: string
     email: string
     passwordHash: string
     name?: string | null
     role?: $Enums.UserRole
+    status?: $Enums.UserStatus
     isEmailVerified?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     memberships?: OrganizationMemberCreateNestedManyWithoutUserInput
     refreshTokens?: RefreshTokenCreateNestedManyWithoutUserInput
+    createdCampaigns?: DiscoveryCampaignCreateNestedManyWithoutCreatedByInput
   }
 
   export type UserUncheckedCreateInput = {
@@ -6106,11 +7676,13 @@ export namespace Prisma {
     passwordHash: string
     name?: string | null
     role?: $Enums.UserRole
+    status?: $Enums.UserStatus
     isEmailVerified?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     memberships?: OrganizationMemberUncheckedCreateNestedManyWithoutUserInput
     refreshTokens?: RefreshTokenUncheckedCreateNestedManyWithoutUserInput
+    createdCampaigns?: DiscoveryCampaignUncheckedCreateNestedManyWithoutCreatedByInput
   }
 
   export type UserUpdateInput = {
@@ -6119,11 +7691,13 @@ export namespace Prisma {
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: NullableStringFieldUpdateOperationsInput | string | null
     role?: EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+    status?: EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
     isEmailVerified?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     memberships?: OrganizationMemberUpdateManyWithoutUserNestedInput
     refreshTokens?: RefreshTokenUpdateManyWithoutUserNestedInput
+    createdCampaigns?: DiscoveryCampaignUpdateManyWithoutCreatedByNestedInput
   }
 
   export type UserUncheckedUpdateInput = {
@@ -6132,11 +7706,13 @@ export namespace Prisma {
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: NullableStringFieldUpdateOperationsInput | string | null
     role?: EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+    status?: EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
     isEmailVerified?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     memberships?: OrganizationMemberUncheckedUpdateManyWithoutUserNestedInput
     refreshTokens?: RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
+    createdCampaigns?: DiscoveryCampaignUncheckedUpdateManyWithoutCreatedByNestedInput
   }
 
   export type UserCreateManyInput = {
@@ -6145,6 +7721,7 @@ export namespace Prisma {
     passwordHash: string
     name?: string | null
     role?: $Enums.UserRole
+    status?: $Enums.UserStatus
     isEmailVerified?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -6156,6 +7733,7 @@ export namespace Prisma {
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: NullableStringFieldUpdateOperationsInput | string | null
     role?: EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+    status?: EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
     isEmailVerified?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -6167,6 +7745,7 @@ export namespace Prisma {
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: NullableStringFieldUpdateOperationsInput | string | null
     role?: EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+    status?: EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
     isEmailVerified?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -6179,6 +7758,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     members?: OrganizationMemberCreateNestedManyWithoutOrganizationInput
+    discoveryCampaigns?: DiscoveryCampaignCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateInput = {
@@ -6188,6 +7768,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     members?: OrganizationMemberUncheckedCreateNestedManyWithoutOrganizationInput
+    discoveryCampaigns?: DiscoveryCampaignUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUpdateInput = {
@@ -6197,6 +7778,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     members?: OrganizationMemberUpdateManyWithoutOrganizationNestedInput
+    discoveryCampaigns?: DiscoveryCampaignUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateInput = {
@@ -6206,6 +7788,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     members?: OrganizationMemberUncheckedUpdateManyWithoutOrganizationNestedInput
+    discoveryCampaigns?: DiscoveryCampaignUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationCreateManyInput = {
@@ -6362,6 +7945,102 @@ export namespace Prisma {
     revokedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
+  export type DiscoveryCampaignCreateInput = {
+    id?: string
+    name: string
+    query: string
+    location?: string | null
+    niche?: string | null
+    maxResults?: number
+    status?: $Enums.CampaignStatus
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    organization: OrganizationCreateNestedOneWithoutDiscoveryCampaignsInput
+    createdBy?: UserCreateNestedOneWithoutCreatedCampaignsInput
+  }
+
+  export type DiscoveryCampaignUncheckedCreateInput = {
+    id?: string
+    organizationId: string
+    createdById?: string | null
+    name: string
+    query: string
+    location?: string | null
+    niche?: string | null
+    maxResults?: number
+    status?: $Enums.CampaignStatus
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type DiscoveryCampaignUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    query?: StringFieldUpdateOperationsInput | string
+    location?: NullableStringFieldUpdateOperationsInput | string | null
+    niche?: NullableStringFieldUpdateOperationsInput | string | null
+    maxResults?: IntFieldUpdateOperationsInput | number
+    status?: EnumCampaignStatusFieldUpdateOperationsInput | $Enums.CampaignStatus
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    organization?: OrganizationUpdateOneRequiredWithoutDiscoveryCampaignsNestedInput
+    createdBy?: UserUpdateOneWithoutCreatedCampaignsNestedInput
+  }
+
+  export type DiscoveryCampaignUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    organizationId?: StringFieldUpdateOperationsInput | string
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    name?: StringFieldUpdateOperationsInput | string
+    query?: StringFieldUpdateOperationsInput | string
+    location?: NullableStringFieldUpdateOperationsInput | string | null
+    niche?: NullableStringFieldUpdateOperationsInput | string | null
+    maxResults?: IntFieldUpdateOperationsInput | number
+    status?: EnumCampaignStatusFieldUpdateOperationsInput | $Enums.CampaignStatus
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type DiscoveryCampaignCreateManyInput = {
+    id?: string
+    organizationId: string
+    createdById?: string | null
+    name: string
+    query: string
+    location?: string | null
+    niche?: string | null
+    maxResults?: number
+    status?: $Enums.CampaignStatus
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type DiscoveryCampaignUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    query?: StringFieldUpdateOperationsInput | string
+    location?: NullableStringFieldUpdateOperationsInput | string | null
+    niche?: NullableStringFieldUpdateOperationsInput | string | null
+    maxResults?: IntFieldUpdateOperationsInput | number
+    status?: EnumCampaignStatusFieldUpdateOperationsInput | $Enums.CampaignStatus
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type DiscoveryCampaignUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    organizationId?: StringFieldUpdateOperationsInput | string
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    name?: StringFieldUpdateOperationsInput | string
+    query?: StringFieldUpdateOperationsInput | string
+    location?: NullableStringFieldUpdateOperationsInput | string | null
+    niche?: NullableStringFieldUpdateOperationsInput | string | null
+    maxResults?: IntFieldUpdateOperationsInput | number
+    status?: EnumCampaignStatusFieldUpdateOperationsInput | $Enums.CampaignStatus
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type StringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[] | ListStringFieldRefInput<$PrismaModel>
@@ -6399,6 +8078,13 @@ export namespace Prisma {
     not?: NestedEnumUserRoleFilter<$PrismaModel> | $Enums.UserRole
   }
 
+  export type EnumUserStatusFilter<$PrismaModel = never> = {
+    equals?: $Enums.UserStatus | EnumUserStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.UserStatus[] | ListEnumUserStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.UserStatus[] | ListEnumUserStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumUserStatusFilter<$PrismaModel> | $Enums.UserStatus
+  }
+
   export type BoolFilter<$PrismaModel = never> = {
     equals?: boolean | BooleanFieldRefInput<$PrismaModel>
     not?: NestedBoolFilter<$PrismaModel> | boolean
@@ -6427,6 +8113,12 @@ export namespace Prisma {
     none?: RefreshTokenWhereInput
   }
 
+  export type DiscoveryCampaignListRelationFilter = {
+    every?: DiscoveryCampaignWhereInput
+    some?: DiscoveryCampaignWhereInput
+    none?: DiscoveryCampaignWhereInput
+  }
+
   export type SortOrderInput = {
     sort: SortOrder
     nulls?: NullsOrder
@@ -6440,12 +8132,17 @@ export namespace Prisma {
     _count?: SortOrder
   }
 
+  export type DiscoveryCampaignOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
   export type UserCountOrderByAggregateInput = {
     id?: SortOrder
     email?: SortOrder
     passwordHash?: SortOrder
     name?: SortOrder
     role?: SortOrder
+    status?: SortOrder
     isEmailVerified?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -6457,6 +8154,7 @@ export namespace Prisma {
     passwordHash?: SortOrder
     name?: SortOrder
     role?: SortOrder
+    status?: SortOrder
     isEmailVerified?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -6468,6 +8166,7 @@ export namespace Prisma {
     passwordHash?: SortOrder
     name?: SortOrder
     role?: SortOrder
+    status?: SortOrder
     isEmailVerified?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -6517,6 +8216,16 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedEnumUserRoleFilter<$PrismaModel>
     _max?: NestedEnumUserRoleFilter<$PrismaModel>
+  }
+
+  export type EnumUserStatusWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.UserStatus | EnumUserStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.UserStatus[] | ListEnumUserStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.UserStatus[] | ListEnumUserStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumUserStatusWithAggregatesFilter<$PrismaModel> | $Enums.UserStatus
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumUserStatusFilter<$PrismaModel>
+    _max?: NestedEnumUserStatusFilter<$PrismaModel>
   }
 
   export type BoolWithAggregatesFilter<$PrismaModel = never> = {
@@ -6679,6 +8388,105 @@ export namespace Prisma {
     _max?: NestedDateTimeNullableFilter<$PrismaModel>
   }
 
+  export type IntFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel>
+    in?: number[] | ListIntFieldRefInput<$PrismaModel>
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel>
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntFilter<$PrismaModel> | number
+  }
+
+  export type EnumCampaignStatusFilter<$PrismaModel = never> = {
+    equals?: $Enums.CampaignStatus | EnumCampaignStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.CampaignStatus[] | ListEnumCampaignStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.CampaignStatus[] | ListEnumCampaignStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumCampaignStatusFilter<$PrismaModel> | $Enums.CampaignStatus
+  }
+
+  export type UserNullableScalarRelationFilter = {
+    is?: UserWhereInput | null
+    isNot?: UserWhereInput | null
+  }
+
+  export type DiscoveryCampaignCountOrderByAggregateInput = {
+    id?: SortOrder
+    organizationId?: SortOrder
+    createdById?: SortOrder
+    name?: SortOrder
+    query?: SortOrder
+    location?: SortOrder
+    niche?: SortOrder
+    maxResults?: SortOrder
+    status?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type DiscoveryCampaignAvgOrderByAggregateInput = {
+    maxResults?: SortOrder
+  }
+
+  export type DiscoveryCampaignMaxOrderByAggregateInput = {
+    id?: SortOrder
+    organizationId?: SortOrder
+    createdById?: SortOrder
+    name?: SortOrder
+    query?: SortOrder
+    location?: SortOrder
+    niche?: SortOrder
+    maxResults?: SortOrder
+    status?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type DiscoveryCampaignMinOrderByAggregateInput = {
+    id?: SortOrder
+    organizationId?: SortOrder
+    createdById?: SortOrder
+    name?: SortOrder
+    query?: SortOrder
+    location?: SortOrder
+    niche?: SortOrder
+    maxResults?: SortOrder
+    status?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type DiscoveryCampaignSumOrderByAggregateInput = {
+    maxResults?: SortOrder
+  }
+
+  export type IntWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel>
+    in?: number[] | ListIntFieldRefInput<$PrismaModel>
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel>
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntWithAggregatesFilter<$PrismaModel> | number
+    _count?: NestedIntFilter<$PrismaModel>
+    _avg?: NestedFloatFilter<$PrismaModel>
+    _sum?: NestedIntFilter<$PrismaModel>
+    _min?: NestedIntFilter<$PrismaModel>
+    _max?: NestedIntFilter<$PrismaModel>
+  }
+
+  export type EnumCampaignStatusWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.CampaignStatus | EnumCampaignStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.CampaignStatus[] | ListEnumCampaignStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.CampaignStatus[] | ListEnumCampaignStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumCampaignStatusWithAggregatesFilter<$PrismaModel> | $Enums.CampaignStatus
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumCampaignStatusFilter<$PrismaModel>
+    _max?: NestedEnumCampaignStatusFilter<$PrismaModel>
+  }
+
   export type OrganizationMemberCreateNestedManyWithoutUserInput = {
     create?: XOR<OrganizationMemberCreateWithoutUserInput, OrganizationMemberUncheckedCreateWithoutUserInput> | OrganizationMemberCreateWithoutUserInput[] | OrganizationMemberUncheckedCreateWithoutUserInput[]
     connectOrCreate?: OrganizationMemberCreateOrConnectWithoutUserInput | OrganizationMemberCreateOrConnectWithoutUserInput[]
@@ -6691,6 +8499,13 @@ export namespace Prisma {
     connectOrCreate?: RefreshTokenCreateOrConnectWithoutUserInput | RefreshTokenCreateOrConnectWithoutUserInput[]
     createMany?: RefreshTokenCreateManyUserInputEnvelope
     connect?: RefreshTokenWhereUniqueInput | RefreshTokenWhereUniqueInput[]
+  }
+
+  export type DiscoveryCampaignCreateNestedManyWithoutCreatedByInput = {
+    create?: XOR<DiscoveryCampaignCreateWithoutCreatedByInput, DiscoveryCampaignUncheckedCreateWithoutCreatedByInput> | DiscoveryCampaignCreateWithoutCreatedByInput[] | DiscoveryCampaignUncheckedCreateWithoutCreatedByInput[]
+    connectOrCreate?: DiscoveryCampaignCreateOrConnectWithoutCreatedByInput | DiscoveryCampaignCreateOrConnectWithoutCreatedByInput[]
+    createMany?: DiscoveryCampaignCreateManyCreatedByInputEnvelope
+    connect?: DiscoveryCampaignWhereUniqueInput | DiscoveryCampaignWhereUniqueInput[]
   }
 
   export type OrganizationMemberUncheckedCreateNestedManyWithoutUserInput = {
@@ -6707,6 +8522,13 @@ export namespace Prisma {
     connect?: RefreshTokenWhereUniqueInput | RefreshTokenWhereUniqueInput[]
   }
 
+  export type DiscoveryCampaignUncheckedCreateNestedManyWithoutCreatedByInput = {
+    create?: XOR<DiscoveryCampaignCreateWithoutCreatedByInput, DiscoveryCampaignUncheckedCreateWithoutCreatedByInput> | DiscoveryCampaignCreateWithoutCreatedByInput[] | DiscoveryCampaignUncheckedCreateWithoutCreatedByInput[]
+    connectOrCreate?: DiscoveryCampaignCreateOrConnectWithoutCreatedByInput | DiscoveryCampaignCreateOrConnectWithoutCreatedByInput[]
+    createMany?: DiscoveryCampaignCreateManyCreatedByInputEnvelope
+    connect?: DiscoveryCampaignWhereUniqueInput | DiscoveryCampaignWhereUniqueInput[]
+  }
+
   export type StringFieldUpdateOperationsInput = {
     set?: string
   }
@@ -6717,6 +8539,10 @@ export namespace Prisma {
 
   export type EnumUserRoleFieldUpdateOperationsInput = {
     set?: $Enums.UserRole
+  }
+
+  export type EnumUserStatusFieldUpdateOperationsInput = {
+    set?: $Enums.UserStatus
   }
 
   export type BoolFieldUpdateOperationsInput = {
@@ -6755,6 +8581,20 @@ export namespace Prisma {
     deleteMany?: RefreshTokenScalarWhereInput | RefreshTokenScalarWhereInput[]
   }
 
+  export type DiscoveryCampaignUpdateManyWithoutCreatedByNestedInput = {
+    create?: XOR<DiscoveryCampaignCreateWithoutCreatedByInput, DiscoveryCampaignUncheckedCreateWithoutCreatedByInput> | DiscoveryCampaignCreateWithoutCreatedByInput[] | DiscoveryCampaignUncheckedCreateWithoutCreatedByInput[]
+    connectOrCreate?: DiscoveryCampaignCreateOrConnectWithoutCreatedByInput | DiscoveryCampaignCreateOrConnectWithoutCreatedByInput[]
+    upsert?: DiscoveryCampaignUpsertWithWhereUniqueWithoutCreatedByInput | DiscoveryCampaignUpsertWithWhereUniqueWithoutCreatedByInput[]
+    createMany?: DiscoveryCampaignCreateManyCreatedByInputEnvelope
+    set?: DiscoveryCampaignWhereUniqueInput | DiscoveryCampaignWhereUniqueInput[]
+    disconnect?: DiscoveryCampaignWhereUniqueInput | DiscoveryCampaignWhereUniqueInput[]
+    delete?: DiscoveryCampaignWhereUniqueInput | DiscoveryCampaignWhereUniqueInput[]
+    connect?: DiscoveryCampaignWhereUniqueInput | DiscoveryCampaignWhereUniqueInput[]
+    update?: DiscoveryCampaignUpdateWithWhereUniqueWithoutCreatedByInput | DiscoveryCampaignUpdateWithWhereUniqueWithoutCreatedByInput[]
+    updateMany?: DiscoveryCampaignUpdateManyWithWhereWithoutCreatedByInput | DiscoveryCampaignUpdateManyWithWhereWithoutCreatedByInput[]
+    deleteMany?: DiscoveryCampaignScalarWhereInput | DiscoveryCampaignScalarWhereInput[]
+  }
+
   export type OrganizationMemberUncheckedUpdateManyWithoutUserNestedInput = {
     create?: XOR<OrganizationMemberCreateWithoutUserInput, OrganizationMemberUncheckedCreateWithoutUserInput> | OrganizationMemberCreateWithoutUserInput[] | OrganizationMemberUncheckedCreateWithoutUserInput[]
     connectOrCreate?: OrganizationMemberCreateOrConnectWithoutUserInput | OrganizationMemberCreateOrConnectWithoutUserInput[]
@@ -6783,6 +8623,20 @@ export namespace Prisma {
     deleteMany?: RefreshTokenScalarWhereInput | RefreshTokenScalarWhereInput[]
   }
 
+  export type DiscoveryCampaignUncheckedUpdateManyWithoutCreatedByNestedInput = {
+    create?: XOR<DiscoveryCampaignCreateWithoutCreatedByInput, DiscoveryCampaignUncheckedCreateWithoutCreatedByInput> | DiscoveryCampaignCreateWithoutCreatedByInput[] | DiscoveryCampaignUncheckedCreateWithoutCreatedByInput[]
+    connectOrCreate?: DiscoveryCampaignCreateOrConnectWithoutCreatedByInput | DiscoveryCampaignCreateOrConnectWithoutCreatedByInput[]
+    upsert?: DiscoveryCampaignUpsertWithWhereUniqueWithoutCreatedByInput | DiscoveryCampaignUpsertWithWhereUniqueWithoutCreatedByInput[]
+    createMany?: DiscoveryCampaignCreateManyCreatedByInputEnvelope
+    set?: DiscoveryCampaignWhereUniqueInput | DiscoveryCampaignWhereUniqueInput[]
+    disconnect?: DiscoveryCampaignWhereUniqueInput | DiscoveryCampaignWhereUniqueInput[]
+    delete?: DiscoveryCampaignWhereUniqueInput | DiscoveryCampaignWhereUniqueInput[]
+    connect?: DiscoveryCampaignWhereUniqueInput | DiscoveryCampaignWhereUniqueInput[]
+    update?: DiscoveryCampaignUpdateWithWhereUniqueWithoutCreatedByInput | DiscoveryCampaignUpdateWithWhereUniqueWithoutCreatedByInput[]
+    updateMany?: DiscoveryCampaignUpdateManyWithWhereWithoutCreatedByInput | DiscoveryCampaignUpdateManyWithWhereWithoutCreatedByInput[]
+    deleteMany?: DiscoveryCampaignScalarWhereInput | DiscoveryCampaignScalarWhereInput[]
+  }
+
   export type OrganizationMemberCreateNestedManyWithoutOrganizationInput = {
     create?: XOR<OrganizationMemberCreateWithoutOrganizationInput, OrganizationMemberUncheckedCreateWithoutOrganizationInput> | OrganizationMemberCreateWithoutOrganizationInput[] | OrganizationMemberUncheckedCreateWithoutOrganizationInput[]
     connectOrCreate?: OrganizationMemberCreateOrConnectWithoutOrganizationInput | OrganizationMemberCreateOrConnectWithoutOrganizationInput[]
@@ -6790,11 +8644,25 @@ export namespace Prisma {
     connect?: OrganizationMemberWhereUniqueInput | OrganizationMemberWhereUniqueInput[]
   }
 
+  export type DiscoveryCampaignCreateNestedManyWithoutOrganizationInput = {
+    create?: XOR<DiscoveryCampaignCreateWithoutOrganizationInput, DiscoveryCampaignUncheckedCreateWithoutOrganizationInput> | DiscoveryCampaignCreateWithoutOrganizationInput[] | DiscoveryCampaignUncheckedCreateWithoutOrganizationInput[]
+    connectOrCreate?: DiscoveryCampaignCreateOrConnectWithoutOrganizationInput | DiscoveryCampaignCreateOrConnectWithoutOrganizationInput[]
+    createMany?: DiscoveryCampaignCreateManyOrganizationInputEnvelope
+    connect?: DiscoveryCampaignWhereUniqueInput | DiscoveryCampaignWhereUniqueInput[]
+  }
+
   export type OrganizationMemberUncheckedCreateNestedManyWithoutOrganizationInput = {
     create?: XOR<OrganizationMemberCreateWithoutOrganizationInput, OrganizationMemberUncheckedCreateWithoutOrganizationInput> | OrganizationMemberCreateWithoutOrganizationInput[] | OrganizationMemberUncheckedCreateWithoutOrganizationInput[]
     connectOrCreate?: OrganizationMemberCreateOrConnectWithoutOrganizationInput | OrganizationMemberCreateOrConnectWithoutOrganizationInput[]
     createMany?: OrganizationMemberCreateManyOrganizationInputEnvelope
     connect?: OrganizationMemberWhereUniqueInput | OrganizationMemberWhereUniqueInput[]
+  }
+
+  export type DiscoveryCampaignUncheckedCreateNestedManyWithoutOrganizationInput = {
+    create?: XOR<DiscoveryCampaignCreateWithoutOrganizationInput, DiscoveryCampaignUncheckedCreateWithoutOrganizationInput> | DiscoveryCampaignCreateWithoutOrganizationInput[] | DiscoveryCampaignUncheckedCreateWithoutOrganizationInput[]
+    connectOrCreate?: DiscoveryCampaignCreateOrConnectWithoutOrganizationInput | DiscoveryCampaignCreateOrConnectWithoutOrganizationInput[]
+    createMany?: DiscoveryCampaignCreateManyOrganizationInputEnvelope
+    connect?: DiscoveryCampaignWhereUniqueInput | DiscoveryCampaignWhereUniqueInput[]
   }
 
   export type OrganizationMemberUpdateManyWithoutOrganizationNestedInput = {
@@ -6811,6 +8679,20 @@ export namespace Prisma {
     deleteMany?: OrganizationMemberScalarWhereInput | OrganizationMemberScalarWhereInput[]
   }
 
+  export type DiscoveryCampaignUpdateManyWithoutOrganizationNestedInput = {
+    create?: XOR<DiscoveryCampaignCreateWithoutOrganizationInput, DiscoveryCampaignUncheckedCreateWithoutOrganizationInput> | DiscoveryCampaignCreateWithoutOrganizationInput[] | DiscoveryCampaignUncheckedCreateWithoutOrganizationInput[]
+    connectOrCreate?: DiscoveryCampaignCreateOrConnectWithoutOrganizationInput | DiscoveryCampaignCreateOrConnectWithoutOrganizationInput[]
+    upsert?: DiscoveryCampaignUpsertWithWhereUniqueWithoutOrganizationInput | DiscoveryCampaignUpsertWithWhereUniqueWithoutOrganizationInput[]
+    createMany?: DiscoveryCampaignCreateManyOrganizationInputEnvelope
+    set?: DiscoveryCampaignWhereUniqueInput | DiscoveryCampaignWhereUniqueInput[]
+    disconnect?: DiscoveryCampaignWhereUniqueInput | DiscoveryCampaignWhereUniqueInput[]
+    delete?: DiscoveryCampaignWhereUniqueInput | DiscoveryCampaignWhereUniqueInput[]
+    connect?: DiscoveryCampaignWhereUniqueInput | DiscoveryCampaignWhereUniqueInput[]
+    update?: DiscoveryCampaignUpdateWithWhereUniqueWithoutOrganizationInput | DiscoveryCampaignUpdateWithWhereUniqueWithoutOrganizationInput[]
+    updateMany?: DiscoveryCampaignUpdateManyWithWhereWithoutOrganizationInput | DiscoveryCampaignUpdateManyWithWhereWithoutOrganizationInput[]
+    deleteMany?: DiscoveryCampaignScalarWhereInput | DiscoveryCampaignScalarWhereInput[]
+  }
+
   export type OrganizationMemberUncheckedUpdateManyWithoutOrganizationNestedInput = {
     create?: XOR<OrganizationMemberCreateWithoutOrganizationInput, OrganizationMemberUncheckedCreateWithoutOrganizationInput> | OrganizationMemberCreateWithoutOrganizationInput[] | OrganizationMemberUncheckedCreateWithoutOrganizationInput[]
     connectOrCreate?: OrganizationMemberCreateOrConnectWithoutOrganizationInput | OrganizationMemberCreateOrConnectWithoutOrganizationInput[]
@@ -6823,6 +8705,20 @@ export namespace Prisma {
     update?: OrganizationMemberUpdateWithWhereUniqueWithoutOrganizationInput | OrganizationMemberUpdateWithWhereUniqueWithoutOrganizationInput[]
     updateMany?: OrganizationMemberUpdateManyWithWhereWithoutOrganizationInput | OrganizationMemberUpdateManyWithWhereWithoutOrganizationInput[]
     deleteMany?: OrganizationMemberScalarWhereInput | OrganizationMemberScalarWhereInput[]
+  }
+
+  export type DiscoveryCampaignUncheckedUpdateManyWithoutOrganizationNestedInput = {
+    create?: XOR<DiscoveryCampaignCreateWithoutOrganizationInput, DiscoveryCampaignUncheckedCreateWithoutOrganizationInput> | DiscoveryCampaignCreateWithoutOrganizationInput[] | DiscoveryCampaignUncheckedCreateWithoutOrganizationInput[]
+    connectOrCreate?: DiscoveryCampaignCreateOrConnectWithoutOrganizationInput | DiscoveryCampaignCreateOrConnectWithoutOrganizationInput[]
+    upsert?: DiscoveryCampaignUpsertWithWhereUniqueWithoutOrganizationInput | DiscoveryCampaignUpsertWithWhereUniqueWithoutOrganizationInput[]
+    createMany?: DiscoveryCampaignCreateManyOrganizationInputEnvelope
+    set?: DiscoveryCampaignWhereUniqueInput | DiscoveryCampaignWhereUniqueInput[]
+    disconnect?: DiscoveryCampaignWhereUniqueInput | DiscoveryCampaignWhereUniqueInput[]
+    delete?: DiscoveryCampaignWhereUniqueInput | DiscoveryCampaignWhereUniqueInput[]
+    connect?: DiscoveryCampaignWhereUniqueInput | DiscoveryCampaignWhereUniqueInput[]
+    update?: DiscoveryCampaignUpdateWithWhereUniqueWithoutOrganizationInput | DiscoveryCampaignUpdateWithWhereUniqueWithoutOrganizationInput[]
+    updateMany?: DiscoveryCampaignUpdateManyWithWhereWithoutOrganizationInput | DiscoveryCampaignUpdateManyWithWhereWithoutOrganizationInput[]
+    deleteMany?: DiscoveryCampaignScalarWhereInput | DiscoveryCampaignScalarWhereInput[]
   }
 
   export type OrganizationCreateNestedOneWithoutMembersInput = {
@@ -6875,6 +8771,48 @@ export namespace Prisma {
     update?: XOR<XOR<UserUpdateToOneWithWhereWithoutRefreshTokensInput, UserUpdateWithoutRefreshTokensInput>, UserUncheckedUpdateWithoutRefreshTokensInput>
   }
 
+  export type OrganizationCreateNestedOneWithoutDiscoveryCampaignsInput = {
+    create?: XOR<OrganizationCreateWithoutDiscoveryCampaignsInput, OrganizationUncheckedCreateWithoutDiscoveryCampaignsInput>
+    connectOrCreate?: OrganizationCreateOrConnectWithoutDiscoveryCampaignsInput
+    connect?: OrganizationWhereUniqueInput
+  }
+
+  export type UserCreateNestedOneWithoutCreatedCampaignsInput = {
+    create?: XOR<UserCreateWithoutCreatedCampaignsInput, UserUncheckedCreateWithoutCreatedCampaignsInput>
+    connectOrCreate?: UserCreateOrConnectWithoutCreatedCampaignsInput
+    connect?: UserWhereUniqueInput
+  }
+
+  export type IntFieldUpdateOperationsInput = {
+    set?: number
+    increment?: number
+    decrement?: number
+    multiply?: number
+    divide?: number
+  }
+
+  export type EnumCampaignStatusFieldUpdateOperationsInput = {
+    set?: $Enums.CampaignStatus
+  }
+
+  export type OrganizationUpdateOneRequiredWithoutDiscoveryCampaignsNestedInput = {
+    create?: XOR<OrganizationCreateWithoutDiscoveryCampaignsInput, OrganizationUncheckedCreateWithoutDiscoveryCampaignsInput>
+    connectOrCreate?: OrganizationCreateOrConnectWithoutDiscoveryCampaignsInput
+    upsert?: OrganizationUpsertWithoutDiscoveryCampaignsInput
+    connect?: OrganizationWhereUniqueInput
+    update?: XOR<XOR<OrganizationUpdateToOneWithWhereWithoutDiscoveryCampaignsInput, OrganizationUpdateWithoutDiscoveryCampaignsInput>, OrganizationUncheckedUpdateWithoutDiscoveryCampaignsInput>
+  }
+
+  export type UserUpdateOneWithoutCreatedCampaignsNestedInput = {
+    create?: XOR<UserCreateWithoutCreatedCampaignsInput, UserUncheckedCreateWithoutCreatedCampaignsInput>
+    connectOrCreate?: UserCreateOrConnectWithoutCreatedCampaignsInput
+    upsert?: UserUpsertWithoutCreatedCampaignsInput
+    disconnect?: UserWhereInput | boolean
+    delete?: UserWhereInput | boolean
+    connect?: UserWhereUniqueInput
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutCreatedCampaignsInput, UserUpdateWithoutCreatedCampaignsInput>, UserUncheckedUpdateWithoutCreatedCampaignsInput>
+  }
+
   export type NestedStringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[] | ListStringFieldRefInput<$PrismaModel>
@@ -6908,6 +8846,13 @@ export namespace Prisma {
     in?: $Enums.UserRole[] | ListEnumUserRoleFieldRefInput<$PrismaModel>
     notIn?: $Enums.UserRole[] | ListEnumUserRoleFieldRefInput<$PrismaModel>
     not?: NestedEnumUserRoleFilter<$PrismaModel> | $Enums.UserRole
+  }
+
+  export type NestedEnumUserStatusFilter<$PrismaModel = never> = {
+    equals?: $Enums.UserStatus | EnumUserStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.UserStatus[] | ListEnumUserStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.UserStatus[] | ListEnumUserStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumUserStatusFilter<$PrismaModel> | $Enums.UserStatus
   }
 
   export type NestedBoolFilter<$PrismaModel = never> = {
@@ -6992,6 +8937,16 @@ export namespace Prisma {
     _max?: NestedEnumUserRoleFilter<$PrismaModel>
   }
 
+  export type NestedEnumUserStatusWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.UserStatus | EnumUserStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.UserStatus[] | ListEnumUserStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.UserStatus[] | ListEnumUserStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumUserStatusWithAggregatesFilter<$PrismaModel> | $Enums.UserStatus
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumUserStatusFilter<$PrismaModel>
+    _max?: NestedEnumUserStatusFilter<$PrismaModel>
+  }
+
   export type NestedBoolWithAggregatesFilter<$PrismaModel = never> = {
     equals?: boolean | BooleanFieldRefInput<$PrismaModel>
     not?: NestedBoolWithAggregatesFilter<$PrismaModel> | boolean
@@ -7056,6 +9011,50 @@ export namespace Prisma {
     _max?: NestedDateTimeNullableFilter<$PrismaModel>
   }
 
+  export type NestedEnumCampaignStatusFilter<$PrismaModel = never> = {
+    equals?: $Enums.CampaignStatus | EnumCampaignStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.CampaignStatus[] | ListEnumCampaignStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.CampaignStatus[] | ListEnumCampaignStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumCampaignStatusFilter<$PrismaModel> | $Enums.CampaignStatus
+  }
+
+  export type NestedIntWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel>
+    in?: number[] | ListIntFieldRefInput<$PrismaModel>
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel>
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntWithAggregatesFilter<$PrismaModel> | number
+    _count?: NestedIntFilter<$PrismaModel>
+    _avg?: NestedFloatFilter<$PrismaModel>
+    _sum?: NestedIntFilter<$PrismaModel>
+    _min?: NestedIntFilter<$PrismaModel>
+    _max?: NestedIntFilter<$PrismaModel>
+  }
+
+  export type NestedFloatFilter<$PrismaModel = never> = {
+    equals?: number | FloatFieldRefInput<$PrismaModel>
+    in?: number[] | ListFloatFieldRefInput<$PrismaModel>
+    notIn?: number[] | ListFloatFieldRefInput<$PrismaModel>
+    lt?: number | FloatFieldRefInput<$PrismaModel>
+    lte?: number | FloatFieldRefInput<$PrismaModel>
+    gt?: number | FloatFieldRefInput<$PrismaModel>
+    gte?: number | FloatFieldRefInput<$PrismaModel>
+    not?: NestedFloatFilter<$PrismaModel> | number
+  }
+
+  export type NestedEnumCampaignStatusWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.CampaignStatus | EnumCampaignStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.CampaignStatus[] | ListEnumCampaignStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.CampaignStatus[] | ListEnumCampaignStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumCampaignStatusWithAggregatesFilter<$PrismaModel> | $Enums.CampaignStatus
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumCampaignStatusFilter<$PrismaModel>
+    _max?: NestedEnumCampaignStatusFilter<$PrismaModel>
+  }
+
   export type OrganizationMemberCreateWithoutUserInput = {
     id?: string
     role?: $Enums.OrganizationRole
@@ -7107,6 +9106,42 @@ export namespace Prisma {
 
   export type RefreshTokenCreateManyUserInputEnvelope = {
     data: RefreshTokenCreateManyUserInput | RefreshTokenCreateManyUserInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type DiscoveryCampaignCreateWithoutCreatedByInput = {
+    id?: string
+    name: string
+    query: string
+    location?: string | null
+    niche?: string | null
+    maxResults?: number
+    status?: $Enums.CampaignStatus
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    organization: OrganizationCreateNestedOneWithoutDiscoveryCampaignsInput
+  }
+
+  export type DiscoveryCampaignUncheckedCreateWithoutCreatedByInput = {
+    id?: string
+    organizationId: string
+    name: string
+    query: string
+    location?: string | null
+    niche?: string | null
+    maxResults?: number
+    status?: $Enums.CampaignStatus
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type DiscoveryCampaignCreateOrConnectWithoutCreatedByInput = {
+    where: DiscoveryCampaignWhereUniqueInput
+    create: XOR<DiscoveryCampaignCreateWithoutCreatedByInput, DiscoveryCampaignUncheckedCreateWithoutCreatedByInput>
+  }
+
+  export type DiscoveryCampaignCreateManyCreatedByInputEnvelope = {
+    data: DiscoveryCampaignCreateManyCreatedByInput | DiscoveryCampaignCreateManyCreatedByInput[]
     skipDuplicates?: boolean
   }
 
@@ -7167,6 +9202,39 @@ export namespace Prisma {
     revokedAt?: DateTimeNullableFilter<"RefreshToken"> | Date | string | null
   }
 
+  export type DiscoveryCampaignUpsertWithWhereUniqueWithoutCreatedByInput = {
+    where: DiscoveryCampaignWhereUniqueInput
+    update: XOR<DiscoveryCampaignUpdateWithoutCreatedByInput, DiscoveryCampaignUncheckedUpdateWithoutCreatedByInput>
+    create: XOR<DiscoveryCampaignCreateWithoutCreatedByInput, DiscoveryCampaignUncheckedCreateWithoutCreatedByInput>
+  }
+
+  export type DiscoveryCampaignUpdateWithWhereUniqueWithoutCreatedByInput = {
+    where: DiscoveryCampaignWhereUniqueInput
+    data: XOR<DiscoveryCampaignUpdateWithoutCreatedByInput, DiscoveryCampaignUncheckedUpdateWithoutCreatedByInput>
+  }
+
+  export type DiscoveryCampaignUpdateManyWithWhereWithoutCreatedByInput = {
+    where: DiscoveryCampaignScalarWhereInput
+    data: XOR<DiscoveryCampaignUpdateManyMutationInput, DiscoveryCampaignUncheckedUpdateManyWithoutCreatedByInput>
+  }
+
+  export type DiscoveryCampaignScalarWhereInput = {
+    AND?: DiscoveryCampaignScalarWhereInput | DiscoveryCampaignScalarWhereInput[]
+    OR?: DiscoveryCampaignScalarWhereInput[]
+    NOT?: DiscoveryCampaignScalarWhereInput | DiscoveryCampaignScalarWhereInput[]
+    id?: StringFilter<"DiscoveryCampaign"> | string
+    organizationId?: StringFilter<"DiscoveryCampaign"> | string
+    createdById?: StringNullableFilter<"DiscoveryCampaign"> | string | null
+    name?: StringFilter<"DiscoveryCampaign"> | string
+    query?: StringFilter<"DiscoveryCampaign"> | string
+    location?: StringNullableFilter<"DiscoveryCampaign"> | string | null
+    niche?: StringNullableFilter<"DiscoveryCampaign"> | string | null
+    maxResults?: IntFilter<"DiscoveryCampaign"> | number
+    status?: EnumCampaignStatusFilter<"DiscoveryCampaign"> | $Enums.CampaignStatus
+    createdAt?: DateTimeFilter<"DiscoveryCampaign"> | Date | string
+    updatedAt?: DateTimeFilter<"DiscoveryCampaign"> | Date | string
+  }
+
   export type OrganizationMemberCreateWithoutOrganizationInput = {
     id?: string
     role?: $Enums.OrganizationRole
@@ -7193,6 +9261,42 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type DiscoveryCampaignCreateWithoutOrganizationInput = {
+    id?: string
+    name: string
+    query: string
+    location?: string | null
+    niche?: string | null
+    maxResults?: number
+    status?: $Enums.CampaignStatus
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    createdBy?: UserCreateNestedOneWithoutCreatedCampaignsInput
+  }
+
+  export type DiscoveryCampaignUncheckedCreateWithoutOrganizationInput = {
+    id?: string
+    createdById?: string | null
+    name: string
+    query: string
+    location?: string | null
+    niche?: string | null
+    maxResults?: number
+    status?: $Enums.CampaignStatus
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type DiscoveryCampaignCreateOrConnectWithoutOrganizationInput = {
+    where: DiscoveryCampaignWhereUniqueInput
+    create: XOR<DiscoveryCampaignCreateWithoutOrganizationInput, DiscoveryCampaignUncheckedCreateWithoutOrganizationInput>
+  }
+
+  export type DiscoveryCampaignCreateManyOrganizationInputEnvelope = {
+    data: DiscoveryCampaignCreateManyOrganizationInput | DiscoveryCampaignCreateManyOrganizationInput[]
+    skipDuplicates?: boolean
+  }
+
   export type OrganizationMemberUpsertWithWhereUniqueWithoutOrganizationInput = {
     where: OrganizationMemberWhereUniqueInput
     update: XOR<OrganizationMemberUpdateWithoutOrganizationInput, OrganizationMemberUncheckedUpdateWithoutOrganizationInput>
@@ -7209,12 +9313,29 @@ export namespace Prisma {
     data: XOR<OrganizationMemberUpdateManyMutationInput, OrganizationMemberUncheckedUpdateManyWithoutOrganizationInput>
   }
 
+  export type DiscoveryCampaignUpsertWithWhereUniqueWithoutOrganizationInput = {
+    where: DiscoveryCampaignWhereUniqueInput
+    update: XOR<DiscoveryCampaignUpdateWithoutOrganizationInput, DiscoveryCampaignUncheckedUpdateWithoutOrganizationInput>
+    create: XOR<DiscoveryCampaignCreateWithoutOrganizationInput, DiscoveryCampaignUncheckedCreateWithoutOrganizationInput>
+  }
+
+  export type DiscoveryCampaignUpdateWithWhereUniqueWithoutOrganizationInput = {
+    where: DiscoveryCampaignWhereUniqueInput
+    data: XOR<DiscoveryCampaignUpdateWithoutOrganizationInput, DiscoveryCampaignUncheckedUpdateWithoutOrganizationInput>
+  }
+
+  export type DiscoveryCampaignUpdateManyWithWhereWithoutOrganizationInput = {
+    where: DiscoveryCampaignScalarWhereInput
+    data: XOR<DiscoveryCampaignUpdateManyMutationInput, DiscoveryCampaignUncheckedUpdateManyWithoutOrganizationInput>
+  }
+
   export type OrganizationCreateWithoutMembersInput = {
     id?: string
     name: string
     slug: string
     createdAt?: Date | string
     updatedAt?: Date | string
+    discoveryCampaigns?: DiscoveryCampaignCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutMembersInput = {
@@ -7223,6 +9344,7 @@ export namespace Prisma {
     slug: string
     createdAt?: Date | string
     updatedAt?: Date | string
+    discoveryCampaigns?: DiscoveryCampaignUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutMembersInput = {
@@ -7236,10 +9358,12 @@ export namespace Prisma {
     passwordHash: string
     name?: string | null
     role?: $Enums.UserRole
+    status?: $Enums.UserStatus
     isEmailVerified?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     refreshTokens?: RefreshTokenCreateNestedManyWithoutUserInput
+    createdCampaigns?: DiscoveryCampaignCreateNestedManyWithoutCreatedByInput
   }
 
   export type UserUncheckedCreateWithoutMembershipsInput = {
@@ -7248,10 +9372,12 @@ export namespace Prisma {
     passwordHash: string
     name?: string | null
     role?: $Enums.UserRole
+    status?: $Enums.UserStatus
     isEmailVerified?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     refreshTokens?: RefreshTokenUncheckedCreateNestedManyWithoutUserInput
+    createdCampaigns?: DiscoveryCampaignUncheckedCreateNestedManyWithoutCreatedByInput
   }
 
   export type UserCreateOrConnectWithoutMembershipsInput = {
@@ -7276,6 +9402,7 @@ export namespace Prisma {
     slug?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    discoveryCampaigns?: DiscoveryCampaignUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutMembersInput = {
@@ -7284,6 +9411,7 @@ export namespace Prisma {
     slug?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    discoveryCampaigns?: DiscoveryCampaignUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type UserUpsertWithoutMembershipsInput = {
@@ -7303,10 +9431,12 @@ export namespace Prisma {
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: NullableStringFieldUpdateOperationsInput | string | null
     role?: EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+    status?: EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
     isEmailVerified?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     refreshTokens?: RefreshTokenUpdateManyWithoutUserNestedInput
+    createdCampaigns?: DiscoveryCampaignUpdateManyWithoutCreatedByNestedInput
   }
 
   export type UserUncheckedUpdateWithoutMembershipsInput = {
@@ -7315,10 +9445,12 @@ export namespace Prisma {
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: NullableStringFieldUpdateOperationsInput | string | null
     role?: EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+    status?: EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
     isEmailVerified?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     refreshTokens?: RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
+    createdCampaigns?: DiscoveryCampaignUncheckedUpdateManyWithoutCreatedByNestedInput
   }
 
   export type UserCreateWithoutRefreshTokensInput = {
@@ -7327,10 +9459,12 @@ export namespace Prisma {
     passwordHash: string
     name?: string | null
     role?: $Enums.UserRole
+    status?: $Enums.UserStatus
     isEmailVerified?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     memberships?: OrganizationMemberCreateNestedManyWithoutUserInput
+    createdCampaigns?: DiscoveryCampaignCreateNestedManyWithoutCreatedByInput
   }
 
   export type UserUncheckedCreateWithoutRefreshTokensInput = {
@@ -7339,10 +9473,12 @@ export namespace Prisma {
     passwordHash: string
     name?: string | null
     role?: $Enums.UserRole
+    status?: $Enums.UserStatus
     isEmailVerified?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     memberships?: OrganizationMemberUncheckedCreateNestedManyWithoutUserInput
+    createdCampaigns?: DiscoveryCampaignUncheckedCreateNestedManyWithoutCreatedByInput
   }
 
   export type UserCreateOrConnectWithoutRefreshTokensInput = {
@@ -7367,10 +9503,12 @@ export namespace Prisma {
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: NullableStringFieldUpdateOperationsInput | string | null
     role?: EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+    status?: EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
     isEmailVerified?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     memberships?: OrganizationMemberUpdateManyWithoutUserNestedInput
+    createdCampaigns?: DiscoveryCampaignUpdateManyWithoutCreatedByNestedInput
   }
 
   export type UserUncheckedUpdateWithoutRefreshTokensInput = {
@@ -7379,10 +9517,136 @@ export namespace Prisma {
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: NullableStringFieldUpdateOperationsInput | string | null
     role?: EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+    status?: EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
     isEmailVerified?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     memberships?: OrganizationMemberUncheckedUpdateManyWithoutUserNestedInput
+    createdCampaigns?: DiscoveryCampaignUncheckedUpdateManyWithoutCreatedByNestedInput
+  }
+
+  export type OrganizationCreateWithoutDiscoveryCampaignsInput = {
+    id?: string
+    name: string
+    slug: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    members?: OrganizationMemberCreateNestedManyWithoutOrganizationInput
+  }
+
+  export type OrganizationUncheckedCreateWithoutDiscoveryCampaignsInput = {
+    id?: string
+    name: string
+    slug: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    members?: OrganizationMemberUncheckedCreateNestedManyWithoutOrganizationInput
+  }
+
+  export type OrganizationCreateOrConnectWithoutDiscoveryCampaignsInput = {
+    where: OrganizationWhereUniqueInput
+    create: XOR<OrganizationCreateWithoutDiscoveryCampaignsInput, OrganizationUncheckedCreateWithoutDiscoveryCampaignsInput>
+  }
+
+  export type UserCreateWithoutCreatedCampaignsInput = {
+    id?: string
+    email: string
+    passwordHash: string
+    name?: string | null
+    role?: $Enums.UserRole
+    status?: $Enums.UserStatus
+    isEmailVerified?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    memberships?: OrganizationMemberCreateNestedManyWithoutUserInput
+    refreshTokens?: RefreshTokenCreateNestedManyWithoutUserInput
+  }
+
+  export type UserUncheckedCreateWithoutCreatedCampaignsInput = {
+    id?: string
+    email: string
+    passwordHash: string
+    name?: string | null
+    role?: $Enums.UserRole
+    status?: $Enums.UserStatus
+    isEmailVerified?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    memberships?: OrganizationMemberUncheckedCreateNestedManyWithoutUserInput
+    refreshTokens?: RefreshTokenUncheckedCreateNestedManyWithoutUserInput
+  }
+
+  export type UserCreateOrConnectWithoutCreatedCampaignsInput = {
+    where: UserWhereUniqueInput
+    create: XOR<UserCreateWithoutCreatedCampaignsInput, UserUncheckedCreateWithoutCreatedCampaignsInput>
+  }
+
+  export type OrganizationUpsertWithoutDiscoveryCampaignsInput = {
+    update: XOR<OrganizationUpdateWithoutDiscoveryCampaignsInput, OrganizationUncheckedUpdateWithoutDiscoveryCampaignsInput>
+    create: XOR<OrganizationCreateWithoutDiscoveryCampaignsInput, OrganizationUncheckedCreateWithoutDiscoveryCampaignsInput>
+    where?: OrganizationWhereInput
+  }
+
+  export type OrganizationUpdateToOneWithWhereWithoutDiscoveryCampaignsInput = {
+    where?: OrganizationWhereInput
+    data: XOR<OrganizationUpdateWithoutDiscoveryCampaignsInput, OrganizationUncheckedUpdateWithoutDiscoveryCampaignsInput>
+  }
+
+  export type OrganizationUpdateWithoutDiscoveryCampaignsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    slug?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    members?: OrganizationMemberUpdateManyWithoutOrganizationNestedInput
+  }
+
+  export type OrganizationUncheckedUpdateWithoutDiscoveryCampaignsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    slug?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    members?: OrganizationMemberUncheckedUpdateManyWithoutOrganizationNestedInput
+  }
+
+  export type UserUpsertWithoutCreatedCampaignsInput = {
+    update: XOR<UserUpdateWithoutCreatedCampaignsInput, UserUncheckedUpdateWithoutCreatedCampaignsInput>
+    create: XOR<UserCreateWithoutCreatedCampaignsInput, UserUncheckedCreateWithoutCreatedCampaignsInput>
+    where?: UserWhereInput
+  }
+
+  export type UserUpdateToOneWithWhereWithoutCreatedCampaignsInput = {
+    where?: UserWhereInput
+    data: XOR<UserUpdateWithoutCreatedCampaignsInput, UserUncheckedUpdateWithoutCreatedCampaignsInput>
+  }
+
+  export type UserUpdateWithoutCreatedCampaignsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    passwordHash?: StringFieldUpdateOperationsInput | string
+    name?: NullableStringFieldUpdateOperationsInput | string | null
+    role?: EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+    status?: EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+    isEmailVerified?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    memberships?: OrganizationMemberUpdateManyWithoutUserNestedInput
+    refreshTokens?: RefreshTokenUpdateManyWithoutUserNestedInput
+  }
+
+  export type UserUncheckedUpdateWithoutCreatedCampaignsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    passwordHash?: StringFieldUpdateOperationsInput | string
+    name?: NullableStringFieldUpdateOperationsInput | string | null
+    role?: EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+    status?: EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+    isEmailVerified?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    memberships?: OrganizationMemberUncheckedUpdateManyWithoutUserNestedInput
+    refreshTokens?: RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type OrganizationMemberCreateManyUserInput = {
@@ -7400,6 +9664,19 @@ export namespace Prisma {
     expiresAt: Date | string
     createdAt?: Date | string
     revokedAt?: Date | string | null
+  }
+
+  export type DiscoveryCampaignCreateManyCreatedByInput = {
+    id?: string
+    organizationId: string
+    name: string
+    query: string
+    location?: string | null
+    niche?: string | null
+    maxResults?: number
+    status?: $Enums.CampaignStatus
+    createdAt?: Date | string
+    updatedAt?: Date | string
   }
 
   export type OrganizationMemberUpdateWithoutUserInput = {
@@ -7453,10 +9730,62 @@ export namespace Prisma {
     revokedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
+  export type DiscoveryCampaignUpdateWithoutCreatedByInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    query?: StringFieldUpdateOperationsInput | string
+    location?: NullableStringFieldUpdateOperationsInput | string | null
+    niche?: NullableStringFieldUpdateOperationsInput | string | null
+    maxResults?: IntFieldUpdateOperationsInput | number
+    status?: EnumCampaignStatusFieldUpdateOperationsInput | $Enums.CampaignStatus
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    organization?: OrganizationUpdateOneRequiredWithoutDiscoveryCampaignsNestedInput
+  }
+
+  export type DiscoveryCampaignUncheckedUpdateWithoutCreatedByInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    organizationId?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    query?: StringFieldUpdateOperationsInput | string
+    location?: NullableStringFieldUpdateOperationsInput | string | null
+    niche?: NullableStringFieldUpdateOperationsInput | string | null
+    maxResults?: IntFieldUpdateOperationsInput | number
+    status?: EnumCampaignStatusFieldUpdateOperationsInput | $Enums.CampaignStatus
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type DiscoveryCampaignUncheckedUpdateManyWithoutCreatedByInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    organizationId?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    query?: StringFieldUpdateOperationsInput | string
+    location?: NullableStringFieldUpdateOperationsInput | string | null
+    niche?: NullableStringFieldUpdateOperationsInput | string | null
+    maxResults?: IntFieldUpdateOperationsInput | number
+    status?: EnumCampaignStatusFieldUpdateOperationsInput | $Enums.CampaignStatus
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type OrganizationMemberCreateManyOrganizationInput = {
     id?: string
     userId: string
     role?: $Enums.OrganizationRole
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type DiscoveryCampaignCreateManyOrganizationInput = {
+    id?: string
+    createdById?: string | null
+    name: string
+    query: string
+    location?: string | null
+    niche?: string | null
+    maxResults?: number
+    status?: $Enums.CampaignStatus
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -7481,6 +9810,45 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     userId?: StringFieldUpdateOperationsInput | string
     role?: EnumOrganizationRoleFieldUpdateOperationsInput | $Enums.OrganizationRole
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type DiscoveryCampaignUpdateWithoutOrganizationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    query?: StringFieldUpdateOperationsInput | string
+    location?: NullableStringFieldUpdateOperationsInput | string | null
+    niche?: NullableStringFieldUpdateOperationsInput | string | null
+    maxResults?: IntFieldUpdateOperationsInput | number
+    status?: EnumCampaignStatusFieldUpdateOperationsInput | $Enums.CampaignStatus
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdBy?: UserUpdateOneWithoutCreatedCampaignsNestedInput
+  }
+
+  export type DiscoveryCampaignUncheckedUpdateWithoutOrganizationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    name?: StringFieldUpdateOperationsInput | string
+    query?: StringFieldUpdateOperationsInput | string
+    location?: NullableStringFieldUpdateOperationsInput | string | null
+    niche?: NullableStringFieldUpdateOperationsInput | string | null
+    maxResults?: IntFieldUpdateOperationsInput | number
+    status?: EnumCampaignStatusFieldUpdateOperationsInput | $Enums.CampaignStatus
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type DiscoveryCampaignUncheckedUpdateManyWithoutOrganizationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    name?: StringFieldUpdateOperationsInput | string
+    query?: StringFieldUpdateOperationsInput | string
+    location?: NullableStringFieldUpdateOperationsInput | string | null
+    niche?: NullableStringFieldUpdateOperationsInput | string | null
+    maxResults?: IntFieldUpdateOperationsInput | number
+    status?: EnumCampaignStatusFieldUpdateOperationsInput | $Enums.CampaignStatus
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }

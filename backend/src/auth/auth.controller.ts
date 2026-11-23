@@ -30,8 +30,27 @@ export class AuthController {
   @ApiOperation({
     summary: 'Register a new user and create their organization',
   })
-  async register(@Body() registerDto: RegisterDto) {
-    return this.authService.register(registerDto);
+  async register(
+    @Body() registerDto: RegisterDto,
+    @Res({ passthrough: true }) res: Response,
+  ) {
+    const { user, verifyEmailToken } =
+      await this.authService.register(registerDto);
+
+    const isProduction = process.env.NODE_ENV === 'production';
+
+    res.cookie('verify_email_token', verifyEmailToken, {
+      httpOnly: true,
+      secure: isProduction,
+      sameSite: 'lax',
+      maxAge: 5 * 60 * 1000,
+    });
+
+    return {
+      message:
+        'Registration successful. Please verify your email using the OTP sent.',
+      user,
+    };
   }
 
   @Post('login')

@@ -17,24 +17,39 @@ enum UserRole {
   ADMIN
 }
 
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+}
+
 enum OrganizationRole {
   OWNER
   ADMIN
   MEMBER
 }
 
+enum CampaignStatus {
+  DRAFT
+  RUNNING
+  COMPLETED
+  PAUSED
+  FAILED
+}
+
 model User {
-  id              String   @id @default(uuid())
-  email           String   @unique
+  id              String     @id @default(uuid())
+  email           String     @unique
   passwordHash    String
   name            String?
-  role            UserRole @default(USER)
-  isEmailVerified Boolean  @default(false)
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+  role            UserRole   @default(USER)
+  status          UserStatus @default(INACTIVE)
+  isEmailVerified Boolean    @default(false)
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
 
-  memberships   OrganizationMember[]
-  refreshTokens RefreshToken[]
+  memberships      OrganizationMember[]
+  refreshTokens    RefreshToken[]
+  createdCampaigns DiscoveryCampaign[]
 }
 
 model Organization {
@@ -44,7 +59,8 @@ model Organization {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  members OrganizationMember[]
+  members            OrganizationMember[]
+  discoveryCampaigns DiscoveryCampaign[]
 }
 
 model OrganizationMember {
@@ -74,4 +90,24 @@ model RefreshToken {
 
   @@index([userId])
   @@index([familyId])
+}
+
+model DiscoveryCampaign {
+  id             String         @id @default(uuid())
+  organizationId String
+  createdById    String?
+  name           String
+  query          String
+  location       String?
+  niche          String?
+  maxResults     Int            @default(20)
+  status         CampaignStatus @default(DRAFT)
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  createdBy    User?        @relation(fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@index([organizationId])
+  @@index([status])
 }

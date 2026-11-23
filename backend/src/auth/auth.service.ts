@@ -5,6 +5,7 @@ import {
   UnauthorizedException,
   NotFoundException,
   BadRequestException,
+  ForbiddenException,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
@@ -184,8 +185,32 @@ export class AuthService {
         return newUser;
       });
 
+      const otp = generateOtp();
+
+      await this.redisService.set(`verify:otp:${email}`, otp, 'EX', 300);
+
+      await this.mailService.sendMail(
+        email,
+        'SiteSentry - Verify Your Email',
+        `Your email verification code is: ${otp}. This code expires in 5 minutes.`,
+        `<p>Your email verification code is: <strong>${otp}</strong></p><p>This code expires in 5 minutes.</p>`,
+      );
+
+      const verifyEmailToken = await this.jwtService.signAsync(
+        { email, purpose: 'email_verification' },
+        {
+          secret: this.configService.get<string>('JWT_ACCESS_SECRET'),
+          expiresIn: '5m',
+        },
+      );
+
       const { passwordHash: _, ...safeUser } = user;
-      return safeUser;
+      return {
+        user: safeUser,
+        verifyEmailToken,
+        message:
+          'Registration successful. Please verify your email with the OTP sent.',
+      };
     } catch (error) {
       throw new InternalServerErrorException(
         'An error occured during registeration',
@@ -206,6 +231,12 @@ export class AuthService {
 
     if (!isPasswordValid) {
       throw new UnauthorizedException('Invalid credentials');
+    }
+
+    if (user.status !== 'ACTIVE') {
+      throw new ForbiddenException(
+        'Your account is inactive. Please verify your email or contact an administrator.',
+      );
     }
 
     const familyId = crypto.randomUUID();
