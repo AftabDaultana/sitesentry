@@ -6,7 +6,7 @@ import { useAuth } from "@/hooks/useAuth";
 
 interface ProtectedRouteProps {
   children: ReactNode;
-  redirectTo: string;
+  redirectTo?: string;
 }
 
 export function ProtectedRoute({
@@ -22,13 +22,15 @@ export function ProtectedRoute({
     }
   }, [isAuthenticated, isLoading, redirectTo, router]);
 
-  if (!isLoading) {
+  if (isLoading) {
     return (
       <div className="min-h-screen w-full bg-[#0a0a0a] flex items-center justify-center text-sm text-gray-400">
         Checking session...
       </div>
     );
-  } else {
+  }
+
+  if (!isAuthenticated) {
     return null;
   }
 
