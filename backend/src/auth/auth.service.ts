@@ -19,6 +19,10 @@ import { MailService } from '../mail/mail.service.js';
 import { ForgotPasswordDto } from './dto/forgot-password.dto.js';
 import { ResetPasswordDto } from './dto/reset-password.dto.js';
 import { generateOtp } from '../common/utils/otp.util.js';
+import {
+  CloudinaryService,
+  type UploadableImageFile,
+} from '../cloudinary/cloudinary.service.js';
 
 @Injectable()
 export class AuthService {
@@ -28,6 +32,7 @@ export class AuthService {
     private readonly configService: ConfigService,
     private readonly redisService: RedisService,
     private readonly mailService: MailService,
+    private readonly cloudinaryService: CloudinaryService,
   ) {}
 
   private async generateTokens(
@@ -80,6 +85,11 @@ export class AuthService {
     return { accessToken, refreshToken };
   }
 
+  async issueSessionTokens(userId: string, email: string) {
+    const familyId = crypto.randomUUID();
+    return this.generateTokens(userId, email, familyId);
+  }
+
   async refreshTokens(incomingRefreshToken: string) {
     let payload: any;
     try {
@@ -129,7 +139,7 @@ export class AuthService {
     return this.generateTokens(user.id, user.email, storedToken.familyId);
   }
 
-  async register(registerDto: RegisterDto) {
+  async register(registerDto: RegisterDto, file?: UploadableImageFile) {
     const { email, password, name, organizationName } = registerDto;
 
     const existingUser = await this.prisma.user.findUnique({
@@ -138,6 +148,12 @@ export class AuthService {
 
     if (existingUser) {
       throw new ConflictException('User with this email already exists');
+    }
+
+    let avatarUrl: string | undefined;
+    if (file) {
+      const uploadResult = await this.cloudinaryService.uploadImage(file);
+      avatarUrl = uploadResult.secure_url;
     }
 
     const salt = await bcrypt.genSalt(10);
@@ -164,6 +180,7 @@ export class AuthService {
             email,
             passwordHash,
             name,
+            avatarUrl,
           },
         });
 
@@ -212,6 +229,9 @@ export class AuthService {
           'Registration successful. Please verify your email with the OTP sent.',
       };
     } catch (error) {
+      if (error instanceof ConflictException) {
+        throw error;
+      }
       throw new InternalServerErrorException(
         'An error occured during registeration',
       );

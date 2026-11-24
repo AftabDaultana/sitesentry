@@ -7,12 +7,31 @@ import {
   Res,
   Post,
   UnauthorizedException,
+  Get,
+  UseGuards,
+  Param,
+  Patch,
+  UseInterceptors,
+  BadRequestException,
+  UploadedFile,
 } from '@nestjs/common';
-import { ApiOperation, ApiTags } from '@nestjs/swagger';
+import {
+  ApiBody,
+  ApiConsumes,
+  ApiCookieAuth,
+  ApiOperation,
+  ApiTags,
+} from '@nestjs/swagger';
 import { UsersService } from './users.service.js';
 import type { Request, Response } from 'express';
 import { VerifyOtpDto } from '../auth/dto/verify-otp.dto.js';
 import { ResendOtpDto } from './dto/resend-otp.dto.js';
+import { AuthGuard } from '@nestjs/passport';
+import { Roles } from '../common/decorators/roles.decorator.js';
+import { FileInterceptor } from '@nestjs/platform-express';
+import multer from 'multer';
+import { UpdateProfileDto } from './dto/update-profile.dto.js';
+import { UploadableImageFile } from '../cloudinary/cloudinary.service.js';
 
 @ApiTags('Users')
 @Controller('users')
@@ -37,12 +56,24 @@ export class UsersController {
       );
     }
 
-    const result = await this.usersService.verifyEmail(
-      verifyEmailToken,
-      verifyOtpDto.otp,
-    );
+    const { accessToken, refreshToken, ...result } =
+      await this.usersService.verifyEmail(verifyEmailToken, verifyOtpDto.otp);
 
     const isProduction = process.env.NODE_ENV === 'production';
+
+    res.cookie('access_token', accessToken, {
+      httpOnly: true,
+      secure: isProduction,
+      sameSite: 'lax',
+      maxAge: 15 * 60 * 1000,
+    });
+
+    res.cookie('refresh_token', refreshToken, {
+      httpOnly: true,
+      secure: isProduction,
+      sameSite: 'lax',
+      maxAge: 7 * 24 * 60 * 60 * 1000,
+    });
 
     res.clearCookie('verify_email_token', {
       httpOnly: true,
@@ -77,12 +108,100 @@ export class UsersController {
       resendOtpDto.email,
     );
 
-    res.cookie('veify_email_token', verifyEmailToken, {
+    res.cookie('verify_email_token', verifyEmailToken, {
       httpOnly: true,
       secure: isProduction,
       sameSite: 'lax',
+      maxAge: 5 * 60 * 1000,
     });
 
     return { message };
+  }
+
+  @Get('profile')
+  @UseGuards(AuthGuard('jwt'))
+  @ApiCookieAuth()
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Get the full profile of the authenticated user' })
+  async getProfile(@Req() req: Request) {
+    const jwtUser = req.user as { id: string; sub: string } | undefined;
+    const userId = jwtUser?.id ?? jwtUser?.sub;
+
+    if (!userId) {
+      throw new UnauthorizedException('Invalid user session');
+    }
+
+    return this.usersService.getProfile(userId);
+  }
+
+  @Patch('profile')
+  @UseGuards(AuthGuard('jwt'))
+  @ApiCookieAuth()
+  @HttpCode(HttpStatus.OK)
+  @UseInterceptors(
+    FileInterceptor('avatar', {
+      storage: multer.memoryStorage(),
+      limits: { fileSize: 5 * 1024 * 1024 },
+      fileFilter: (_req, file, cb) => {
+        if (!file.mimetype.startsWith('image/')) {
+          return cb(
+            new BadRequestException('Only image files are allowed'),
+            false,
+          );
+        }
+        cb(null, true);
+      },
+    }),
+  )
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      properties: {
+        name: { type: 'string', example: 'John Doe' },
+        avatar: { type: 'string', format: 'binary' },
+      },
+    },
+  })
+  @ApiOperation({
+    summary: 'Update the authenticated user profile name and/or avatar',
+  })
+  async updateProfile(
+    @Req() req: Request,
+    @Body() updateProfileDto: UpdateProfileDto,
+    @UploadedFile() file: UploadableImageFile | undefined,
+  ) {
+    const jwtUser = req.user as { id?: string; sub?: string } | undefined;
+    const userId = jwtUser?.id ?? jwtUser?.sub;
+
+    if (!userId) {
+      throw new UnauthorizedException('Invalid user session');
+    }
+
+    return this.usersService.updateProfile(userId, updateProfileDto, file);
+  }
+
+  @Get('users')
+  @UseGuards(AuthGuard('jwt'))
+  @Roles('ADMIN')
+  @ApiCookieAuth()
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Get all users (Admin only)',
+  })
+  async getAllUsers() {
+    return this.usersService.getAllUsers();
+  }
+
+  @Get(':id')
+  @UseGuards(AuthGuard('jwt'))
+  @Roles('ADMIN')
+  @ApiCookieAuth()
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Get a single user by ID (Admin only)',
+  })
+  async getUserById(@Param('id') id: string) {
+    return this.usersService.getUserById(id);
   }
 }

@@ -9,16 +9,28 @@ import {
   Req,
   UseGuards,
   UnauthorizedException,
+  UploadedFile,
+  UseInterceptors,
+  BadRequestException,
 } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
+import {
+  ApiBody,
+  ApiConsumes,
+  ApiCookieAuth,
+  ApiOperation,
+  ApiTags,
+} from '@nestjs/swagger';
+import multer from 'multer';
 import { AuthService } from './auth.service.js';
 import { RegisterDto } from './dto/register.dto.js';
-import { ApiCookieAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { LoginDto } from './dto/login.dto.js';
 import { ForgotPasswordDto } from './dto/forgot-password.dto.js';
 import { AuthGuard } from '@nestjs/passport';
 import type { Response, Request } from 'express';
 import { VerifyOtpDto } from './dto/verify-otp.dto.js';
 import { ResetPasswordDto } from './dto/reset-password.dto.js';
+import type { UploadableImageFile } from '../cloudinary/cloudinary.service.js';
 
 @ApiTags('Authentication')
 @Controller('auth')
@@ -26,16 +38,47 @@ export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
   @Post('register')
+  @UseInterceptors(
+    FileInterceptor('avatar', {
+      storage: multer.memoryStorage(),
+      limits: { fileSize: 5 * 1024 * 1024 },
+      fileFilter: (_req, file, cb) => {
+        if (!file.mimetype.startsWith('image/')) {
+          return cb(
+            new BadRequestException('Only image files are allowed'),
+            false,
+          );
+        }
+        cb(null, true);
+      },
+    }),
+  )
+  @ApiBody({
+    schema: {
+      type: 'object',
+      required: ['email', 'password'],
+      properties: {
+        email: { type: 'string', example: 'user@example.com' },
+        password: { type: 'string', example: 'StrongPassword123!' },
+        name: { type: 'string', example: 'John Doe' },
+        organizationName: { type: 'string', example: 'My Company' },
+        avatar: { type: 'string', format: 'binary' },
+      },
+    },
+  })
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({
     summary: 'Register a new user and create their organization',
   })
   async register(
     @Body() registerDto: RegisterDto,
+    @UploadedFile() file: UploadableImageFile | undefined,
     @Res({ passthrough: true }) res: Response,
   ) {
-    const { user, verifyEmailToken } =
-      await this.authService.register(registerDto);
+    const { user, verifyEmailToken } = await this.authService.register(
+      registerDto,
+      file,
+    );
 
     const isProduction = process.env.NODE_ENV === 'production';
 

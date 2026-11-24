@@ -3,6 +3,8 @@ import {
   NotFoundException,
   UnauthorizedException,
   BadRequestException,
+  forwardRef,
+  Inject,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -10,15 +12,24 @@ import { JwtService } from '@nestjs/jwt';
 import { RedisService } from '../redis/redis.service.js';
 import { generateOtp } from '../common/utils/otp.util.js';
 import { MailService } from '../mail/mail.service.js';
+import { AuthService } from '../auth/auth.service.js';
+import {
+  CloudinaryService,
+  type UploadableImageFile,
+} from '../cloudinary/cloudinary.service.js';
+import { UpdateProfileDto } from './dto/update-profile.dto.js';
 
 @Injectable()
 export class UsersService {
   constructor(
-    private readonly configService: ConfigService,
+    @Inject(forwardRef(() => AuthService))
     private readonly prisma: PrismaService,
     private readonly jwtService: JwtService,
-    private readonly redisService: RedisService,
     private readonly mailService: MailService,
+    private readonly authService: AuthService,
+    private readonly redisService: RedisService,
+    private readonly configService: ConfigService,
+    private readonly cloudinaryService: CloudinaryService,
   ) {}
 
   async verifyEmail(verifyEmailToken: string, otp: string) {
@@ -72,9 +83,15 @@ export class UsersService {
       },
     });
 
+    const tokens = await this.authService.issueSessionTokens(
+      updatedUser.id,
+      updatedUser.email,
+    );
+
     return {
-      message: 'Email verified Successfully. Your account is now actives',
+      message: 'Email verified Successfully. Your account is now active',
       user: updatedUser,
+      ...tokens,
     };
   }
 
@@ -109,7 +126,7 @@ export class UsersService {
     );
 
     const verifyEmailToken = await this.jwtService.signAsync(
-      { email, puspose: 'email_verification' },
+      { email, purpose: 'email_verification' },
       {
         secret: this.configService.get<string>('JWT_ACCESS_SECRET'),
         expiresIn: '5m',
@@ -119,6 +136,147 @@ export class UsersService {
     return {
       message: 'A new OTP verification code has been sent to you email.',
       verifyEmailToken,
+    };
+  }
+
+  async getProfile(userId: string) {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: {
+        id: true,
+        email: true,
+        name: true,
+        role: true,
+        status: true,
+        isEmailVerified: true,
+        createdAt: true,
+        updatedAt: true,
+        memberships: {
+          orderBy: { createdAt: 'asc' },
+          select: {
+            role: true,
+            createdAt: true,
+            organization: {
+              select: {
+                id: true,
+                name: true,
+                slug: true,
+                createdAt: true,
+                updatedAt: true,
+              },
+            },
+          },
+        },
+      },
+    });
+
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
+    return { user };
+  }
+
+  async getAllUsers() {
+    const users = await this.prisma.user.findMany({
+      orderBy: { createdAt: 'asc' },
+      select: {
+        id: true,
+        email: true,
+        name: true,
+        role: true,
+        status: true,
+        isEmailVerified: true,
+        createdAt: true,
+        updatedAt: true,
+      },
+    });
+
+    return { users };
+  }
+
+  async getUserById(userId: string) {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: {
+        id: true,
+        email: true,
+        name: true,
+        role: true,
+        status: true,
+        isEmailVerified: true,
+        createdAt: true,
+        updatedAt: true,
+        memberships: {
+          orderBy: { createdAt: 'asc' },
+          select: {
+            role: true,
+            createdAt: true,
+            organization: {
+              select: {
+                id: true,
+                name: true,
+                slug: true,
+                createdAt: true,
+                updatedAt: true,
+              },
+            },
+          },
+        },
+      },
+    });
+
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
+    return { user };
+  }
+
+  async updateProfile(
+    userId: string,
+    updateProfileDto: UpdateProfileDto,
+    file?: UploadableImageFile,
+  ) {
+    const existingUser = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { id: true },
+    });
+
+    if (existingUser) {
+      throw new NotFoundException('User not found');
+    }
+
+    const data: { name?: string; avatarUrl?: string } = {};
+
+    if (updateProfileDto.name !== undefined) {
+      data.name = updateProfileDto.name.trim();
+    }
+
+    if (file) {
+      const uploadResult = await this.cloudinaryService.uploadImage(file);
+      data.avatarUrl = uploadResult.secure_url;
+    }
+
+    const updatedUser = await this.prisma.user.update({
+      where: { id: userId },
+      data,
+      select: {
+        id: true,
+        email: true,
+        name: true,
+        avatarUrl: true,
+        role: true,
+        status: true,
+        isEmailVerified: true,
+        createdAt: true,
+        updatedAt: true,
+      },
+    });
+
+    return {
+      message: 'User profile updated successfully.',
+      updatedUser,
     };
   }
 }

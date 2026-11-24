@@ -8,11 +8,12 @@ import { RedisModule } from './redis/redis.module.js';
 import { MailModule } from './mail/mail.module.js';
 import { CampaignsModule } from './campaigns/campaigns.module.js';
 import { UsersModule } from './users/users.module.js';
+import { CloudinaryModule } from './cloudinary/cloudinary.module.js';
 
 @Module({
   imports: [
     ConfigModule.forRoot({
-      isGlobal: true, // Makes the config available everywhere without re-importing
+      isGlobal: true,
       envFilePath: '.env',
     }),
     PrismaModule,
@@ -21,6 +22,7 @@ import { UsersModule } from './users/users.module.js';
     MailModule,
     CampaignsModule,
     UsersModule,
+    CloudinaryModule,
   ],
   controllers: [AppController],
   providers: [AppService],

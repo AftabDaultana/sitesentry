@@ -1418,6 +1418,7 @@ export namespace Prisma {
     email: string | null
     passwordHash: string | null
     name: string | null
+    avatarUrl: string | null
     role: $Enums.UserRole | null
     status: $Enums.UserStatus | null
     isEmailVerified: boolean | null
@@ -1430,6 +1431,7 @@ export namespace Prisma {
     email: string | null
     passwordHash: string | null
     name: string | null
+    avatarUrl: string | null
     role: $Enums.UserRole | null
     status: $Enums.UserStatus | null
     isEmailVerified: boolean | null
@@ -1442,6 +1444,7 @@ export namespace Prisma {
     email: number
     passwordHash: number
     name: number
+    avatarUrl: number
     role: number
     status: number
     isEmailVerified: number
@@ -1456,6 +1459,7 @@ export namespace Prisma {
     email?: true
     passwordHash?: true
     name?: true
+    avatarUrl?: true
     role?: true
     status?: true
     isEmailVerified?: true
@@ -1468,6 +1472,7 @@ export namespace Prisma {
     email?: true
     passwordHash?: true
     name?: true
+    avatarUrl?: true
     role?: true
     status?: true
     isEmailVerified?: true
@@ -1480,6 +1485,7 @@ export namespace Prisma {
     email?: true
     passwordHash?: true
     name?: true
+    avatarUrl?: true
     role?: true
     status?: true
     isEmailVerified?: true
@@ -1565,6 +1571,7 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name: string | null
+    avatarUrl: string | null
     role: $Enums.UserRole
     status: $Enums.UserStatus
     isEmailVerified: boolean
@@ -1594,6 +1601,7 @@ export namespace Prisma {
     email?: boolean
     passwordHash?: boolean
     name?: boolean
+    avatarUrl?: boolean
     role?: boolean
     status?: boolean
     isEmailVerified?: boolean
@@ -1610,6 +1618,7 @@ export namespace Prisma {
     email?: boolean
     passwordHash?: boolean
     name?: boolean
+    avatarUrl?: boolean
     role?: boolean
     status?: boolean
     isEmailVerified?: boolean
@@ -1622,6 +1631,7 @@ export namespace Prisma {
     email?: boolean
     passwordHash?: boolean
     name?: boolean
+    avatarUrl?: boolean
     role?: boolean
     status?: boolean
     isEmailVerified?: boolean
@@ -1634,6 +1644,7 @@ export namespace Prisma {
     email?: boolean
     passwordHash?: boolean
     name?: boolean
+    avatarUrl?: boolean
     role?: boolean
     status?: boolean
     isEmailVerified?: boolean
@@ -1641,7 +1652,7 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type UserOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "email" | "passwordHash" | "name" | "role" | "status" | "isEmailVerified" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
+  export type UserOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "email" | "passwordHash" | "name" | "avatarUrl" | "role" | "status" | "isEmailVerified" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
   export type UserInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     memberships?: boolean | User$membershipsArgs<ExtArgs>
     refreshTokens?: boolean | User$refreshTokensArgs<ExtArgs>
@@ -1663,6 +1674,7 @@ export namespace Prisma {
       email: string
       passwordHash: string
       name: string | null
+      avatarUrl: string | null
       role: $Enums.UserRole
       status: $Enums.UserStatus
       isEmailVerified: boolean
@@ -2098,6 +2110,7 @@ export namespace Prisma {
     readonly email: FieldRef<"User", 'String'>
     readonly passwordHash: FieldRef<"User", 'String'>
     readonly name: FieldRef<"User", 'String'>
+    readonly avatarUrl: FieldRef<"User", 'String'>
     readonly role: FieldRef<"User", 'UserRole'>
     readonly status: FieldRef<"User", 'UserStatus'>
     readonly isEmailVerified: FieldRef<"User", 'Boolean'>
@@ -7083,6 +7096,7 @@ export namespace Prisma {
     email: 'email',
     passwordHash: 'passwordHash',
     name: 'name',
+    avatarUrl: 'avatarUrl',
     role: 'role',
     status: 'status',
     isEmailVerified: 'isEmailVerified',
@@ -7305,6 +7319,7 @@ export namespace Prisma {
     email?: StringFilter<"User"> | string
     passwordHash?: StringFilter<"User"> | string
     name?: StringNullableFilter<"User"> | string | null
+    avatarUrl?: StringNullableFilter<"User"> | string | null
     role?: EnumUserRoleFilter<"User"> | $Enums.UserRole
     status?: EnumUserStatusFilter<"User"> | $Enums.UserStatus
     isEmailVerified?: BoolFilter<"User"> | boolean
@@ -7320,6 +7335,7 @@ export namespace Prisma {
     email?: SortOrder
     passwordHash?: SortOrder
     name?: SortOrderInput | SortOrder
+    avatarUrl?: SortOrderInput | SortOrder
     role?: SortOrder
     status?: SortOrder
     isEmailVerified?: SortOrder
@@ -7338,6 +7354,7 @@ export namespace Prisma {
     NOT?: UserWhereInput | UserWhereInput[]
     passwordHash?: StringFilter<"User"> | string
     name?: StringNullableFilter<"User"> | string | null
+    avatarUrl?: StringNullableFilter<"User"> | string | null
     role?: EnumUserRoleFilter<"User"> | $Enums.UserRole
     status?: EnumUserStatusFilter<"User"> | $Enums.UserStatus
     isEmailVerified?: BoolFilter<"User"> | boolean
@@ -7353,6 +7370,7 @@ export namespace Prisma {
     email?: SortOrder
     passwordHash?: SortOrder
     name?: SortOrderInput | SortOrder
+    avatarUrl?: SortOrderInput | SortOrder
     role?: SortOrder
     status?: SortOrder
     isEmailVerified?: SortOrder
@@ -7371,6 +7389,7 @@ export namespace Prisma {
     email?: StringWithAggregatesFilter<"User"> | string
     passwordHash?: StringWithAggregatesFilter<"User"> | string
     name?: StringNullableWithAggregatesFilter<"User"> | string | null
+    avatarUrl?: StringNullableWithAggregatesFilter<"User"> | string | null
     role?: EnumUserRoleWithAggregatesFilter<"User"> | $Enums.UserRole
     status?: EnumUserStatusWithAggregatesFilter<"User"> | $Enums.UserStatus
     isEmailVerified?: BoolWithAggregatesFilter<"User"> | boolean
@@ -7660,6 +7679,7 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name?: string | null
+    avatarUrl?: string | null
     role?: $Enums.UserRole
     status?: $Enums.UserStatus
     isEmailVerified?: boolean
@@ -7675,6 +7695,7 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name?: string | null
+    avatarUrl?: string | null
     role?: $Enums.UserRole
     status?: $Enums.UserStatus
     isEmailVerified?: boolean
@@ -7690,6 +7711,7 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: NullableStringFieldUpdateOperationsInput | string | null
+    avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
     role?: EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
     status?: EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
     isEmailVerified?: BoolFieldUpdateOperationsInput | boolean
@@ -7705,6 +7727,7 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: NullableStringFieldUpdateOperationsInput | string | null
+    avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
     role?: EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
     status?: EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
     isEmailVerified?: BoolFieldUpdateOperationsInput | boolean
@@ -7720,6 +7743,7 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name?: string | null
+    avatarUrl?: string | null
     role?: $Enums.UserRole
     status?: $Enums.UserStatus
     isEmailVerified?: boolean
@@ -7732,6 +7756,7 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: NullableStringFieldUpdateOperationsInput | string | null
+    avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
     role?: EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
     status?: EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
     isEmailVerified?: BoolFieldUpdateOperationsInput | boolean
@@ -7744,6 +7769,7 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: NullableStringFieldUpdateOperationsInput | string | null
+    avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
     role?: EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
     status?: EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
     isEmailVerified?: BoolFieldUpdateOperationsInput | boolean
@@ -8141,6 +8167,7 @@ export namespace Prisma {
     email?: SortOrder
     passwordHash?: SortOrder
     name?: SortOrder
+    avatarUrl?: SortOrder
     role?: SortOrder
     status?: SortOrder
     isEmailVerified?: SortOrder
@@ -8153,6 +8180,7 @@ export namespace Prisma {
     email?: SortOrder
     passwordHash?: SortOrder
     name?: SortOrder
+    avatarUrl?: SortOrder
     role?: SortOrder
     status?: SortOrder
     isEmailVerified?: SortOrder
@@ -8165,6 +8193,7 @@ export namespace Prisma {
     email?: SortOrder
     passwordHash?: SortOrder
     name?: SortOrder
+    avatarUrl?: SortOrder
     role?: SortOrder
     status?: SortOrder
     isEmailVerified?: SortOrder
@@ -9357,6 +9386,7 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name?: string | null
+    avatarUrl?: string | null
     role?: $Enums.UserRole
     status?: $Enums.UserStatus
     isEmailVerified?: boolean
@@ -9371,6 +9401,7 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name?: string | null
+    avatarUrl?: string | null
     role?: $Enums.UserRole
     status?: $Enums.UserStatus
     isEmailVerified?: boolean
@@ -9430,6 +9461,7 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: NullableStringFieldUpdateOperationsInput | string | null
+    avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
     role?: EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
     status?: EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
     isEmailVerified?: BoolFieldUpdateOperationsInput | boolean
@@ -9444,6 +9476,7 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: NullableStringFieldUpdateOperationsInput | string | null
+    avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
     role?: EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
     status?: EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
     isEmailVerified?: BoolFieldUpdateOperationsInput | boolean
@@ -9458,6 +9491,7 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name?: string | null
+    avatarUrl?: string | null
     role?: $Enums.UserRole
     status?: $Enums.UserStatus
     isEmailVerified?: boolean
@@ -9472,6 +9506,7 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name?: string | null
+    avatarUrl?: string | null
     role?: $Enums.UserRole
     status?: $Enums.UserStatus
     isEmailVerified?: boolean
@@ -9502,6 +9537,7 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: NullableStringFieldUpdateOperationsInput | string | null
+    avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
     role?: EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
     status?: EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
     isEmailVerified?: BoolFieldUpdateOperationsInput | boolean
@@ -9516,6 +9552,7 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: NullableStringFieldUpdateOperationsInput | string | null
+    avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
     role?: EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
     status?: EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
     isEmailVerified?: BoolFieldUpdateOperationsInput | boolean
@@ -9553,6 +9590,7 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name?: string | null
+    avatarUrl?: string | null
     role?: $Enums.UserRole
     status?: $Enums.UserStatus
     isEmailVerified?: boolean
@@ -9567,6 +9605,7 @@ export namespace Prisma {
     email: string
     passwordHash: string
     name?: string | null
+    avatarUrl?: string | null
     role?: $Enums.UserRole
     status?: $Enums.UserStatus
     isEmailVerified?: boolean
@@ -9626,6 +9665,7 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: NullableStringFieldUpdateOperationsInput | string | null
+    avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
     role?: EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
     status?: EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
     isEmailVerified?: BoolFieldUpdateOperationsInput | boolean
@@ -9640,6 +9680,7 @@ export namespace Prisma {
     email?: StringFieldUpdateOperationsInput | string
     passwordHash?: StringFieldUpdateOperationsInput | string
     name?: NullableStringFieldUpdateOperationsInput | string | null
+    avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
     role?: EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
     status?: EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
     isEmailVerified?: BoolFieldUpdateOperationsInput | boolean
