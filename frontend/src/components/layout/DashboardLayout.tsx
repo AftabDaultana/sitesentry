@@ -18,6 +18,7 @@ const NAV_ITEMS: NavItem[] = [
   { label: "Campaigns", href: "/dashboard/campaigns" },
   { label: "Leads", href: "/dashboard/leads" },
   { label: "Audits", href: "/dashboard/audits" },
+  { label: "Profile", href: "/dashboard/profile" },
 ];
 
 interface DashboardLayoutProps {
@@ -30,6 +31,8 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const userDisplay = user?.name || user?.email || "Account";
+  const userInitial = userDisplay.charAt(0).toUpperCase() || "U";
+  const avatarUrl = (user as { avatarUrl?: string | null } | null)?.avatarUrl;
 
   return (
     <div className="min-h-screen bg-[#0a0a0a] text-zinc-100 flex">
@@ -90,14 +93,31 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
         </div>
 
         <div className="p-4 border-t border-zinc-800 space-y-3">
-          <div className="px-2">
-            <p className="text-xs font-medium text-zinc-500 uppercase tracking-wider">
-              Signed in as
-            </p>
-            <p className="text-sm font-medium text-zinc-200 truncate mt-0.5">
-              {userDisplay}
-            </p>
-          </div>
+          <Link
+            href="/dashboard/profile"
+            onClick={() => setSidebarOpen(false)}
+            className="flex items-center gap-3 px-2 py-1.5 rounded-lg hover:bg-zinc-900 transition-colors"
+          >
+            <div className="h-9 w-9 shrink-0 overflow-hidden rounded-full border border-zinc-700 bg-zinc-800 flex items-center justify-center text-xs font-semibold text-zinc-200">
+              {avatarUrl ? (
+                <img
+                  src={avatarUrl}
+                  alt={userDisplay}
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                userInitial
+              )}
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="text-[11px] font-medium text-zinc-500 uppercase tracking-wider">
+                Signed in as
+              </p>
+              <p className="text-sm font-medium text-zinc-200 truncate mt-0.5">
+                {userDisplay}
+              </p>
+            </div>
+          </Link>
           <LogoutButton className="w-full" />
         </div>
       </aside>
@@ -124,9 +144,25 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
           </div>
 
           <div className="flex items-center gap-4 text-sm text-zinc-400">
-            <span className="hidden sm:inline truncate max-w-xs">
-              {userDisplay}
-            </span>
+            <Link
+              href="/dashboard/profile"
+              className="flex items-center gap-2.5 text-sm text-zinc-300 hover:text-white transition-colors"
+            >
+              <div className="h-8 w-8 shrink-0 overflow-hidden rounded-full border border-zinc-700 bg-zinc-800 flex items-center justify-center text-xs font-semibold text-zinc-200">
+                {avatarUrl ? (
+                  <img
+                    src={avatarUrl}
+                    alt={userDisplay}
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  userInitial
+                )}
+              </div>
+              <span className="hidden sm:inline truncate max-w-xs">
+                {userDisplay}
+              </span>
+            </Link>
           </div>
         </header>
 

@@ -6,11 +6,16 @@ import { Button } from "@/components/ui/Button";
 import { authService, getApiErrorMessage } from "@/services/auth.service";
 
 interface VerifyOTPFormProps {
+  email?: string;
   onSuccess?: () => void;
   onBack?: () => void;
 }
 
-export function VerifyOTPForm({ onSuccess, onBack }: VerifyOTPFormProps) {
+export function VerifyOTPForm({
+  email,
+  onSuccess,
+  onBack,
+}: VerifyOTPFormProps) {
   const [otp, setOtp] = useState("");
   const [error, setError] = useState<string | undefined>(undefined);
   const [serverError, setServerError] = useState<string | null>(null);
@@ -49,7 +54,9 @@ export function VerifyOTPForm({ onSuccess, onBack }: VerifyOTPFormProps) {
           Verify OTP
         </h1>
         <p className="mt-1.5 text-xs sm:text-sm text-gray-400">
-          Enter the verification code sent to your email address
+          {email
+            ? `Enter the verification code sent to ${email}`
+            : "Enter the verification code sent to your email address"}
         </p>
       </div>
 
@@ -71,7 +78,7 @@ export function VerifyOTPForm({ onSuccess, onBack }: VerifyOTPFormProps) {
           autoComplete="one-time-code"
           placeholder="123456"
           value={otp}
-          onChange={(e) => setOtp(e.target.value)}
+          onChange={(e) => setOtp(e.target.value.replace(/\s+/g, ""))}
           error={error}
           className="tracking-[0.25em] text-center font-semibold text-base sm:text-lg"
         />

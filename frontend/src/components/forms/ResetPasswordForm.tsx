@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, SyntheticEvent } from "react";
+import { useState, useEffect, useRef, SyntheticEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
@@ -16,6 +16,7 @@ export function ResetPasswordForm({
   onSuccess,
 }: ResetPasswordFormProps) {
   const router = useRouter();
+  const redirectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -26,6 +27,14 @@ export function ResetPasswordForm({
   const [serverError, setServerError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+
+  useEffect(() => {
+    return () => {
+      if (redirectTimerRef.current) {
+        clearTimeout(redirectTimerRef.current);
+      }
+    };
+  }, []);
 
   const validate = (): boolean => {
     const nextErrors: typeof errors = {};
@@ -62,7 +71,7 @@ export function ResetPasswordForm({
         "Your password has been reset. All previous sessions have been signed out.",
       );
       onSuccess?.();
-      setTimeout(() => {
+      redirectTimerRef.current = setTimeout(() => {
         router.push(loginRedirectTo);
         router.refresh();
       }, 1200);

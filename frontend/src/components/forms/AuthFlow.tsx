@@ -34,6 +34,11 @@ export function AuthFlow({
     setStep("auth");
   };
 
+  const handleStartOver = () => {
+    setResetEmail("");
+    setStep("auth");
+  };
+
   return (
     <div className="w-full max-w-md mx-auto">
       {step !== "auth" && (
@@ -52,9 +57,7 @@ export function AuthFlow({
           <Button
             type="button"
             variant="outline"
-            onClick={() => {
-              setStep("auth");
-            }}
+            onClick={handleStartOver}
             className="w-auto border-0 bg-transparent px-0 py-0 text-xs font-medium text-gray-400 hover:bg-transparent hover:text-white focus:ring-0 focus:ring-offset-0 cursor-pointer"
           >
             Start over
@@ -70,10 +73,7 @@ export function AuthFlow({
       )}
 
       {step === "verify-otp" && (
-        <VerifyOTPForm
-          onSuccess={handleOtpVerified}
-          onBack={() => setStep("auth")}
-        />
+        <VerifyOTPForm onSuccess={handleOtpVerified} onBack={handleStartOver} />
       )}
 
       {step === "reset-password" && (
