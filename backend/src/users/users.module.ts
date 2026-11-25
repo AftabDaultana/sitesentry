@@ -4,12 +4,14 @@ import { UsersService } from './users.service.js';
 import { JwtModule } from '@nestjs/jwt';
 import { AuthModule } from '../auth/auth.module.js';
 import { CloudinaryModule } from '../cloudinary/cloudinary.module.js';
+import { PrismaModule } from '../prisma/prisma.module.js';
 
 @Module({
   imports: [
     JwtModule.register({}),
     forwardRef(() => AuthModule),
     CloudinaryModule,
+    PrismaModule,
   ],
   controllers: [UsersController],
   providers: [UsersService],

@@ -32,6 +32,7 @@ import { FileInterceptor } from '@nestjs/platform-express';
 import multer from 'multer';
 import { UpdateProfileDto } from './dto/update-profile.dto.js';
 import { UploadableImageFile } from '../cloudinary/cloudinary.service.js';
+import { ChangePasswordDto } from './dto/change-password.dto.js';
 
 @ApiTags('Users')
 @Controller('users')
@@ -203,5 +204,36 @@ export class UsersController {
   })
   async getUserById(@Param('id') id: string) {
     return this.usersService.getUserById(id);
+  }
+
+  @Patch('change-password')
+  @UseGuards(AuthGuard('jwt'))
+  @ApiCookieAuth()
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Change password for the authenticated user.',
+  })
+  async changePassword(
+    @Req() req: Request,
+    @Body() changePasswordDto: ChangePasswordDto,
+  ) {
+    const jwtUser = req.user as { id?: string; sub?: string } | undefined;
+    const userId = jwtUser?.id ?? jwtUser?.sub;
+
+    if (!userId) {
+      throw new UnauthorizedException('Invalid user session');
+    }
+
+    return this.usersService.changePassword(userId, changePasswordDto);
+  }
+
+  @Patch(':id/status')
+  @UseGuards(AuthGuard('jwt'))
+  @Roles('ADMIN')
+  @ApiCookieAuth()
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Update user status by ID (Admin only)' })
+  async updateUserStatus(@Param('id') id: string) {
+    return this.usersService.updateUserStatus(id);
   }
 }

@@ -5,6 +5,7 @@ import {
   BadRequestException,
   forwardRef,
   Inject,
+  InternalServerErrorException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -18,15 +19,18 @@ import {
   type UploadableImageFile,
 } from '../cloudinary/cloudinary.service.js';
 import { UpdateProfileDto } from './dto/update-profile.dto.js';
+import { ChangePasswordDto } from './dto/change-password.dto.js';
+import bcrypt from 'bcryptjs';
+import { UserStatus } from '../generated/prisma/index.js';
 
 @Injectable()
 export class UsersService {
   constructor(
     @Inject(forwardRef(() => AuthService))
+    private readonly authService: AuthService,
     private readonly prisma: PrismaService,
     private readonly jwtService: JwtService,
     private readonly mailService: MailService,
-    private readonly authService: AuthService,
     private readonly redisService: RedisService,
     private readonly configService: ConfigService,
     private readonly cloudinaryService: CloudinaryService,
@@ -243,7 +247,7 @@ export class UsersService {
       select: { id: true },
     });
 
-    if (existingUser) {
+    if (!existingUser) {
       throw new NotFoundException('User not found');
     }
 
@@ -277,6 +281,145 @@ export class UsersService {
     return {
       message: 'User profile updated successfully.',
       updatedUser,
+    };
+  }
+
+  async changePassword(userId: string, changePasswordDto: ChangePasswordDto) {
+    const { currentPassword, newPassword, confirmNewPassword } =
+      changePasswordDto;
+
+    if (newPassword !== confirmNewPassword) {
+      throw new BadRequestException(
+        'New password and confirm new password do not match',
+      );
+    }
+
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: {
+        id: true,
+        email: true,
+        passwordHash: true,
+      },
+    });
+
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
+    const isCurrentPasswordValid = await bcrypt.compare(
+      currentPassword,
+      user.passwordHash,
+    );
+
+    if (!isCurrentPasswordValid) {
+      throw new UnauthorizedException('Current password is incorrect');
+    }
+
+    if (newPassword === currentPassword) {
+      throw new BadRequestException(
+        'Current password and new password should not match.',
+      );
+    }
+
+    const salt = await bcrypt.genSalt(10);
+    const passwordHash = await bcrypt.hash(newPassword, salt);
+
+    await this.prisma.user.update({
+      where: { id: userId },
+      data: { passwordHash },
+    });
+
+    try {
+      await this.mailService.sendMail(
+        user.email,
+        'SiteSentry - Account Password Updated',
+        `Your account password has beeen updated successfully. If you have not changed your password, Please reset you password.`,
+        `<p>Your account password has beeen updated successfully.<br />If you have not changed your password, Please reset you password.</p>`,
+      );
+    } catch (error) {
+      console.error('Failed to send change password email to user', error);
+    }
+
+    return {
+      message: 'Password updated cuccessfully.',
+    };
+  }
+
+  async updateUserStatus(userId: string) {
+    const existingUser = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: {
+        id: true,
+        status: true,
+        email: true,
+      },
+    });
+
+    if (!existingUser) {
+      throw new NotFoundException('User not found');
+    }
+
+    let status: UserStatus;
+
+    if (existingUser.status === 'ACTIVE') {
+      status = 'INACTIVE';
+    } else if (existingUser.status === 'INACTIVE') {
+      status = 'ACTIVE';
+    }
+
+    const updatedUser = await this.prisma.$transaction(async (tx) => {
+      const user = await tx.user.update({
+        where: { id: userId },
+        data: { status },
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          status: true,
+          isEmailVerified: true,
+          createdAt: true,
+          updatedAt: true,
+        },
+      });
+
+      if (user.status === 'INACTIVE') {
+        await tx.refreshToken.updateMany({
+          where: { userId, revokedAt: null },
+          data: { revokedAt: new Date() },
+        });
+      }
+
+      return user;
+    });
+
+    const formattedStatus =
+      updatedUser.status.charAt(0).toUpperCase() +
+      updatedUser.status.slice(1).toLowerCase();
+
+    try {
+      if (updatedUser.status === 'INACTIVE') {
+        await this.mailService.sendMail(
+          updatedUser.email,
+          'SiteSentry - Account Suspended',
+          `Your account status has been updated to ${formattedStatus}. Please contact system admin if you have any concerns about account deactivation.`,
+          `<p>Your account status has been updated to ${formattedStatus}. Please contact system admin if you have any concerns about account deactivation.</p>`,
+        );
+      } else {
+        await this.mailService.sendMail(
+          updatedUser.email,
+          'SiteSentry - Account Reactivated',
+          `Your account status has been updated to ${formattedStatus}. Enjoy using SiteSentry services.`,
+          `<p>Your account status has been updated to ${formattedStatus}. Enjoy using SiteSentry services.</p>`,
+        );
+      }
+    } catch (error) {
+      console.error('Failed to send update user status email to user', error);
+    }
+
+    return {
+      message: 'User status updated successfully.',
+      user: updatedUser,
     };
   }
 }
