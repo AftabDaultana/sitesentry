@@ -28,7 +28,6 @@ export function AuthForm({
   const [email, setEmail] = useState("");
   const [name, setName] = useState("");
   const [password, setPassword] = useState("");
-  const [organizationName, setOrganizationName] = useState("");
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [avatarPreviewUrl, setAvatarPreviewUrl] = useState<string | null>(null);
 
@@ -39,7 +38,6 @@ export function AuthForm({
     email?: string;
     name?: string;
     password?: string;
-    organizationName?: string;
     avatar?: string;
     otp?: string;
   }>({});
@@ -143,9 +141,6 @@ export function AuthForm({
       if (!name.trim()) {
         nextErrors.name = "Full name is required";
       }
-      if (!organizationName.trim()) {
-        nextErrors.organizationName = "Organization name is required";
-      }
       if (!password) {
         nextErrors.password = "Password is required";
       } else if (password.length < 8) {
@@ -211,7 +206,6 @@ export function AuthForm({
           name: name.trim(),
           email: trimmedEmail,
           password,
-          organizationName: organizationName.trim(),
           avatar: avatarFile,
         });
 
@@ -265,7 +259,7 @@ export function AuthForm({
     },
     register: {
       title: "Create your account!",
-      subtitle: "Get started with your organization workspace",
+      subtitle: "Register your account and verify your email to get started",
     },
     "verify-otp": {
       title: "Verify your email",
@@ -417,17 +411,6 @@ export function AuthForm({
                 onChange={(e) => setName(e.target.value)}
                 error={errors.name}
                 autoComplete="name"
-              />
-
-              <Input
-                id="auth-organization"
-                label="Organization Name"
-                type="text"
-                placeholder="My Company"
-                value={organizationName}
-                onChange={(e) => setOrganizationName(e.target.value)}
-                error={errors.organizationName}
-                autoComplete="organization"
               />
             </>
           )}

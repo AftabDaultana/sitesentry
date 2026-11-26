@@ -68,6 +68,15 @@ export const OrganizationRole: {
 export type OrganizationRole = (typeof OrganizationRole)[keyof typeof OrganizationRole]
 
 
+export const OrganizationMembershipStatus: {
+  PENDING: 'PENDING',
+  ACCEPTED: 'ACCEPTED',
+  REJECTED: 'REJECTED'
+};
+
+export type OrganizationMembershipStatus = (typeof OrganizationMembershipStatus)[keyof typeof OrganizationMembershipStatus]
+
+
 export const CampaignStatus: {
   DRAFT: 'DRAFT',
   RUNNING: 'RUNNING',
@@ -91,6 +100,10 @@ export const UserStatus: typeof $Enums.UserStatus
 export type OrganizationRole = $Enums.OrganizationRole
 
 export const OrganizationRole: typeof $Enums.OrganizationRole
+
+export type OrganizationMembershipStatus = $Enums.OrganizationMembershipStatus
+
+export const OrganizationMembershipStatus: typeof $Enums.OrganizationMembershipStatus
 
 export type CampaignStatus = $Enums.CampaignStatus
 
@@ -3717,6 +3730,7 @@ export namespace Prisma {
     organizationId: string | null
     userId: string | null
     role: $Enums.OrganizationRole | null
+    status: $Enums.OrganizationMembershipStatus | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -3726,6 +3740,7 @@ export namespace Prisma {
     organizationId: string | null
     userId: string | null
     role: $Enums.OrganizationRole | null
+    status: $Enums.OrganizationMembershipStatus | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -3735,6 +3750,7 @@ export namespace Prisma {
     organizationId: number
     userId: number
     role: number
+    status: number
     createdAt: number
     updatedAt: number
     _all: number
@@ -3746,6 +3762,7 @@ export namespace Prisma {
     organizationId?: true
     userId?: true
     role?: true
+    status?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -3755,6 +3772,7 @@ export namespace Prisma {
     organizationId?: true
     userId?: true
     role?: true
+    status?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -3764,6 +3782,7 @@ export namespace Prisma {
     organizationId?: true
     userId?: true
     role?: true
+    status?: true
     createdAt?: true
     updatedAt?: true
     _all?: true
@@ -3846,6 +3865,7 @@ export namespace Prisma {
     organizationId: string
     userId: string
     role: $Enums.OrganizationRole
+    status: $Enums.OrganizationMembershipStatus
     createdAt: Date
     updatedAt: Date
     _count: OrganizationMemberCountAggregateOutputType | null
@@ -3872,6 +3892,7 @@ export namespace Prisma {
     organizationId?: boolean
     userId?: boolean
     role?: boolean
+    status?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     organization?: boolean | OrganizationDefaultArgs<ExtArgs>
@@ -3883,6 +3904,7 @@ export namespace Prisma {
     organizationId?: boolean
     userId?: boolean
     role?: boolean
+    status?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     organization?: boolean | OrganizationDefaultArgs<ExtArgs>
@@ -3894,6 +3916,7 @@ export namespace Prisma {
     organizationId?: boolean
     userId?: boolean
     role?: boolean
+    status?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     organization?: boolean | OrganizationDefaultArgs<ExtArgs>
@@ -3905,11 +3928,12 @@ export namespace Prisma {
     organizationId?: boolean
     userId?: boolean
     role?: boolean
+    status?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type OrganizationMemberOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "organizationId" | "userId" | "role" | "createdAt" | "updatedAt", ExtArgs["result"]["organizationMember"]>
+  export type OrganizationMemberOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "organizationId" | "userId" | "role" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["organizationMember"]>
   export type OrganizationMemberInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     organization?: boolean | OrganizationDefaultArgs<ExtArgs>
     user?: boolean | UserDefaultArgs<ExtArgs>
@@ -3934,6 +3958,7 @@ export namespace Prisma {
       organizationId: string
       userId: string
       role: $Enums.OrganizationRole
+      status: $Enums.OrganizationMembershipStatus
       createdAt: Date
       updatedAt: Date
     }, ExtArgs["result"]["organizationMember"]>
@@ -4365,6 +4390,7 @@ export namespace Prisma {
     readonly organizationId: FieldRef<"OrganizationMember", 'String'>
     readonly userId: FieldRef<"OrganizationMember", 'String'>
     readonly role: FieldRef<"OrganizationMember", 'OrganizationRole'>
+    readonly status: FieldRef<"OrganizationMember", 'OrganizationMembershipStatus'>
     readonly createdAt: FieldRef<"OrganizationMember", 'DateTime'>
     readonly updatedAt: FieldRef<"OrganizationMember", 'DateTime'>
   }
@@ -7123,6 +7149,7 @@ export namespace Prisma {
     organizationId: 'organizationId',
     userId: 'userId',
     role: 'role',
+    status: 'status',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
   };
@@ -7263,6 +7290,20 @@ export namespace Prisma {
    * Reference to a field of type 'OrganizationRole[]'
    */
   export type ListEnumOrganizationRoleFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'OrganizationRole[]'>
+    
+
+
+  /**
+   * Reference to a field of type 'OrganizationMembershipStatus'
+   */
+  export type EnumOrganizationMembershipStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'OrganizationMembershipStatus'>
+    
+
+
+  /**
+   * Reference to a field of type 'OrganizationMembershipStatus[]'
+   */
+  export type ListEnumOrganizationMembershipStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'OrganizationMembershipStatus[]'>
     
 
 
@@ -7463,6 +7504,7 @@ export namespace Prisma {
     organizationId?: StringFilter<"OrganizationMember"> | string
     userId?: StringFilter<"OrganizationMember"> | string
     role?: EnumOrganizationRoleFilter<"OrganizationMember"> | $Enums.OrganizationRole
+    status?: EnumOrganizationMembershipStatusFilter<"OrganizationMember"> | $Enums.OrganizationMembershipStatus
     createdAt?: DateTimeFilter<"OrganizationMember"> | Date | string
     updatedAt?: DateTimeFilter<"OrganizationMember"> | Date | string
     organization?: XOR<OrganizationScalarRelationFilter, OrganizationWhereInput>
@@ -7474,6 +7516,7 @@ export namespace Prisma {
     organizationId?: SortOrder
     userId?: SortOrder
     role?: SortOrder
+    status?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     organization?: OrganizationOrderByWithRelationInput
@@ -7489,6 +7532,7 @@ export namespace Prisma {
     organizationId?: StringFilter<"OrganizationMember"> | string
     userId?: StringFilter<"OrganizationMember"> | string
     role?: EnumOrganizationRoleFilter<"OrganizationMember"> | $Enums.OrganizationRole
+    status?: EnumOrganizationMembershipStatusFilter<"OrganizationMember"> | $Enums.OrganizationMembershipStatus
     createdAt?: DateTimeFilter<"OrganizationMember"> | Date | string
     updatedAt?: DateTimeFilter<"OrganizationMember"> | Date | string
     organization?: XOR<OrganizationScalarRelationFilter, OrganizationWhereInput>
@@ -7500,6 +7544,7 @@ export namespace Prisma {
     organizationId?: SortOrder
     userId?: SortOrder
     role?: SortOrder
+    status?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     _count?: OrganizationMemberCountOrderByAggregateInput
@@ -7515,6 +7560,7 @@ export namespace Prisma {
     organizationId?: StringWithAggregatesFilter<"OrganizationMember"> | string
     userId?: StringWithAggregatesFilter<"OrganizationMember"> | string
     role?: EnumOrganizationRoleWithAggregatesFilter<"OrganizationMember"> | $Enums.OrganizationRole
+    status?: EnumOrganizationMembershipStatusWithAggregatesFilter<"OrganizationMember"> | $Enums.OrganizationMembershipStatus
     createdAt?: DateTimeWithAggregatesFilter<"OrganizationMember"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"OrganizationMember"> | Date | string
   }
@@ -7844,6 +7890,7 @@ export namespace Prisma {
   export type OrganizationMemberCreateInput = {
     id?: string
     role?: $Enums.OrganizationRole
+    status?: $Enums.OrganizationMembershipStatus
     createdAt?: Date | string
     updatedAt?: Date | string
     organization: OrganizationCreateNestedOneWithoutMembersInput
@@ -7855,6 +7902,7 @@ export namespace Prisma {
     organizationId: string
     userId: string
     role?: $Enums.OrganizationRole
+    status?: $Enums.OrganizationMembershipStatus
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -7862,6 +7910,7 @@ export namespace Prisma {
   export type OrganizationMemberUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
     role?: EnumOrganizationRoleFieldUpdateOperationsInput | $Enums.OrganizationRole
+    status?: EnumOrganizationMembershipStatusFieldUpdateOperationsInput | $Enums.OrganizationMembershipStatus
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     organization?: OrganizationUpdateOneRequiredWithoutMembersNestedInput
@@ -7873,6 +7922,7 @@ export namespace Prisma {
     organizationId?: StringFieldUpdateOperationsInput | string
     userId?: StringFieldUpdateOperationsInput | string
     role?: EnumOrganizationRoleFieldUpdateOperationsInput | $Enums.OrganizationRole
+    status?: EnumOrganizationMembershipStatusFieldUpdateOperationsInput | $Enums.OrganizationMembershipStatus
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -7882,6 +7932,7 @@ export namespace Prisma {
     organizationId: string
     userId: string
     role?: $Enums.OrganizationRole
+    status?: $Enums.OrganizationMembershipStatus
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -7889,6 +7940,7 @@ export namespace Prisma {
   export type OrganizationMemberUpdateManyMutationInput = {
     id?: StringFieldUpdateOperationsInput | string
     role?: EnumOrganizationRoleFieldUpdateOperationsInput | $Enums.OrganizationRole
+    status?: EnumOrganizationMembershipStatusFieldUpdateOperationsInput | $Enums.OrganizationMembershipStatus
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -7898,6 +7950,7 @@ export namespace Prisma {
     organizationId?: StringFieldUpdateOperationsInput | string
     userId?: StringFieldUpdateOperationsInput | string
     role?: EnumOrganizationRoleFieldUpdateOperationsInput | $Enums.OrganizationRole
+    status?: EnumOrganizationMembershipStatusFieldUpdateOperationsInput | $Enums.OrganizationMembershipStatus
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -8310,6 +8363,13 @@ export namespace Prisma {
     not?: NestedEnumOrganizationRoleFilter<$PrismaModel> | $Enums.OrganizationRole
   }
 
+  export type EnumOrganizationMembershipStatusFilter<$PrismaModel = never> = {
+    equals?: $Enums.OrganizationMembershipStatus | EnumOrganizationMembershipStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.OrganizationMembershipStatus[] | ListEnumOrganizationMembershipStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.OrganizationMembershipStatus[] | ListEnumOrganizationMembershipStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumOrganizationMembershipStatusFilter<$PrismaModel> | $Enums.OrganizationMembershipStatus
+  }
+
   export type OrganizationScalarRelationFilter = {
     is?: OrganizationWhereInput
     isNot?: OrganizationWhereInput
@@ -8330,6 +8390,7 @@ export namespace Prisma {
     organizationId?: SortOrder
     userId?: SortOrder
     role?: SortOrder
+    status?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -8339,6 +8400,7 @@ export namespace Prisma {
     organizationId?: SortOrder
     userId?: SortOrder
     role?: SortOrder
+    status?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -8348,6 +8410,7 @@ export namespace Prisma {
     organizationId?: SortOrder
     userId?: SortOrder
     role?: SortOrder
+    status?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -8360,6 +8423,16 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedEnumOrganizationRoleFilter<$PrismaModel>
     _max?: NestedEnumOrganizationRoleFilter<$PrismaModel>
+  }
+
+  export type EnumOrganizationMembershipStatusWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.OrganizationMembershipStatus | EnumOrganizationMembershipStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.OrganizationMembershipStatus[] | ListEnumOrganizationMembershipStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.OrganizationMembershipStatus[] | ListEnumOrganizationMembershipStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumOrganizationMembershipStatusWithAggregatesFilter<$PrismaModel> | $Enums.OrganizationMembershipStatus
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumOrganizationMembershipStatusFilter<$PrismaModel>
+    _max?: NestedEnumOrganizationMembershipStatusFilter<$PrismaModel>
   }
 
   export type DateTimeNullableFilter<$PrismaModel = never> = {
@@ -8766,6 +8839,10 @@ export namespace Prisma {
     set?: $Enums.OrganizationRole
   }
 
+  export type EnumOrganizationMembershipStatusFieldUpdateOperationsInput = {
+    set?: $Enums.OrganizationMembershipStatus
+  }
+
   export type OrganizationUpdateOneRequiredWithoutMembersNestedInput = {
     create?: XOR<OrganizationCreateWithoutMembersInput, OrganizationUncheckedCreateWithoutMembersInput>
     connectOrCreate?: OrganizationCreateOrConnectWithoutMembersInput
@@ -9005,6 +9082,13 @@ export namespace Prisma {
     not?: NestedEnumOrganizationRoleFilter<$PrismaModel> | $Enums.OrganizationRole
   }
 
+  export type NestedEnumOrganizationMembershipStatusFilter<$PrismaModel = never> = {
+    equals?: $Enums.OrganizationMembershipStatus | EnumOrganizationMembershipStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.OrganizationMembershipStatus[] | ListEnumOrganizationMembershipStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.OrganizationMembershipStatus[] | ListEnumOrganizationMembershipStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumOrganizationMembershipStatusFilter<$PrismaModel> | $Enums.OrganizationMembershipStatus
+  }
+
   export type NestedEnumOrganizationRoleWithAggregatesFilter<$PrismaModel = never> = {
     equals?: $Enums.OrganizationRole | EnumOrganizationRoleFieldRefInput<$PrismaModel>
     in?: $Enums.OrganizationRole[] | ListEnumOrganizationRoleFieldRefInput<$PrismaModel>
@@ -9013,6 +9097,16 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedEnumOrganizationRoleFilter<$PrismaModel>
     _max?: NestedEnumOrganizationRoleFilter<$PrismaModel>
+  }
+
+  export type NestedEnumOrganizationMembershipStatusWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.OrganizationMembershipStatus | EnumOrganizationMembershipStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.OrganizationMembershipStatus[] | ListEnumOrganizationMembershipStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.OrganizationMembershipStatus[] | ListEnumOrganizationMembershipStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumOrganizationMembershipStatusWithAggregatesFilter<$PrismaModel> | $Enums.OrganizationMembershipStatus
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumOrganizationMembershipStatusFilter<$PrismaModel>
+    _max?: NestedEnumOrganizationMembershipStatusFilter<$PrismaModel>
   }
 
   export type NestedDateTimeNullableFilter<$PrismaModel = never> = {
@@ -9087,6 +9181,7 @@ export namespace Prisma {
   export type OrganizationMemberCreateWithoutUserInput = {
     id?: string
     role?: $Enums.OrganizationRole
+    status?: $Enums.OrganizationMembershipStatus
     createdAt?: Date | string
     updatedAt?: Date | string
     organization: OrganizationCreateNestedOneWithoutMembersInput
@@ -9096,6 +9191,7 @@ export namespace Prisma {
     id?: string
     organizationId: string
     role?: $Enums.OrganizationRole
+    status?: $Enums.OrganizationMembershipStatus
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -9198,6 +9294,7 @@ export namespace Prisma {
     organizationId?: StringFilter<"OrganizationMember"> | string
     userId?: StringFilter<"OrganizationMember"> | string
     role?: EnumOrganizationRoleFilter<"OrganizationMember"> | $Enums.OrganizationRole
+    status?: EnumOrganizationMembershipStatusFilter<"OrganizationMember"> | $Enums.OrganizationMembershipStatus
     createdAt?: DateTimeFilter<"OrganizationMember"> | Date | string
     updatedAt?: DateTimeFilter<"OrganizationMember"> | Date | string
   }
@@ -9267,6 +9364,7 @@ export namespace Prisma {
   export type OrganizationMemberCreateWithoutOrganizationInput = {
     id?: string
     role?: $Enums.OrganizationRole
+    status?: $Enums.OrganizationMembershipStatus
     createdAt?: Date | string
     updatedAt?: Date | string
     user: UserCreateNestedOneWithoutMembershipsInput
@@ -9276,6 +9374,7 @@ export namespace Prisma {
     id?: string
     userId: string
     role?: $Enums.OrganizationRole
+    status?: $Enums.OrganizationMembershipStatus
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -9694,6 +9793,7 @@ export namespace Prisma {
     id?: string
     organizationId: string
     role?: $Enums.OrganizationRole
+    status?: $Enums.OrganizationMembershipStatus
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -9723,6 +9823,7 @@ export namespace Prisma {
   export type OrganizationMemberUpdateWithoutUserInput = {
     id?: StringFieldUpdateOperationsInput | string
     role?: EnumOrganizationRoleFieldUpdateOperationsInput | $Enums.OrganizationRole
+    status?: EnumOrganizationMembershipStatusFieldUpdateOperationsInput | $Enums.OrganizationMembershipStatus
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     organization?: OrganizationUpdateOneRequiredWithoutMembersNestedInput
@@ -9732,6 +9833,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     organizationId?: StringFieldUpdateOperationsInput | string
     role?: EnumOrganizationRoleFieldUpdateOperationsInput | $Enums.OrganizationRole
+    status?: EnumOrganizationMembershipStatusFieldUpdateOperationsInput | $Enums.OrganizationMembershipStatus
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -9740,6 +9842,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     organizationId?: StringFieldUpdateOperationsInput | string
     role?: EnumOrganizationRoleFieldUpdateOperationsInput | $Enums.OrganizationRole
+    status?: EnumOrganizationMembershipStatusFieldUpdateOperationsInput | $Enums.OrganizationMembershipStatus
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -9814,6 +9917,7 @@ export namespace Prisma {
     id?: string
     userId: string
     role?: $Enums.OrganizationRole
+    status?: $Enums.OrganizationMembershipStatus
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -9834,6 +9938,7 @@ export namespace Prisma {
   export type OrganizationMemberUpdateWithoutOrganizationInput = {
     id?: StringFieldUpdateOperationsInput | string
     role?: EnumOrganizationRoleFieldUpdateOperationsInput | $Enums.OrganizationRole
+    status?: EnumOrganizationMembershipStatusFieldUpdateOperationsInput | $Enums.OrganizationMembershipStatus
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     user?: UserUpdateOneRequiredWithoutMembershipsNestedInput
@@ -9843,6 +9948,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     userId?: StringFieldUpdateOperationsInput | string
     role?: EnumOrganizationRoleFieldUpdateOperationsInput | $Enums.OrganizationRole
+    status?: EnumOrganizationMembershipStatusFieldUpdateOperationsInput | $Enums.OrganizationMembershipStatus
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -9851,6 +9957,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     userId?: StringFieldUpdateOperationsInput | string
     role?: EnumOrganizationRoleFieldUpdateOperationsInput | $Enums.OrganizationRole
+    status?: EnumOrganizationMembershipStatusFieldUpdateOperationsInput | $Enums.OrganizationMembershipStatus
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }

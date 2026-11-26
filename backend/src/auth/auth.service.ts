@@ -140,7 +140,7 @@ export class AuthService {
   }
 
   async register(registerDto: RegisterDto, file?: UploadableImageFile) {
-    const { email, password, name, organizationName } = registerDto;
+    const { email, password, name } = registerDto;
 
     const existingUser = await this.prisma.user.findUnique({
       where: { email },
@@ -159,47 +159,14 @@ export class AuthService {
     const salt = await bcrypt.genSalt(10);
     const passwordHash = await bcrypt.hash(password, salt);
 
-    const orgName =
-      organizationName ||
-      (name ? `${name}'s Organization` : 'Personal Organzation');
-
-    const baseSlug = orgName
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/(^-|-$)/g, '');
-
-    const uniqueSuffix =
-      Date.now().toString(36) + Math.random().toString(36).substring(2, 6);
-
-    const slug = `${baseSlug}-${uniqueSuffix}`;
-
     try {
-      const user = await this.prisma.$transaction(async (tx) => {
-        const newUser = await tx.user.create({
-          data: {
-            email,
-            passwordHash,
-            name,
-            avatarUrl,
-          },
-        });
-
-        const newOrg = await tx.organization.create({
-          data: {
-            name: orgName,
-            slug,
-          },
-        });
-
-        await tx.organizationMember.create({
-          data: {
-            organizationId: newOrg.id,
-            userId: newUser.id,
-            role: 'OWNER',
-          },
-        });
-
-        return newUser;
+      const user = await this.prisma.user.create({
+        data: {
+          email,
+          passwordHash,
+          name,
+          avatarUrl,
+        },
       });
 
       const otp = generateOtp();

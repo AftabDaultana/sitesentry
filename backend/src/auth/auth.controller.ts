@@ -61,14 +61,13 @@ export class AuthController {
         email: { type: 'string', example: 'user@example.com' },
         password: { type: 'string', example: 'StrongPassword123!' },
         name: { type: 'string', example: 'John Doe' },
-        organizationName: { type: 'string', example: 'My Company' },
         avatar: { type: 'string', format: 'binary' },
       },
     },
   })
   @HttpCode(HttpStatus.CREATED)
   @ApiOperation({
-    summary: 'Register a new user and create their organization',
+    summary: 'Register a new user account',
   })
   async register(
     @Body() registerDto: RegisterDto,

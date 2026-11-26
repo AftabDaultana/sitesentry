@@ -5,7 +5,6 @@ export interface RegisterPayload {
   email: string;
   password: string;
   name: string;
-  organizationName: string;
   avatar?: File | null;
 }
 
@@ -69,7 +68,6 @@ export const authService = {
     formData.append("name", payload.name);
     formData.append("email", payload.email);
     formData.append("password", payload.password);
-    formData.append("organizationName", payload.organizationName);
     if (payload.avatar) {
       formData.append("avatar", payload.avatar);
     }

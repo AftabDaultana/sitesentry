@@ -146,6 +146,7 @@ exports.Prisma.OrganizationMemberScalarFieldEnum = {
   organizationId: 'organizationId',
   userId: 'userId',
   role: 'role',
+  status: 'status',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };
@@ -202,6 +203,12 @@ exports.OrganizationRole = exports.$Enums.OrganizationRole = {
   OWNER: 'OWNER',
   ADMIN: 'ADMIN',
   MEMBER: 'MEMBER'
+};
+
+exports.OrganizationMembershipStatus = exports.$Enums.OrganizationMembershipStatus = {
+  PENDING: 'PENDING',
+  ACCEPTED: 'ACCEPTED',
+  REJECTED: 'REJECTED'
 };
 
 exports.CampaignStatus = exports.$Enums.CampaignStatus = {

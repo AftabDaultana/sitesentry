@@ -23,9 +23,4 @@ export class RegisterDto {
   @IsString()
   @IsOptional()
   name?: string;
-
-  @ApiProperty({ example: 'My Company', required: false })
-  @IsString()
-  @IsOptional()
-  organizationName?: string;
 }
