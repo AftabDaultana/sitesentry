@@ -33,6 +33,7 @@ import multer from 'multer';
 import { UpdateProfileDto } from './dto/update-profile.dto.js';
 import { UploadableImageFile } from '../cloudinary/cloudinary.service.js';
 import { ChangePasswordDto } from './dto/change-password.dto.js';
+import { Query } from '@nestjs/common';
 
 @ApiTags('Users')
 @Controller('users')
@@ -190,8 +191,13 @@ export class UsersController {
   @ApiOperation({
     summary: 'Get all users (Admin only)',
   })
-  async getAllUsers() {
-    return this.usersService.getAllUsers();
+  async getAllUsers(
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
+  ) {
+    const parsedPage = page ? Number.parseInt(page, 10) : undefined;
+    const parsedLimit = limit ? Number.parseInt(limit, 10) : undefined;
+    return this.usersService.getAllUsers(parsedPage, parsedLimit);
   }
 
   @Get(':id')

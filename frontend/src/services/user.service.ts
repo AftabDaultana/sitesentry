@@ -1,6 +1,6 @@
 import { api } from "./api";
 import type { AuthUser } from "@/hooks/useAuth";
-import type { UserStatus } from "@/types/auth";
+import type { PaginationMeta, PaginationQueryParams } from "@/utils/pagination";
 
 export interface UserProfileRecord extends AuthUser {
   isEmailVerified: boolean;
@@ -30,6 +30,11 @@ export interface ChangePasswordPayload {
   confirmNewPassword: string;
 }
 
+export interface UsersListResponse {
+  users: UserProfileRecord[];
+  pagination: PaginationMeta;
+}
+
 export interface UserActionResponse {
   message?: string;
   user?: UserProfileRecord;
@@ -57,7 +62,8 @@ export const userService = {
   changePassword: (payload: ChangePasswordPayload) =>
     api.patch<UserActionResponse>("/users/change-password", payload),
 
-  getAllUsers: () => api.get<{ users: UserProfileRecord[] }>("/users/users"),
+  getAllUsers: (params?: PaginationQueryParams) =>
+    api.get<UsersListResponse>("/users/users", { params }),
 
   getUserById: (id: string) =>
     api.get<{ user: UserProfileRecord }>(`/users/${id}`),

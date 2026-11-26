@@ -13,7 +13,7 @@ interface NavItem {
   href: string;
 }
 
-const NAV_ITEMS: NavItem[] = [
+const BASE_NAV_ITEMS: NavItem[] = [
   { label: "Overview", href: "/dashboard" },
   { label: "Campaigns", href: "/dashboard/campaigns" },
   { label: "Leads", href: "/dashboard/leads" },
@@ -33,6 +33,11 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
   const userDisplay = user?.name || user?.email || "Account";
   const userInitial = userDisplay.charAt(0).toUpperCase() || "U";
   const avatarUrl = (user as { avatarUrl?: string | null } | null)?.avatarUrl;
+
+  const navItems: NavItem[] =
+    user?.role === "ADMIN"
+      ? [...BASE_NAV_ITEMS, { label: "Users", href: "/dashboard/users" }]
+      : BASE_NAV_ITEMS;
 
   return (
     <div className="min-h-screen bg-[#0a0a0a] text-zinc-100 flex">
@@ -56,19 +61,18 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
             >
               SiteSentry
             </Link>
-            <Button
+            <button
               type="button"
-              variant="secondary"
               onClick={() => setSidebarOpen(false)}
-              className="lg:hidden text-zinc-400 hover:text-white px-2 py-1"
+              className="lg:hidden h-8 w-8 rounded-full p-0 text-zinc-400 hover:text-white"
               aria-label="Close sidebar"
             >
               <X size={16} />
-            </Button>
+            </button>
           </div>
 
           <nav className="p-4 space-y-1" aria-label="Dashboard navigation">
-            {NAV_ITEMS.map((item) => {
+            {navItems.map((item) => {
               const isActive =
                 item.href === "/dashboard"
                   ? pathname === "/dashboard"
@@ -135,7 +139,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
               <Menu size={16} />
             </Button>
             <h1 className="text-base font-semibold text-zinc-100">
-              {NAV_ITEMS.find((item) =>
+              {navItems.find((item) =>
                 item.href === "/dashboard"
                   ? pathname === "/dashboard"
                   : pathname.startsWith(item.href),

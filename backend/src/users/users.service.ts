@@ -6,6 +6,7 @@ import {
   forwardRef,
   Inject,
   InternalServerErrorException,
+  ForbiddenException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '../prisma/prisma.service.js';
@@ -22,6 +23,10 @@ import { UpdateProfileDto } from './dto/update-profile.dto.js';
 import { ChangePasswordDto } from './dto/change-password.dto.js';
 import bcrypt from 'bcryptjs';
 import { UserStatus } from '../generated/prisma/index.js';
+import {
+  getPaginationParams,
+  buildPaginatedResponse,
+} from '../common/utils/pagination.util.js';
 
 @Injectable()
 export class UsersService {
@@ -150,6 +155,7 @@ export class UsersService {
         id: true,
         email: true,
         name: true,
+        avatarUrl: true,
         role: true,
         status: true,
         isEmailVerified: true,
@@ -181,22 +187,34 @@ export class UsersService {
     return { user };
   }
 
-  async getAllUsers() {
-    const users = await this.prisma.user.findMany({
-      orderBy: { createdAt: 'asc' },
-      select: {
-        id: true,
-        email: true,
-        name: true,
-        role: true,
-        status: true,
-        isEmailVerified: true,
-        createdAt: true,
-        updatedAt: true,
-      },
-    });
+  async getAllUsers(page?: number, limit?: number) {
+    const {
+      skip,
+      take,
+      page: currentPage,
+      limit: perPage,
+    } = getPaginationParams({ page, limit });
 
-    return { users };
+    const [users, total] = await Promise.all([
+      this.prisma.user.findMany({
+        skip,
+        take,
+        orderBy: { createdAt: 'desc' },
+        select: {
+          id: true,
+          email: true,
+          name: true,
+          avatarUrl: true,
+          role: true,
+          status: true,
+          isEmailVerified: true,
+          createdAt: true,
+        },
+      }),
+      this.prisma.user.count(),
+    ]);
+
+    return buildPaginatedResponse('users', users, total, currentPage, perPage);
   }
 
   async getUserById(userId: string) {
@@ -206,6 +224,7 @@ export class UsersService {
         id: true,
         email: true,
         name: true,
+        avatarUrl: true,
         role: true,
         status: true,
         isEmailVerified: true,
@@ -353,11 +372,16 @@ export class UsersService {
         id: true,
         status: true,
         email: true,
+        role: true,
       },
     });
 
     if (!existingUser) {
       throw new NotFoundException('User not found');
+    }
+
+    if (existingUser.role === 'ADMIN') {
+      throw new ForbiddenException('Admin user status cannot be updated.');
     }
 
     let status: UserStatus;
