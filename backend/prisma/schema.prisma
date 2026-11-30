@@ -28,6 +28,11 @@ enum OrganizationRole {
   MEMBER
 }
 
+enum OrganizationStatus {
+  ACTIVE
+  INACTIVE
+}
+
 enum OrganizationMembershipStatus {
   PENDING
   ACCEPTED
@@ -63,6 +68,7 @@ model Organization {
   id                  String                 @id @default(uuid())
   name                String
   slug                String                 @unique
+  status              OrganizationStatus     @default(ACTIVE)
   createdAt           DateTime               @default(now())
   updatedAt           DateTime               @updatedAt
 

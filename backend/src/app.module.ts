@@ -9,6 +9,7 @@ import { MailModule } from './mail/mail.module.js';
 import { CampaignsModule } from './campaigns/campaigns.module.js';
 import { UsersModule } from './users/users.module.js';
 import { CloudinaryModule } from './cloudinary/cloudinary.module.js';
+import { OrganizationsModule } from './organizations/organizations.module.js';
 
 @Module({
   imports: [
@@ -23,6 +24,7 @@ import { CloudinaryModule } from './cloudinary/cloudinary.module.js';
     CampaignsModule,
     UsersModule,
     CloudinaryModule,
+    OrganizationsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

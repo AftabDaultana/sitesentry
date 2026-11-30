@@ -36,4 +36,47 @@ export class MailService {
       throw new InternalServerErrorException('Falied to send mail');
     }
   }
+
+  async sendJoinRequestNotification(params: {
+    ownerEmail: string;
+    ownerName?: string | null;
+    requesterName: string;
+    requesterEmail: string;
+    organizationName: string;
+  }) {
+    const {
+      ownerEmail,
+      ownerName,
+      requesterName,
+      requesterEmail,
+      organizationName,
+    } = params;
+
+    const subject = `New Join Request for ${organizationName} — SiteSentry`;
+    const greeting = ownerName ? `Hi ${ownerName},` : 'Hi,';
+
+    const text = [
+      greeting,
+      '',
+      `${requesterName} (${requesterEmail}) has requested to join your organization "${organizationName}" on SiteSentry.`,
+      'Log in to your SiteSentry account to review and accept or reject this request.',
+    ].join('\n');
+
+    const html = `
+    <p>${greeting}</p>
+    <p>
+      <strong>${requesterName}</strong> (${requesterEmail}) has requested to join your organization
+      <strong>${organizationName}</strong> on SiteSentry.
+    </p>
+    <p>Log in to your SiteSentry account to review the request.</p>
+  `;
+
+    await this.transporter.sendMail({
+      from: process.env.MAIL_FROM,
+      to: ownerEmail,
+      subject,
+      text,
+      html,
+    });
+  }
 }

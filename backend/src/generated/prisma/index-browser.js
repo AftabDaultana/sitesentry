@@ -137,6 +137,7 @@ exports.Prisma.OrganizationScalarFieldEnum = {
   id: 'id',
   name: 'name',
   slug: 'slug',
+  status: 'status',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };
@@ -195,6 +196,11 @@ exports.UserRole = exports.$Enums.UserRole = {
 };
 
 exports.UserStatus = exports.$Enums.UserStatus = {
+  ACTIVE: 'ACTIVE',
+  INACTIVE: 'INACTIVE'
+};
+
+exports.OrganizationStatus = exports.$Enums.OrganizationStatus = {
   ACTIVE: 'ACTIVE',
   INACTIVE: 'INACTIVE'
 };
