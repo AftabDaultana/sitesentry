@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/hooks/useAuth";
 import { LogoutButton } from "../ui/LogoutButton";
+import { MouseGradient } from "../ui/MouseGradient";
 import { Menu, X } from "lucide-react";
 import { Button } from "../ui/Button";
 
@@ -40,7 +41,9 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
       : BASE_NAV_ITEMS;
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a] text-zinc-100 flex">
+    <div className="relative min-h-screen bg-[#0a0a0a] text-zinc-100 flex">
+      <MouseGradient color="rgba(120, 80, 255, 0.1)" />
+
       {sidebarOpen && (
         <div
           className="fixed inset-0 z-20 bg-black/70 backdrop-blur-xs lg:hidden"
@@ -126,7 +129,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
         </div>
       </aside>
 
-      <div className="flex-1 flex flex-col min-w-0">
+      <div className="relative z-10 flex-1 flex flex-col min-w-0">
         <header className="h-16 bg-[#111111]/80 backdrop-blur-xs border-b border-zinc-800 px-4 lg:px-8 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <Button
