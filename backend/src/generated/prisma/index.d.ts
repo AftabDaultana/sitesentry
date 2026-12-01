@@ -61,7 +61,6 @@ export type UserStatus = (typeof UserStatus)[keyof typeof UserStatus]
 
 export const OrganizationRole: {
   OWNER: 'OWNER',
-  ADMIN: 'ADMIN',
   MEMBER: 'MEMBER'
 };
 

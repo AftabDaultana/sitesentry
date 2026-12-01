@@ -207,7 +207,6 @@ exports.OrganizationStatus = exports.$Enums.OrganizationStatus = {
 
 exports.OrganizationRole = exports.$Enums.OrganizationRole = {
   OWNER: 'OWNER',
-  ADMIN: 'ADMIN',
   MEMBER: 'MEMBER'
 };
 

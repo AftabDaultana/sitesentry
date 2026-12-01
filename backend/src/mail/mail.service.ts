@@ -79,4 +79,73 @@ export class MailService {
       html,
     });
   }
+
+  async sendMemberRemovalNotification(params: {
+    memberEmail: string;
+    memberName?: string | null;
+    organizationName: string;
+    ownerName?: string | null;
+  }) {
+    const { memberEmail, memberName, organizationName, ownerName } = params;
+    const subject = `Removed from ${organizationName} — SiteSentry`;
+    const greeting = memberName ? `Hi ${memberName},` : 'Hi,';
+    const removedBy = ownerName ? ` by ${ownerName}` : '';
+
+    const text = [
+      greeting,
+      '',
+      `Your membership in "${organizationName}" on SiteSentry has been removed${removedBy}.`,
+      'If you have questions, please contact your organization owner.',
+    ].join('\n');
+
+    const html = `
+    <p>${greeting}</p>
+    <p>
+      Your membership in <strong>${organizationName}</strong> on SiteSentry has been removed${removedBy}.
+    </p>
+    <p>If you have questions, please contact your organization owner.</p>
+  `;
+
+    await this.transporter.sendMail({
+      from: process.env.MAIL_FROM,
+      to: memberEmail,
+      subject,
+      text,
+      html,
+    });
+  }
+
+  async sendJoinRequestDecisionNotification(params: {
+    memberEmail: string;
+    memberName?: string | null;
+    organizationName: string;
+    decision: 'ACCEPTED' | 'REJECTED';
+  }) {
+    const { memberEmail, memberName, organizationName, decision } = params;
+    const isAccepted = decision === 'ACCEPTED';
+    const greeting = memberName ? `Hi ${memberName},` : 'Hi,';
+
+    const subject = isAccepted
+      ? `Join Request Approved for ${organizationName} — SiteSentry`
+      : `Join Request Update for ${organizationName} — SiteSentry`;
+
+    const statusLine = isAccepted
+      ? `Your request to join "${organizationName}" on SiteSentry has been approved. You now have active MEMBER access.`
+      : `Your request to join "${organizationName}" on SiteSentry was not approved at this time. You can log in to SiteSentry to explore other organizations or request again later.`;
+
+    const text = [greeting, '', statusLine].join('\n');
+
+    const html = `
+    <p>${greeting}</p>
+    <p>${statusLine}</p>
+  `;
+
+    await this.transporter.sendMail({
+      from: process.env.MAIL_FROM,
+      to: memberEmail,
+      subject,
+      text,
+      html,
+    });
+  }
 }

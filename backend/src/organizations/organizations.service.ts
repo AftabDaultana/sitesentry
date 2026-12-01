@@ -13,6 +13,12 @@ import { CreateOrganizationDto } from './dto/create-organization.dto.js';
 import { UpdateOrganizationDto } from './dto/update-organization.dto.js';
 import { MailService } from '../mail/mail.service.js';
 import { ReviewJoinRequestDto } from './dto/review-join-request.dto.js';
+import {
+  buildPaginatedResponse,
+  getPaginationParams,
+  type PaginationQuery,
+} from '../common/utils/pagination.util.js';
+import { TransferOwnershipDto } from './dto/transfer-ownership.dto.js';
 
 @Injectable()
 export class OrganizationsService {
@@ -107,41 +113,51 @@ export class OrganizationsService {
     }
   }
 
-  async findAll(userId: string) {
-    const organizations = await this.prisma.organization.findMany({
-      where: { status: 'ACTIVE' },
-      orderBy: { createdAt: 'desc' },
-      select: {
-        id: true,
-        name: true,
-        slug: true,
-        status: true,
-        createdAt: true,
-        _count: {
-          select: {
-            members: {
-              where: { status: 'ACCEPTED' },
+  async findAll(userId: string, query?: PaginationQuery) {
+    const { page, limit, skip, take } = getPaginationParams(query);
+    const where = { status: 'ACTIVE' as const };
+
+    const [total, organizations] = await Promise.all([
+      this.prisma.organization.count({ where }),
+      this.prisma.organization.findMany({
+        where,
+        skip,
+        take,
+        orderBy: { createdAt: 'desc' },
+        select: {
+          id: true,
+          name: true,
+          slug: true,
+          status: true,
+          createdAt: true,
+          _count: {
+            select: {
+              members: {
+                where: { status: 'ACCEPTED' },
+              },
+            },
+          },
+          members: {
+            where: { userId },
+            orderBy: { createdAt: 'desc' },
+            take: 1,
+            select: {
+              id: true,
+              role: true,
+              status: true,
             },
           },
         },
-        members: {
-          where: { userId },
-          orderBy: { createdAt: 'desc' },
-          take: 1,
-          select: {
-            id: true,
-            role: true,
-            status: true,
-          },
-        },
-      },
-    });
+      }),
+    ]);
 
-    return organizations.map(({ members, _count, ...org }) => ({
+    const items = organizations.map(({ members, _count, ...org }) => ({
       ...org,
       memberCount: _count.members,
       currentUserMembership: members[0] ?? null,
     }));
+
+    return buildPaginatedResponse('organizations', items, total, page, limit);
   }
 
   async findOne(id: string, userId: string) {
@@ -528,12 +544,496 @@ export class OrganizationsService {
       },
     });
 
+    if (targetMembership.user?.email) {
+      try {
+        await this.mailService.sendJoinRequestDecisionNotification({
+          memberEmail: targetMembership.user.email,
+          memberName: targetMembership.user.name,
+          organizationName: organization.name,
+          decision: dto.status,
+        });
+      } catch (err) {
+        this.logger.error(
+          `Failed to send ${dto.status.toLowerCase()} email to ${targetMembership.user.email} for org ${organization.id}`,
+          err instanceof Error ? err.stack : String(err),
+        );
+      }
+    }
+
     return {
       message:
         dto.status === 'ACCEPTED'
           ? 'Join request accepted successfully.'
           : 'Join request rejected.',
       membership: updatedMembership,
+    };
+  }
+
+  async removeMember(
+    organizationId: string,
+    memberId: string,
+    ownerUserId: string,
+  ) {
+    const organization = await this.prisma.organization.findUnique({
+      where: { id: organizationId },
+      select: {
+        id: true,
+        name: true,
+        members: {
+          where: {
+            userId: ownerUserId,
+          },
+          select: {
+            role: true,
+            status: true,
+            user: { select: { name: true } },
+          },
+        },
+      },
+    });
+
+    if (!organization) {
+      throw new NotFoundException('Organization not found.');
+    }
+
+    const ownerMembership = organization.members[0];
+    if (
+      !ownerMembership ||
+      ownerMembership.status !== 'ACCEPTED' ||
+      ownerMembership.role !== 'OWNER'
+    ) {
+      throw new ForbiddenException(
+        'Only an active organization member can remove members.',
+      );
+    }
+
+    const targetMembership = await this.prisma.organizationMember.findFirst({
+      where: {
+        id: memberId,
+        organizationId,
+      },
+      select: {
+        id: true,
+        userId: true,
+        organizationId: true,
+        role: true,
+        status: true,
+        user: {
+          select: {
+            id: true,
+            name: true,
+            email: true,
+          },
+        },
+      },
+    });
+
+    if (!targetMembership) {
+      throw new NotFoundException('Member not found in this organization.');
+    }
+
+    if (
+      targetMembership.userId === ownerUserId ||
+      targetMembership.role === 'OWNER'
+    ) {
+      throw new ForbiddenException(
+        'Organization owner cannot be removed via member removal.',
+      );
+    }
+
+    await this.prisma.organizationMember.delete({
+      where: { id: targetMembership.id },
+    });
+
+    if (targetMembership.user.email) {
+      try {
+        await this.mailService.sendMemberRemovalNotification({
+          memberEmail: targetMembership.user.email,
+          memberName: targetMembership.user.name,
+          organizationName: organization.name,
+          ownerName: ownerMembership.user?.name,
+        });
+      } catch (err) {
+        this.logger.error(
+          `Failed to send removal email to ${targetMembership.user.email} for org ${organization.id}`,
+          err instanceof Error ? err.stack : String(err),
+        );
+      }
+    }
+
+    return {
+      message: 'Member removed successfully.',
+      removedMemberId: targetMembership.id,
+    };
+  }
+
+  async leaveOrganization(organizationId: string, userId: string) {
+    const organization = this.prisma.organization.findUnique({
+      where: { id: organizationId },
+      select: {
+        id: true,
+        name: true,
+      },
+    });
+
+    if (!organization) {
+      throw new NotFoundException('Organization not found.');
+    }
+
+    const membership = await this.prisma.organizationMember.findFirst({
+      where: {
+        organizationId,
+        userId,
+        status: { in: ['ACCEPTED', 'PENDING'] },
+      },
+      select: { id: true, role: true, status: true },
+    });
+
+    if (!membership) {
+      throw new NotFoundException(
+        'You do not have an active or pending membership in this organization.',
+      );
+    }
+
+    if (membership.role === 'OWNER' && membership.status === 'ACCEPTED') {
+      throw new ForbiddenException(
+        'As an organization owner, you cannot leave an organization. Kindly transfer the ownership to another organization member.',
+      );
+    }
+
+    await this.prisma.organization.delete({
+      where: { id: membership.id },
+    });
+
+    return {
+      message:
+        membership.status === 'PENDING'
+          ? 'Join request cancelled successfully'
+          : 'Left organization successfully. you can now join another organization.',
+    };
+  }
+
+  async toggleMemberRole(
+    organizationId: string,
+    memberId: string,
+    actorId: string,
+  ) {
+    const organization = await this.prisma.organization.findUnique({
+      where: { id: organizationId },
+      select: {
+        id: true,
+        members: {
+          where: { userId: actorId },
+          select: {
+            role: true,
+            status: true,
+          },
+        },
+      },
+    });
+
+    if (!organization) {
+      throw new NotFoundException('Organization not found.');
+    }
+
+    const actorMembership = organization.members[0];
+    if (
+      !actorMembership ||
+      actorMembership.status !== 'ACCEPTED' ||
+      actorMembership.role !== 'OWNER'
+    ) {
+      throw new ForbiddenException(
+        'Only an active organization owner can update member roles.',
+      );
+    }
+
+    const targetMembership = await this.prisma.organizationMember.findFirst({
+      where: { id: memberId, organizationId },
+      select: {
+        id: true,
+        userId: true,
+        role: true,
+        status: true,
+      },
+    });
+
+    if (!targetMembership) {
+      throw new NotFoundException('Membership not found.');
+    }
+
+    if (targetMembership.userId === actorId) {
+      throw new BadRequestException(
+        'You cannot change your own membership role.',
+      );
+    }
+
+    if (targetMembership.status !== 'ACCEPTED') {
+      throw new BadRequestException(
+        `Cannot toggle role for a member with status ${targetMembership.status.toLowerCase()}`,
+      );
+    }
+
+    const nextRole = targetMembership.role === 'MEMBER' ? 'OWNER' : 'MEMBER';
+
+    const updatedMembership = await this.prisma.organizationMember.update({
+      where: { id: targetMembership.id },
+      data: { role: nextRole },
+    });
+
+    return {
+      message: `Member role updated to ${nextRole} successfully.`,
+      membership: updatedMembership,
+    };
+  }
+
+  async getMyMembership(userId: string) {
+    const membership = await this.prisma.organizationMember.findFirst({
+      where: { userId },
+      orderBy: [{ status: 'asc' }, { createdAt: 'desc' }],
+      select: {
+        id: true,
+        role: true,
+        status: true,
+        createdAt: true,
+        organization: {
+          select: {
+            id: true,
+            name: true,
+            slug: true,
+            status: true,
+          },
+        },
+      },
+    });
+
+    const activeOrPending = await this.prisma.organizationMember.findFirst({
+      where: {
+        userId,
+        status: { in: ['ACCEPTED', 'PENDING'] },
+      },
+      orderBy: { createdAt: 'desc' },
+      select: {
+        id: true,
+        role: true,
+        status: true,
+        createdAt: true,
+        organization: {
+          select: {
+            id: true,
+            name: true,
+            slug: true,
+            status: true,
+          },
+        },
+      },
+    });
+
+    const resolved = activeOrPending ?? membership ?? null;
+
+    return {
+      state: !resolved
+        ? 'NONE'
+        : resolved.status === 'ACCEPTED'
+          ? 'MEMBER'
+          : resolved.status, // 'PENDING' | 'REJECTED'
+      membership: resolved,
+    };
+  }
+
+  async getJoinRequests(
+    organizationId: string,
+    ownerUserId: string,
+    statusFilter?: 'PENDING' | 'ACCEPTED' | 'REJECTED',
+    query?: PaginationQuery,
+  ) {
+    const organization = await this.prisma.organization.findUnique({
+      where: { id: organizationId },
+      select: {
+        id: true,
+        members: {
+          where: { userId: ownerUserId },
+          select: { role: true, status: true },
+        },
+      },
+    });
+
+    if (!organization) {
+      throw new NotFoundException('Organization not found.');
+    }
+
+    const ownerMembership = organization.members[0];
+    if (
+      !ownerMembership ||
+      ownerMembership.status !== 'ACCEPTED' ||
+      ownerMembership.role !== 'OWNER'
+    ) {
+      throw new ForbiddenException(
+        'Only an active organization owner can view join requests.',
+      );
+    }
+
+    const allowedStatuses = ['PENDING', 'ACCEPTED', 'REJECTED'] as const;
+    if (statusFilter && !allowedStatuses.includes(statusFilter)) {
+      throw new BadRequestException(
+        'Invalid status filter. Use PENDING, ACCEPTED, or REJECTED.',
+      );
+    }
+
+    const { page, limit, skip, take } = getPaginationParams(query);
+    const where = {
+      organizationId,
+      role: 'MEMBER' as const,
+      status: statusFilter ?? ('PENDING' as const),
+    };
+
+    const [total, requests] = await Promise.all([
+      this.prisma.organizationMember.count({ where }),
+      this.prisma.organizationMember.findMany({
+        where,
+        skip,
+        take,
+        orderBy: { createdAt: 'desc' },
+        select: {
+          id: true,
+          userId: true,
+          role: true,
+          status: true,
+          createdAt: true,
+          user: {
+            select: {
+              id: true,
+              name: true,
+              email: true,
+              avatarUrl: true,
+            },
+          },
+        },
+      }),
+    ]);
+
+    return buildPaginatedResponse('requests', requests, total, page, limit);
+  }
+
+  async findAllForAdmin(userId: string, query?: PaginationQuery) {
+    const actor = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { id: true, role: true },
+    });
+
+    if (!actor || actor.role !== 'ADMIN') {
+      throw new ForbiddenException(
+        'Only a system administrator can view all organizations.',
+      );
+    }
+
+    const { page, limit, skip, take } = getPaginationParams(query);
+
+    const [total, organizations] = await Promise.all([
+      this.prisma.organization.count(),
+      this.prisma.organization.findMany({
+        skip,
+        take,
+        orderBy: { createdAt: 'desc' },
+        select: {
+          id: true,
+          name: true,
+          slug: true,
+          status: true,
+          createdAt: true,
+          updatedAt: true,
+          _count: {
+            select: {
+              members: {
+                where: { status: 'ACCEPTED' },
+              },
+            },
+          },
+        },
+      }),
+    ]);
+
+    const items = organizations.map(({ _count, ...org }) => ({
+      ...org,
+      memberCount: _count.members,
+    }));
+
+    return buildPaginatedResponse('organizations', items, total, page, limit);
+  }
+
+  async transferOwnership(
+    organizationId: string,
+    curretnOwnerId: string,
+    dto: TransferOwnershipDto,
+  ) {
+    const organization = await this.prisma.organization.findUnique({
+      where: { id: organizationId },
+      select: {
+        id: true,
+        name: true,
+        members: {
+          where: { userId: curretnOwnerId },
+          select: { id: true, role: true, status: true },
+        },
+      },
+    });
+
+    if (!organization) {
+      throw new NotFoundException('Organization not found.');
+    }
+
+    const currentOwnerMembership = organization.members[0];
+    if (
+      !currentOwnerMembership ||
+      currentOwnerMembership.status !== 'ACCEPTED' ||
+      currentOwnerMembership.role !== 'OWNER'
+    ) {
+      throw new ForbiddenException(
+        'Only an active organization owner can transfer organization ownership.',
+      );
+    }
+
+    const targetMembership = await this.prisma.organizationMember.findFirst({
+      where: { id: dto.targetMemberId },
+      select: { id: true, userId: true, role: true, status: true },
+    });
+
+    if (!targetMembership) {
+      throw new NotFoundException(
+        'Target member not found in this organization.',
+      );
+    }
+
+    if (targetMembership.userId === curretnOwnerId) {
+      throw new BadRequestException(
+        'You are already owner of this organization.',
+      );
+    }
+
+    if (targetMembership.status !== 'ACCEPTED') {
+      throw new BadRequestException(
+        'Ownership can only br transferred to an ACCEPTED member',
+      );
+    }
+
+    const [updatedTarget, updatedCurrentOwner] = await this.prisma.$transaction(
+      [
+        this.prisma.organizationMember.update({
+          where: { id: targetMembership.id },
+          data: {
+            role: 'OWNER',
+          },
+        }),
+        this.prisma.organizationMember.update({
+          where: { id: currentOwnerMembership.id },
+          data: { role: 'MEMBER' },
+        }),
+      ],
+    );
+
+    return {
+      message: 'Organization ownership transferred successfully.',
+      newOwnerMembership: updatedTarget,
+      previousOwnerMembership: updatedCurrentOwner,
     };
   }
 }
