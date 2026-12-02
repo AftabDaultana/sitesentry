@@ -16,6 +16,7 @@ interface NavItem {
 
 const BASE_NAV_ITEMS: NavItem[] = [
   { label: "Overview", href: "/dashboard" },
+  { label: "Organizations", href: "/dashboard/organizations" },
   { label: "Campaigns", href: "/dashboard/campaigns" },
   { label: "Leads", href: "/dashboard/leads" },
   { label: "Audits", href: "/dashboard/audits" },
