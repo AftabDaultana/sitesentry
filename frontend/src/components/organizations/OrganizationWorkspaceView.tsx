@@ -9,6 +9,8 @@ import {
   ArrowRightLeft,
   Check,
   LogOut,
+  Power,
+  RotateCcw,
   Shield,
   Trash2,
   X,
@@ -67,6 +69,7 @@ export function OrganizationWorkspaceView({
   const [notice, setNotice] = useState<string | null>(null);
 
   const currentUserId = user?.id;
+  const isSystemAdmin = user?.role === "ADMIN";
 
   const isOwner = Boolean(
     myMembership &&
@@ -80,18 +83,9 @@ export function OrganizationWorkspaceView({
     setError(null);
 
     try {
-      const [orgRes, meRes] = await Promise.all([
-        organizationService.findOne(organizationId),
-        organizationService.getMyMembership(),
-      ]);
-
-      const orgData = orgRes.data;
+      const meRes = await organizationService.getMyMembership();
       const meData = meRes.data.membership ?? null;
-
-      setOrganization(orgData);
       setMyMembership(meData);
-      setEditName(orgData.name);
-      setEditSlug(orgData.slug);
 
       const userIsOwner = Boolean(
         meData &&
@@ -99,6 +93,18 @@ export function OrganizationWorkspaceView({
         meData.status === "ACCEPTED" &&
         meData.role === "OWNER",
       );
+
+      const orgRes =
+        userIsOwner || !isSystemAdmin
+          ? await organizationService.findOne(organizationId)
+          : await organizationService.getAdminOrganizationById(organizationId);
+
+      const orgData =
+        (orgRes.data as { organization?: OrganizationDetail }).organization ??
+        (orgRes.data as unknown as OrganizationDetail);
+      setOrganization(orgData);
+      setEditName(orgData.name);
+      setEditSlug(orgData.slug);
 
       if (userIsOwner) {
         const reqRes = await organizationService.getJoinRequests(
@@ -121,11 +127,44 @@ export function OrganizationWorkspaceView({
     } finally {
       setIsLoading(false);
     }
-  }, [organizationId, reqPage, requestStatusFilter]);
+  }, [isSystemAdmin, organizationId, reqPage, requestStatusFilter]);
 
   useEffect(() => {
     void loadWorkspace();
   }, [loadWorkspace]);
+
+  const handleToggleOrgStatus = async () => {
+    if (!organization) return;
+
+    const isCurrentlyActive = organization.status === "ACTIVE";
+    if (
+      isCurrentlyActive &&
+      !window.confirm(
+        `Deactivate "${organization.name}"? Members will lose active workspace access until it is reactivated.`,
+      )
+    ) {
+      return;
+    }
+
+    const key = "toggle-org-status";
+    setBusyActionKey(key);
+    setError(null);
+    setNotice(null);
+
+    try {
+      await organizationService.toggleStatus(organizationId);
+      setNotice(
+        isCurrentlyActive
+          ? "Organization deactivated."
+          : "Organization reactivated.",
+      );
+      await loadWorkspace();
+    } catch (err) {
+      setError(extractAxiosError(err, "Failed to toggle organization status."));
+    } finally {
+      setBusyActionKey(null);
+    }
+  };
 
   const handleUpdateDetails = async (e: SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -276,6 +315,7 @@ export function OrganizationWorkspaceView({
   }
 
   const members = organization.members ?? [];
+  const isOrgActive = organization.status === "ACTIVE";
 
   return (
     <div className="space-y-6">
@@ -294,7 +334,7 @@ export function OrganizationWorkspaceView({
             </h2>
             <span
               className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium ${
-                organization.status === "ACTIVE"
+                isOrgActive
                   ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"
                   : "bg-zinc-700/40 text-zinc-400 border border-zinc-700"
               }`}
@@ -305,22 +345,48 @@ export function OrganizationWorkspaceView({
           <p className="text-xs text-zinc-500">/{organization.slug}</p>
         </div>
 
-        {myMembership &&
-          myMembership.organization.id === organizationId &&
-          !isOwner && (
+        <div className="flex flex-wrap items-center gap-2">
+          {isSystemAdmin && (
             <div className="w-fit">
               <Button
                 type="button"
-                variant="outline"
-                isLoading={busyActionKey === "leave-org"}
-                onClick={() => void handleLeaveOrganization()}
+                variant={isOrgActive ? "outline" : "primary"}
+                isLoading={busyActionKey === "toggle-org-status"}
+                onClick={() => void handleToggleOrgStatus()}
                 className="gap-1.5 px-3 py-1.5 text-xs"
               >
-                <LogOut size={14} />
-                Leave Organization
+                {isOrgActive ? (
+                  <>
+                    <Power size={13} />
+                    Deactivate
+                  </>
+                ) : (
+                  <>
+                    <RotateCcw size={13} />
+                    Reactivate
+                  </>
+                )}
               </Button>
             </div>
           )}
+
+          {myMembership &&
+            myMembership.organization.id === organizationId &&
+            !isOwner && (
+              <div className="w-fit">
+                <Button
+                  type="button"
+                  variant="outline"
+                  isLoading={busyActionKey === "leave-org"}
+                  onClick={() => void handleLeaveOrganization()}
+                  className="gap-1.5 px-3 py-1.5 text-xs"
+                >
+                  <LogOut size={14} />
+                  Leave Organization
+                </Button>
+              </div>
+            )}
+        </div>
       </div>
 
       {error && (
@@ -330,8 +396,16 @@ export function OrganizationWorkspaceView({
       )}
 
       {notice && (
-        <div className="rounded-lg border border-emerald-500/40 bg-emerald-950/40 px-4 py-2.5 text-sm text-emerald-300">
-          {notice}
+        <div className="flex items-center justify-between gap-3 rounded-lg border border-emerald-500/40 bg-emerald-950/40 px-4 py-2.5 text-sm text-emerald-300">
+          <span>{notice}</span>
+          <button
+            type="button"
+            onClick={() => setNotice(null)}
+            className="rounded-md p-1 text-emerald-300/80 hover:bg-emerald-500/10 hover:text-emerald-200 transition-colors"
+            aria-label="Dismiss notice"
+          >
+            <X size={15} />
+          </button>
         </div>
       )}
 
@@ -496,7 +570,7 @@ export function OrganizationWorkspaceView({
 
       {members.length > 0 && (
         <section className="rounded-xl border border-zinc-800 bg-[#111111] overflow-hidden">
-          <div className="border-b border-zinc-800 px-5 py-4">
+          <div className="border-b border-zinc-800 bg-zinc-900/80 px-5 py-4">
             <h3 className="text-sm font-semibold text-zinc-100">Members</h3>
             <p className="text-xs text-zinc-400 mt-0.5">
               Active members in {organization.name}.

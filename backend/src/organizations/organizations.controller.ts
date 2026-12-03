@@ -82,6 +82,14 @@ export class OrganizationsController {
     });
   }
 
+  @Get(':id/admin')
+  @HttpCode(HttpStatus.OK)
+  @Roles('ADMIN')
+  @ApiOperation({ summary: 'Get Organization details by ID (ADMIN only)' })
+  async findOneForAdmin(@Param('id') id: string) {
+    return this.organizationService.findOneForAdmin(id);
+  }
+
   @Get(':id')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Get organization details by ID' })

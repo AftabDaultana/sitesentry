@@ -16,7 +16,7 @@ import type {
 
 export const organizationService = {
   create: (payload: CreateOrganizationPayload) => {
-    api.post<OrganizationDetail>("organizations", payload);
+    return api.post<OrganizationDetail>("/organizations", payload);
   },
 
   findAll: (params?: PaginationQueryParams) =>
@@ -28,6 +28,10 @@ export const organizationService = {
     api.get<PaginatedOrganizationsResponse>("/organizations/admin/all", {
       params,
     }),
+
+  getAdminOrganizationById(id: string) {
+    return api.get<OrganizationDetail>(`/organizations/${id}/admin`);
+  },
 
   findOne: (id: string) => api.get<OrganizationDetail>(`/organizations/${id}`),
 

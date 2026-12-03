@@ -2,16 +2,14 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { AxiosError } from "axios";
-import { Building2, Plus, Users } from "lucide-react";
+import { Eye, Power, RotateCcw, Users } from "lucide-react";
 import { Button } from "../ui/Button";
 import { Pagination } from "../ui/Pagination";
-import { CreateOrganizationModal } from "./CreateOrganizationModal";
+import { useAuth } from "@/hooks/useAuth";
 import { organizationService } from "@/services/organization.service";
-import type {
-  MyMembershipResponse,
-  OrganizationSummary,
-} from "@/types/organization";
+import type { OrganizationSummary } from "@/types/organization";
 
 const PAGE_LIMIT = 10;
 
@@ -23,169 +21,102 @@ function extractAxiosError(err: unknown, fallback: string): string {
 }
 
 export function OrganizationsView() {
+  const router = useRouter();
+  const { user } = useAuth();
+  const isSystemAdmin = user?.role === "ADMIN";
+
   const [organizations, setOrganizations] = useState<OrganizationSummary[]>([]);
-  const [myMembership, setMyMembership] =
-    useState<MyMembershipResponse["membership"]>(null);
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [total, setTotal] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
   const [actionOrgId, setActionOrgId] = useState<string | null>(null);
-  const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const hasBlockingMembership =
-    myMembership?.status === "ACCEPTED" || myMembership?.status === "PENDING";
-
-  const loadData = useCallback(async (targetPage: number) => {
-    setIsLoading(true);
-    setError(null);
-
-    try {
-      const [listRes, meRes] = await Promise.all([
-        organizationService.findAll({ page: targetPage, limit: PAGE_LIMIT }),
-        organizationService.getMyMembership(),
-      ]);
-
-      setOrganizations(listRes.data.organizations);
-      setPage(listRes.data.pagination.page);
-      setTotalPages(listRes.data.pagination.totalPages);
-      setTotal(listRes.data.pagination.total);
-      setMyMembership(meRes.data.membership ?? null);
-    } catch (err) {
-      setError(extractAxiosError(err, "Failed to load organizations."));
-    } finally {
-      setIsLoading(false);
+  useEffect(() => {
+    if (user && !isSystemAdmin) {
+      router.replace("/dashboard/my-organization");
     }
-  }, []);
+  }, [isSystemAdmin, router, user]);
+
+  const loadData = useCallback(
+    async (targetPage: number) => {
+      if (!isSystemAdmin) return;
+
+      setIsLoading(true);
+      setError(null);
+
+      try {
+        const listRes = await organizationService.findAllForAdmin({
+          page: targetPage,
+          limit: PAGE_LIMIT,
+        });
+
+        setOrganizations(listRes.data.organizations);
+        setPage(listRes.data.pagination.page);
+        setTotalPages(listRes.data.pagination.totalPages);
+        setTotal(listRes.data.pagination.total);
+      } catch (err) {
+        setError(extractAxiosError(err, "Failed to load organizations."));
+      } finally {
+        setIsLoading(false);
+      }
+    },
+    [isSystemAdmin],
+  );
 
   useEffect(() => {
     void loadData(page);
   }, [loadData, page]);
 
-  const handleJoin = async (orgId: string) => {
-    if (hasBlockingMembership) return;
+  const handleToggleStatus = async (org: OrganizationSummary) => {
+    const isCurrentlyActive = org.status === "ACTIVE";
 
-    setActionOrgId(orgId);
+    if (
+      isCurrentlyActive &&
+      !window.confirm(
+        `Deactivate "${org.name}"? Members will lose active workspace access until it is reactivated.`,
+      )
+    ) {
+      return;
+    }
+
+    setActionOrgId(org.id);
     setError(null);
 
     try {
-      await organizationService.requestToJoin(orgId);
+      await organizationService.toggleStatus(org.id);
       await loadData(page);
     } catch (err) {
-      setError(extractAxiosError(err, "Failed to send join request."));
+      setError(
+        extractAxiosError(
+          err,
+          isCurrentlyActive
+            ? "Failed to deactivate organization."
+            : "Failed to reactivate organization.",
+        ),
+      );
     } finally {
       setActionOrgId(null);
     }
   };
 
-  const handleLeaveOrCancel = async (orgId: string) => {
-    setActionOrgId(orgId);
-    setError(null);
-
-    try {
-      await organizationService.leaveOrganization(orgId);
-      await loadData(page);
-    } catch (err) {
-      setError(extractAxiosError(err, "Failed to update membership."));
-    } finally {
-      setActionOrgId(null);
-    }
-  };
+  if (user && !isSystemAdmin) {
+    return null;
+  }
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-start gap-3">
-        <div>
-          <h2 className="text-lg font-semibold text-zinc-100">Organizations</h2>
-          <p className="text-sm text-zinc-400">
-            {hasBlockingMembership
-              ? "Manage your current organization membership or browse active organizations."
-              : "Browse active organizations to request membership, or create a new workspace."}
-          </p>
-        </div>
-
-        {!isLoading && !hasBlockingMembership && (
-          <div className="w-fit">
-            <Button
-              type="button"
-              variant="gradient"
-              onClick={() => setIsCreateOpen(true)}
-              className="gap-1.5 px-3 py-1.5 text-xs"
-            >
-              <Plus size={14} />
-              New Organization
-            </Button>
-          </div>
-        )}
+      <div>
+        <h2 className="text-lg font-semibold text-zinc-100">Organizations</h2>
+        <p className="text-sm text-zinc-400">
+          View, deactivate, and reactivate organizations across the platform.
+        </p>
       </div>
 
       {error && (
         <div className="rounded-lg border border-red-500/40 bg-red-950/40 px-4 py-2.5 text-sm text-red-400">
           {error}
-        </div>
-      )}
-
-      {myMembership && (
-        <div className="rounded-xl border border-zinc-800 bg-[#111111] p-4 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-lg border border-zinc-700 bg-zinc-900 flex items-center justify-center text-purple-400">
-              <Building2 size={18} />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="text-sm font-semibold text-zinc-100">
-                  {myMembership.organization.name}
-                </span>
-                <span className="rounded-full border border-zinc-700 bg-zinc-800 px-2 py-0.5 text-[11px] font-medium text-zinc-300">
-                  {myMembership.role}
-                </span>
-                <span
-                  className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${
-                    myMembership.status === "ACCEPTED"
-                      ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"
-                      : myMembership.status === "PENDING"
-                        ? "bg-amber-500/15 text-amber-400 border border-amber-500/30"
-                        : "bg-red-500/15 text-red-400 border border-red-500/30"
-                  }`}
-                >
-                  {myMembership.status}
-                </span>
-              </div>
-              <p className="text-xs text-zinc-400 mt-0.5">
-                /{myMembership.organization.slug}
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2">
-            {myMembership.status === "ACCEPTED" && (
-              <Link
-                href={`/dashboard/organizations/${myMembership.organization.id}`}
-              >
-                <Button
-                  type="button"
-                  variant="secondary"
-                  className="w-auto text-xs"
-                >
-                  Open Workspace
-                </Button>
-              </Link>
-            )}
-            {myMembership.status === "PENDING" && (
-              <Button
-                type="button"
-                variant="outline"
-                isLoading={actionOrgId === myMembership.organization.id}
-                onClick={() =>
-                  void handleLeaveOrCancel(myMembership.organization.id)
-                }
-                className="w-auto text-xs"
-              >
-                Cancel Request
-              </Button>
-            )}
-          </div>
         </div>
       )}
 
@@ -196,7 +127,7 @@ export function OrganizationsView() {
           </div>
         ) : organizations.length === 0 ? (
           <div className="p-8 text-center text-sm text-zinc-400">
-            No active organizations found. Create the first one to get started.
+            No organizations found.
           </div>
         ) : (
           <div className="overflow-x-auto">
@@ -205,14 +136,15 @@ export function OrganizationsView() {
                 <tr>
                   <th className="px-4 py-3 font-medium">Organization</th>
                   <th className="px-4 py-3 font-medium">Members</th>
-                  <th className="px-4 py-3 font-medium">Your Status</th>
+                  <th className="px-4 py-3 font-medium">Status</th>
                   <th className="px-4 py-3 font-medium text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-zinc-800/80">
                 {organizations.map((org) => {
-                  const membership = org.currentUserMembership;
                   const isBusy = actionOrgId === org.id;
+                  const isAnyBusy = actionOrgId !== null;
+                  const isActive = org.status === "ACTIVE";
 
                   return (
                     <tr
@@ -234,67 +166,54 @@ export function OrganizationsView() {
                       </td>
 
                       <td className="px-4 py-3.5">
-                        {membership ? (
-                          <span
-                            className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${
-                              membership.status === "ACCEPTED"
-                                ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"
-                                : membership.status === "PENDING"
-                                  ? "bg-amber-500/15 text-amber-400 border border-amber-500/30"
-                                  : "bg-red-500/15 text-red-400 border border-red-500/30"
-                            }`}
-                          >
-                            {membership.status === "ACCEPTED"
-                              ? `${membership.role}`
-                              : membership.status}
-                          </span>
-                        ) : (
-                          <span className="text-xs text-zinc-500">
-                            Not a member
-                          </span>
-                        )}
+                        <span
+                          className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${
+                            isActive
+                              ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"
+                              : "bg-zinc-700/40 text-zinc-400 border border-zinc-700"
+                          }`}
+                        >
+                          {org.status}
+                        </span>
                       </td>
 
                       <td className="px-4 py-3.5 text-right">
                         <div className="inline-flex items-center justify-end gap-2">
-                          {membership?.status === "ACCEPTED" && (
-                            <Link href={`/dashboard/organizations/${org.id}`}>
+                          <div className="w-fit">
+                            <Button
+                              type="button"
+                              variant={isActive ? "outline" : "primary"}
+                              isLoading={isBusy}
+                              disabled={isAnyBusy && !isBusy}
+                              onClick={() => void handleToggleStatus(org)}
+                              className="gap-1.5 px-3 py-1.5 text-xs"
+                            >
+                              {isActive ? (
+                                <>
+                                  <Power size={13} />
+                                  Deactivate
+                                </>
+                              ) : (
+                                <>
+                                  <RotateCcw size={13} />
+                                  Reactivate
+                                </>
+                              )}
+                            </Button>
+                          </div>
+
+                          <Link href={`/dashboard/organizations/${org.id}`}>
+                            <div className="w-fit">
                               <Button
                                 type="button"
                                 variant="secondary"
-                                className="w-auto px-3 py-1.5 text-xs"
+                                className="gap-1.5 px-3 py-1.5 text-xs"
                               >
-                                Manage
+                                <Eye size={13} />
+                                View
                               </Button>
-                            </Link>
-                          )}
-
-                          {membership?.status === "PENDING" && (
-                            <Button
-                              type="button"
-                              variant="outline"
-                              isLoading={isBusy}
-                              onClick={() => void handleLeaveOrCancel(org.id)}
-                              className="w-auto px-3 py-1.5 text-xs"
-                            >
-                              Cancel Request
-                            </Button>
-                          )}
-
-                          {(!membership || membership.status === "REJECTED") &&
-                            !hasBlockingMembership && (
-                              <Button
-                                type="button"
-                                variant="primary"
-                                isLoading={isBusy}
-                                onClick={() => void handleJoin(org.id)}
-                                className="w-auto px-3 py-1.5 text-xs"
-                              >
-                                {membership?.status === "REJECTED"
-                                  ? "Re-request Join"
-                                  : "Request to Join"}
-                              </Button>
-                            )}
+                            </div>
+                          </Link>
                         </div>
                       </td>
                     </tr>
@@ -315,14 +234,6 @@ export function OrganizationsView() {
           />
         </div>
       </div>
-
-      {!hasBlockingMembership && (
-        <CreateOrganizationModal
-          isOpen={isCreateOpen}
-          onClose={() => setIsCreateOpen(false)}
-          onCreated={() => loadData(1)}
-        />
-      )}
     </div>
   );
 }

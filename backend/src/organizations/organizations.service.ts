@@ -960,6 +960,37 @@ export class OrganizationsService {
     return buildPaginatedResponse('organizations', items, total, page, limit);
   }
 
+  async findOneForAdmin(id: string) {
+    const organization = await this.prisma.organization.findUnique({
+      where: { id },
+      include: {
+        members: {
+          include: {
+            user: {
+              select: {
+                id: true,
+                name: true,
+                email: true,
+              },
+            },
+          },
+          orderBy: {
+            createdAt: 'asc',
+          },
+        },
+      },
+    });
+
+    if (!organization) {
+      throw new NotFoundException(`Organization with ID: "${id}" not found.`);
+    }
+
+    return {
+      message: 'Organization found successfully.',
+      organization,
+    };
+  }
+
   async transferOwnership(
     organizationId: string,
     curretnOwnerId: string,

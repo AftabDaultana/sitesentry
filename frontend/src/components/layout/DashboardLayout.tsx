@@ -1,9 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/hooks/useAuth";
+import { organizationService } from "@/services/organization.service";
+import type { MyMembershipResponse } from "@/types/organization";
 import { LogoutButton } from "../ui/LogoutButton";
 import { MouseGradient } from "../ui/MouseGradient";
 import { Menu, X } from "lucide-react";
@@ -14,14 +16,30 @@ interface NavItem {
   href: string;
 }
 
-const BASE_NAV_ITEMS: NavItem[] = [
+const CORE_NAV_ITEMS: NavItem[] = [
   { label: "Overview", href: "/dashboard" },
-  { label: "Organizations", href: "/dashboard/organizations" },
   { label: "Campaigns", href: "/dashboard/campaigns" },
   { label: "Leads", href: "/dashboard/leads" },
   { label: "Audits", href: "/dashboard/audits" },
   { label: "Profile", href: "/dashboard/profile" },
 ];
+
+type MembershipPayload =
+  | MyMembershipResponse
+  | { data?: MyMembershipResponse | null };
+
+function unwrapMembership(
+  payload: MembershipPayload | null | undefined,
+): MyMembershipResponse["membership"] {
+  if (!payload) return null;
+  if ("membership" in payload && payload.membership !== undefined) {
+    return payload.membership;
+  }
+  if ("data" in payload && payload.data && "membership" in payload.data) {
+    return payload.data.membership ?? null;
+  }
+  return null;
+}
 
 interface DashboardLayoutProps {
   children: React.ReactNode;
@@ -31,15 +49,62 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
   const pathname = usePathname();
   const { user } = useAuth();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [hasActiveMembership, setHasActiveMembership] = useState<
+    boolean | null
+  >(null);
+
+  useEffect(() => {
+    if (!user?.id) {
+      setHasActiveMembership(null);
+      return;
+    }
+
+    let isCancelled = false;
+
+    const checkMembership = async () => {
+      try {
+        const res = await organizationService.getMyMembership();
+        if (isCancelled) return;
+        const membership = unwrapMembership(res.data as MembershipPayload);
+        setHasActiveMembership(membership?.status === "ACCEPTED");
+      } catch {
+        if (!isCancelled) {
+          setHasActiveMembership(false);
+        }
+      }
+    };
+
+    void checkMembership();
+
+    return () => {
+      isCancelled = true;
+    };
+  }, [pathname, user?.id]);
 
   const userDisplay = user?.name || user?.email || "Account";
   const userInitial = userDisplay.charAt(0).toUpperCase() || "U";
   const avatarUrl = (user as { avatarUrl?: string | null } | null)?.avatarUrl;
 
+  const orgNavItems: NavItem[] =
+    hasActiveMembership === false
+      ? [
+          {
+            label: "Join or Create Organization",
+            href: "/dashboard/join-or-create-organization",
+          },
+          { label: "My Organization", href: "/dashboard/my-organization" },
+        ]
+      : [{ label: "My Organization", href: "/dashboard/my-organization" }];
+
   const navItems: NavItem[] =
     user?.role === "ADMIN"
-      ? [...BASE_NAV_ITEMS, { label: "Users", href: "/dashboard/users" }]
-      : BASE_NAV_ITEMS;
+      ? [
+          ...CORE_NAV_ITEMS,
+          ...orgNavItems,
+          { label: "Users", href: "/dashboard/users" },
+          { label: "Organizations", href: "/dashboard/organizations" },
+        ]
+      : [...CORE_NAV_ITEMS, ...orgNavItems];
 
   return (
     <div className="relative min-h-screen bg-[#0a0a0a] text-zinc-100 flex">
@@ -53,7 +118,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-30 w-64 bg-[#111111] border-r border-zinc-800 flex flex-col justify-between transform transition-transform duration-200 lg:static lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-30 w-64 h-screen bg-[#111111] border-r border-zinc-800 flex flex-col justify-between transform transition-transform duration-200 lg:sticky lg:top-0 lg:translate-x-0 ${
           sidebarOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
