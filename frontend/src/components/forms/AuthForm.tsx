@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { Input } from "../ui/Input";
 import { Button } from "../ui/Button";
 import { authService, getApiErrorMessage } from "@/services/auth.service";
+import { organizationService } from "@/services/organization.service";
+import type { MyMembershipResponse } from "@/types/organization";
 import { useAuth } from "@/hooks/useAuth";
 
 type AuthMode = "login" | "register" | "verify-otp" | "forgot-password";
@@ -12,6 +14,23 @@ type AuthMode = "login" | "register" | "verify-otp" | "forgot-password";
 interface AuthFormProps {
   redirectTo?: string;
   onForgotPasswordSuccess?: (email: string) => void;
+}
+
+type MembershipPayload =
+  | MyMembershipResponse
+  | { data?: MyMembershipResponse | null };
+
+function unwrapMembership(
+  payload: MembershipPayload | null | undefined,
+): MyMembershipResponse["membership"] {
+  if (!payload) return null;
+  if ("membership" in payload && payload.membership !== undefined) {
+    return payload.membership;
+  }
+  if ("data" in payload && payload.data && "membership" in payload.data) {
+    return payload.data.membership ?? null;
+  }
+  return null;
 }
 
 const MAX_AVATAR_SIZE_BYTES = 5 * 1024 * 1024; // 5 MB
@@ -72,6 +91,29 @@ export function AuthForm({
   const switchMode = (nextMode: AuthMode) => {
     setMode(nextMode);
     resetFeedback();
+  };
+
+  const resolvePostAuthDestination = async (): Promise<string> => {
+    if (redirectTo !== "/dashboard") {
+      return redirectTo;
+    }
+
+    try {
+      const res = await organizationService.getMyMembership();
+      const membership = unwrapMembership(res.data as MembershipPayload);
+
+      if (membership?.status === "ACCEPTED") {
+        return "/dashboard/";
+      }
+
+      if (membership?.status === "PENDING") {
+        return "/dashboard/my-organization";
+      }
+
+      return "/dashboard/join-or-create-organization";
+    } catch {
+      return redirectTo;
+    }
   };
 
   const handleAvatarChange = (e: ChangeEvent<HTMLInputElement>) => {
@@ -199,7 +241,8 @@ export function AuthForm({
           password,
         });
         await refreshUser();
-        router.push(redirectTo);
+        const destination = await resolvePostAuthDestination();
+        router.push(destination);
         router.refresh();
       } else if (mode === "register") {
         const { data } = await authService.register({
@@ -225,7 +268,8 @@ export function AuthForm({
           verifyEmailToken: verifyEmailToken ?? undefined,
         });
         await refreshUser();
-        router.push(redirectTo);
+        const destination = await resolvePostAuthDestination();
+        router.push(destination);
         router.refresh();
       } else if (mode === "forgot-password") {
         await authService.forgotPassword({

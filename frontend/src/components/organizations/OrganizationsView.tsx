@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AxiosError } from "axios";
+import { extractAxiosError } from "@/utils/api-error";
 import { Eye, Power, RotateCcw, Users } from "lucide-react";
 import { Button } from "../ui/Button";
 import { Pagination } from "../ui/Pagination";
@@ -12,13 +12,6 @@ import { organizationService } from "@/services/organization.service";
 import type { OrganizationSummary } from "@/types/organization";
 
 const PAGE_LIMIT = 10;
-
-function extractAxiosError(err: unknown, fallback: string): string {
-  const msg = (err as AxiosError<{ message?: string | string[] }>)?.response
-    ?.data?.message;
-  if (Array.isArray(msg)) return msg.join(", ");
-  return msg || fallback;
-}
 
 export function OrganizationsView() {
   const router = useRouter();

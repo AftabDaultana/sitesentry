@@ -139,6 +139,27 @@ export class AuthService {
     return this.generateTokens(user.id, user.email, storedToken.familyId);
   }
 
+  private async sendVerificationOtp(email: string) {
+    const otp = generateOtp();
+
+    await this.redisService.set(`verify:otp:${email}`, otp, 'EX', 300);
+
+    await this.mailService.sendMail(
+      email,
+      'SiteSentry - Verify Your Email',
+      `Your email verification code is: ${otp}. This code expires in 5 minutes.`,
+      `<p>Your email verification code is: <strong>${otp}</strong></p><p>This code expires in 5 minutes.</p>`,
+    );
+
+    return this.jwtService.signAsync(
+      { email, purpose: 'email_verification' },
+      {
+        secret: this.configService.get<string>('JWT_ACCESS_SECRET'),
+        expiresIn: '5m',
+      },
+    );
+  }
+
   async register(registerDto: RegisterDto, file?: UploadableImageFile) {
     const { email, password, name } = registerDto;
 
@@ -146,7 +167,7 @@ export class AuthService {
       where: { email },
     });
 
-    if (existingUser) {
+    if (existingUser && existingUser.status === 'ACTIVE') {
       throw new ConflictException('User with this email already exists');
     }
 
@@ -160,6 +181,27 @@ export class AuthService {
     const passwordHash = await bcrypt.hash(password, salt);
 
     try {
+      if (existingUser) {
+        const updatedUser = await this.prisma.user.update({
+          where: { id: existingUser.id },
+          data: {
+            name,
+            passwordHash,
+            ...(avatarUrl ? { avatarUrl } : {}),
+          },
+        });
+
+        const verifyEmailToken = await this.sendVerificationOtp(email);
+        const { passwordHash: _, ...safeUser } = updatedUser;
+
+        return {
+          user: safeUser,
+          verifyEmailToken,
+          message:
+            'Your email is not verified yet. We sent a new verification OTP to your email.',
+        };
+      }
+
       const user = await this.prisma.user.create({
         data: {
           email,
@@ -169,24 +211,7 @@ export class AuthService {
         },
       });
 
-      const otp = generateOtp();
-
-      await this.redisService.set(`verify:otp:${email}`, otp, 'EX', 300);
-
-      await this.mailService.sendMail(
-        email,
-        'SiteSentry - Verify Your Email',
-        `Your email verification code is: ${otp}. This code expires in 5 minutes.`,
-        `<p>Your email verification code is: <strong>${otp}</strong></p><p>This code expires in 5 minutes.</p>`,
-      );
-
-      const verifyEmailToken = await this.jwtService.signAsync(
-        { email, purpose: 'email_verification' },
-        {
-          secret: this.configService.get<string>('JWT_ACCESS_SECRET'),
-          expiresIn: '5m',
-        },
-      );
+      const verifyEmailToken = await this.sendVerificationOtp(email);
 
       const { passwordHash: _, ...safeUser } = user;
       return {

@@ -51,9 +51,10 @@ export class OrganizationsController {
     @Req() req: Request & { user?: any },
     @Query('page') page?: string,
     @Query('limit') limit?: string,
+    @Query('search') search?: string,
   ) {
     const userId = req.user?.id ?? req.user?.sub;
-    return this.organizationService.findAll(userId, { page, limit });
+    return this.organizationService.findAll(userId, { page, limit, search });
   }
 
   @Get('me')

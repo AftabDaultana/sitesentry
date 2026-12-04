@@ -20,6 +20,10 @@ import {
 } from '../common/utils/pagination.util.js';
 import { TransferOwnershipDto } from './dto/transfer-ownership.dto.js';
 
+type FindAllOrganizationsQuery = PaginationQuery & {
+  search?: string;
+};
+
 @Injectable()
 export class OrganizationsService {
   private readonly logger = new Logger(OrganizationsService.name);
@@ -113,9 +117,21 @@ export class OrganizationsService {
     }
   }
 
-  async findAll(userId: string, query?: PaginationQuery) {
+  async findAll(userId: string, query?: FindAllOrganizationsQuery) {
     const { page, limit, skip, take } = getPaginationParams(query);
-    const where = { status: 'ACTIVE' as const };
+    const normalizedSearch = query?.search?.trim();
+
+    const where: Prisma.OrganizationWhereInput = {
+      status: 'ACTIVE',
+      ...(normalizedSearch
+        ? {
+            OR: [
+              { name: { contains: normalizedSearch, mode: 'insensitive' } },
+              { slug: { contains: normalizedSearch, mode: 'insensitive' } },
+            ],
+          }
+        : {}),
+    };
 
     const [total, organizations] = await Promise.all([
       this.prisma.organization.count({ where }),

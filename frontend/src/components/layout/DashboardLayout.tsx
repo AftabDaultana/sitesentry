@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/useAuth";
 import { organizationService } from "@/services/organization.service";
 import type { MyMembershipResponse } from "@/types/organization";
@@ -24,6 +24,14 @@ const CORE_NAV_ITEMS: NavItem[] = [
   { label: "Profile", href: "/dashboard/profile" },
 ];
 
+const ORG_REQUIRED_PREFIXES = [
+  "/dashboard/campaigns",
+  "/dashboard/leads",
+  "/dashboard/audits",
+];
+
+type MembershipState = "ACCEPTED" | "PENDING" | "REJECTED" | "NONE" | null;
+
 type MembershipPayload =
   | MyMembershipResponse
   | { data?: MyMembershipResponse | null };
@@ -41,21 +49,27 @@ function unwrapMembership(
   return null;
 }
 
+function isOrgWorkspaceRoute(pathname: string): boolean {
+  if (pathname === "/dashboard") return true;
+  return ORG_REQUIRED_PREFIXES.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+  );
+}
+
 interface DashboardLayoutProps {
   children: React.ReactNode;
 }
 
 export default function DashboardLayout({ children }: DashboardLayoutProps) {
   const pathname = usePathname();
+  const router = useRouter();
   const { user } = useAuth();
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [hasActiveMembership, setHasActiveMembership] = useState<
-    boolean | null
-  >(null);
+  const [membershipState, setMembershipState] = useState<MembershipState>(null);
 
   useEffect(() => {
     if (!user?.id) {
-      setHasActiveMembership(null);
+      setMembershipState(null);
       return;
     }
 
@@ -66,10 +80,15 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
         const res = await organizationService.getMyMembership();
         if (isCancelled) return;
         const membership = unwrapMembership(res.data as MembershipPayload);
-        setHasActiveMembership(membership?.status === "ACCEPTED");
+
+        if (!membership) {
+          setMembershipState("NONE");
+        } else {
+          setMembershipState(membership.status);
+        }
       } catch {
         if (!isCancelled) {
-          setHasActiveMembership(false);
+          setMembershipState("NONE");
         }
       }
     };
@@ -80,6 +99,38 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
       isCancelled = true;
     };
   }, [pathname, user?.id]);
+
+  const isAdmin = user?.role === "ADMIN";
+  const hasActiveMembership =
+    membershipState === null ? null : membershipState === "ACCEPTED";
+
+  const redirectTarget: string | null = (() => {
+    if (!user?.id || isAdmin || membershipState === null) {
+      return null;
+    }
+
+    if (
+      membershipState === "ACCEPTED" &&
+      (pathname === "/dashboard/join-or-create-organization" ||
+        pathname.startsWith("/dashboard/join-or-create-organization/"))
+    ) {
+      return "/dashboard";
+    }
+
+    if (membershipState !== "ACCEPTED" && isOrgWorkspaceRoute(pathname)) {
+      return membershipState === "PENDING"
+        ? "/dashboard/my-organization"
+        : "/dashboard/join-or-create-organization";
+    }
+
+    return null;
+  })();
+
+  useEffect(() => {
+    if (redirectTarget) {
+      router.replace(redirectTarget);
+    }
+  }, [redirectTarget, router]);
 
   const userDisplay = user?.name || user?.email || "Account";
   const userInitial = userDisplay.charAt(0).toUpperCase() || "U";
@@ -96,15 +147,20 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
         ]
       : [{ label: "My Organization", href: "/dashboard/my-organization" }];
 
-  const navItems: NavItem[] =
-    user?.role === "ADMIN"
-      ? [
-          ...CORE_NAV_ITEMS,
-          ...orgNavItems,
-          { label: "Users", href: "/dashboard/users" },
-          { label: "Organizations", href: "/dashboard/organizations" },
-        ]
-      : [...CORE_NAV_ITEMS, ...orgNavItems];
+  const navItems: NavItem[] = isAdmin
+    ? [
+        ...CORE_NAV_ITEMS,
+        ...orgNavItems,
+        { label: "Users", href: "/dashboard/users" },
+        { label: "Organizations", href: "/dashboard/organizations" },
+      ]
+    : [...CORE_NAV_ITEMS, ...orgNavItems];
+
+  const isCheckingRestrictedRoute =
+    Boolean(user?.id) &&
+    !isAdmin &&
+    membershipState === null &&
+    isOrgWorkspaceRoute(pathname);
 
   return (
     <div className="relative min-h-screen bg-[#0a0a0a] text-zinc-100 flex">
@@ -239,7 +295,9 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
           </div>
         </header>
 
-        <main className="flex-1 p-4 lg:p-8">{children}</main>
+        <main className="flex-1 p-4 lg:p-8">
+          {redirectTarget || isCheckingRestrictedRoute ? null : children}
+        </main>
       </div>
     </div>
   );

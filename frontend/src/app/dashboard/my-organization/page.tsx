@@ -2,19 +2,12 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { AxiosError } from "axios";
+import { extractAxiosError } from "@/utils/api-error";
 import { Building2, Clock, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { OrganizationWorkspaceView } from "@/components/organizations/OrganizationWorkspaceView";
 import { organizationService } from "@/services/organization.service";
 import type { MyMembershipResponse } from "@/types/organization";
-
-function extractAxiosError(err: unknown, fallback: string): string {
-  const msg = (err as AxiosError<{ message?: string | string[] }>)?.response
-    ?.data?.message;
-  if (Array.isArray(msg)) return msg.join(", ");
-  return msg || fallback;
-}
 
 type MembershipPayload =
   | MyMembershipResponse

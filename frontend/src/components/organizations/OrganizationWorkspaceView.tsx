@@ -3,7 +3,7 @@
 import { SyntheticEvent, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AxiosError } from "axios";
+import { extractAxiosError } from "@/utils/api-error";
 import {
   ArrowLeft,
   ArrowRightLeft,
@@ -31,13 +31,6 @@ const REQUESTS_PAGE_LIMIT = 10;
 
 interface OrganizationWorkspaceViewProps {
   organizationId: string;
-}
-
-function extractAxiosError(err: unknown, fallback: string): string {
-  const msg = (err as AxiosError<{ message?: string | string[] }>)?.response
-    ?.data?.message;
-  if (Array.isArray(msg)) return msg.join(", ");
-  return msg || fallback;
 }
 
 export function OrganizationWorkspaceView({
@@ -277,7 +270,7 @@ export function OrganizationWorkspaceView({
 
     try {
       await organizationService.leaveOrganization(organizationId);
-      router.push("/dashboard/organizations");
+      router.push("/dashboard/join-or-create-organization");
     } catch (err) {
       setError(extractAxiosError(err, "Failed to leave organization."));
       setBusyActionKey(null);

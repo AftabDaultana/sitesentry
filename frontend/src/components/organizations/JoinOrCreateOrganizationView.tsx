@@ -100,8 +100,9 @@ export function JoinOrCreateOrganizationView() {
 
   const handleSearchSubmit = (e: SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const trimmed = searchInput.trim();
     setPage(1);
-    setAppliedSearch(searchInput.trim());
+    setAppliedSearch(trimmed);
   };
 
   const handleRequestJoin = async (orgId: string) => {
