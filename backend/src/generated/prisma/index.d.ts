@@ -38,6 +38,11 @@ export type RefreshToken = $Result.DefaultSelection<Prisma.$RefreshTokenPayload>
  * 
  */
 export type DiscoveryCampaign = $Result.DefaultSelection<Prisma.$DiscoveryCampaignPayload>
+/**
+ * Model DiscoveredListing
+ * 
+ */
+export type DiscoveredListing = $Result.DefaultSelection<Prisma.$DiscoveredListingPayload>
 
 /**
  * Enums
@@ -94,6 +99,14 @@ export const CampaignStatus: {
 
 export type CampaignStatus = (typeof CampaignStatus)[keyof typeof CampaignStatus]
 
+
+export const DiscoverySourceType: {
+  SEARCH_ENGINE: 'SEARCH_ENGINE',
+  BUSINESS_DIRECTORY: 'BUSINESS_DIRECTORY'
+};
+
+export type DiscoverySourceType = (typeof DiscoverySourceType)[keyof typeof DiscoverySourceType]
+
 }
 
 export type UserRole = $Enums.UserRole
@@ -119,6 +132,10 @@ export const OrganizationMembershipStatus: typeof $Enums.OrganizationMembershipS
 export type CampaignStatus = $Enums.CampaignStatus
 
 export const CampaignStatus: typeof $Enums.CampaignStatus
+
+export type DiscoverySourceType = $Enums.DiscoverySourceType
+
+export const DiscoverySourceType: typeof $Enums.DiscoverySourceType
 
 /**
  * ##  Prisma Client ʲˢ
@@ -290,6 +307,16 @@ export class PrismaClient<
     * ```
     */
   get discoveryCampaign(): Prisma.DiscoveryCampaignDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.discoveredListing`: Exposes CRUD operations for the **DiscoveredListing** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more DiscoveredListings
+    * const discoveredListings = await prisma.discoveredListing.findMany()
+    * ```
+    */
+  get discoveredListing(): Prisma.DiscoveredListingDelegate<ExtArgs, ClientOptions>;
 }
 
 export namespace Prisma {
@@ -741,7 +768,8 @@ export namespace Prisma {
     Organization: 'Organization',
     OrganizationMember: 'OrganizationMember',
     RefreshToken: 'RefreshToken',
-    DiscoveryCampaign: 'DiscoveryCampaign'
+    DiscoveryCampaign: 'DiscoveryCampaign',
+    DiscoveredListing: 'DiscoveredListing'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -757,7 +785,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "organization" | "organizationMember" | "refreshToken" | "discoveryCampaign"
+      modelProps: "user" | "organization" | "organizationMember" | "refreshToken" | "discoveryCampaign" | "discoveredListing"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -1131,6 +1159,80 @@ export namespace Prisma {
           }
         }
       }
+      DiscoveredListing: {
+        payload: Prisma.$DiscoveredListingPayload<ExtArgs>
+        fields: Prisma.DiscoveredListingFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.DiscoveredListingFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DiscoveredListingPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.DiscoveredListingFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DiscoveredListingPayload>
+          }
+          findFirst: {
+            args: Prisma.DiscoveredListingFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DiscoveredListingPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.DiscoveredListingFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DiscoveredListingPayload>
+          }
+          findMany: {
+            args: Prisma.DiscoveredListingFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DiscoveredListingPayload>[]
+          }
+          create: {
+            args: Prisma.DiscoveredListingCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DiscoveredListingPayload>
+          }
+          createMany: {
+            args: Prisma.DiscoveredListingCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.DiscoveredListingCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DiscoveredListingPayload>[]
+          }
+          delete: {
+            args: Prisma.DiscoveredListingDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DiscoveredListingPayload>
+          }
+          update: {
+            args: Prisma.DiscoveredListingUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DiscoveredListingPayload>
+          }
+          deleteMany: {
+            args: Prisma.DiscoveredListingDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.DiscoveredListingUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.DiscoveredListingUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DiscoveredListingPayload>[]
+          }
+          upsert: {
+            args: Prisma.DiscoveredListingUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DiscoveredListingPayload>
+          }
+          aggregate: {
+            args: Prisma.DiscoveredListingAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateDiscoveredListing>
+          }
+          groupBy: {
+            args: Prisma.DiscoveredListingGroupByArgs<ExtArgs>
+            result: $Utils.Optional<DiscoveredListingGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.DiscoveredListingCountArgs<ExtArgs>
+            result: $Utils.Optional<DiscoveredListingCountAggregateOutputType> | number
+          }
+        }
+      }
     }
   } & {
     other: {
@@ -1259,6 +1361,7 @@ export namespace Prisma {
     organizationMember?: OrganizationMemberOmit
     refreshToken?: RefreshTokenOmit
     discoveryCampaign?: DiscoveryCampaignOmit
+    discoveredListing?: DiscoveredListingOmit
   }
 
   /* Types for Logging */
@@ -1390,11 +1493,13 @@ export namespace Prisma {
   export type OrganizationCountOutputType = {
     members: number
     discoveryCampaigns: number
+    discoveredListings: number
   }
 
   export type OrganizationCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     members?: boolean | OrganizationCountOutputTypeCountMembersArgs
     discoveryCampaigns?: boolean | OrganizationCountOutputTypeCountDiscoveryCampaignsArgs
+    discoveredListings?: boolean | OrganizationCountOutputTypeCountDiscoveredListingsArgs
   }
 
   // Custom InputTypes
@@ -1420,6 +1525,44 @@ export namespace Prisma {
    */
   export type OrganizationCountOutputTypeCountDiscoveryCampaignsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: DiscoveryCampaignWhereInput
+  }
+
+  /**
+   * OrganizationCountOutputType without action
+   */
+  export type OrganizationCountOutputTypeCountDiscoveredListingsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: DiscoveredListingWhereInput
+  }
+
+
+  /**
+   * Count Type DiscoveryCampaignCountOutputType
+   */
+
+  export type DiscoveryCampaignCountOutputType = {
+    discoveredListings: number
+  }
+
+  export type DiscoveryCampaignCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    discoveredListings?: boolean | DiscoveryCampaignCountOutputTypeCountDiscoveredListingsArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * DiscoveryCampaignCountOutputType without action
+   */
+  export type DiscoveryCampaignCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DiscoveryCampaignCountOutputType
+     */
+    select?: DiscoveryCampaignCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * DiscoveryCampaignCountOutputType without action
+   */
+  export type DiscoveryCampaignCountOutputTypeCountDiscoveredListingsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: DiscoveredListingWhereInput
   }
 
 
@@ -2797,6 +2940,7 @@ export namespace Prisma {
     updatedAt?: boolean
     members?: boolean | Organization$membersArgs<ExtArgs>
     discoveryCampaigns?: boolean | Organization$discoveryCampaignsArgs<ExtArgs>
+    discoveredListings?: boolean | Organization$discoveredListingsArgs<ExtArgs>
     _count?: boolean | OrganizationCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["organization"]>
 
@@ -2831,6 +2975,7 @@ export namespace Prisma {
   export type OrganizationInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     members?: boolean | Organization$membersArgs<ExtArgs>
     discoveryCampaigns?: boolean | Organization$discoveryCampaignsArgs<ExtArgs>
+    discoveredListings?: boolean | Organization$discoveredListingsArgs<ExtArgs>
     _count?: boolean | OrganizationCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type OrganizationIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
@@ -2841,6 +2986,7 @@ export namespace Prisma {
     objects: {
       members: Prisma.$OrganizationMemberPayload<ExtArgs>[]
       discoveryCampaigns: Prisma.$DiscoveryCampaignPayload<ExtArgs>[]
+      discoveredListings: Prisma.$DiscoveredListingPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -3245,6 +3391,7 @@ export namespace Prisma {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     members<T extends Organization$membersArgs<ExtArgs> = {}>(args?: Subset<T, Organization$membersArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$OrganizationMemberPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     discoveryCampaigns<T extends Organization$discoveryCampaignsArgs<ExtArgs> = {}>(args?: Subset<T, Organization$discoveryCampaignsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DiscoveryCampaignPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    discoveredListings<T extends Organization$discoveredListingsArgs<ExtArgs> = {}>(args?: Subset<T, Organization$discoveredListingsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DiscoveredListingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -3718,6 +3865,30 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: DiscoveryCampaignScalarFieldEnum | DiscoveryCampaignScalarFieldEnum[]
+  }
+
+  /**
+   * Organization.discoveredListings
+   */
+  export type Organization$discoveredListingsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DiscoveredListing
+     */
+    select?: DiscoveredListingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DiscoveredListing
+     */
+    omit?: DiscoveredListingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DiscoveredListingInclude<ExtArgs> | null
+    where?: DiscoveredListingWhereInput
+    orderBy?: DiscoveredListingOrderByWithRelationInput | DiscoveredListingOrderByWithRelationInput[]
+    cursor?: DiscoveredListingWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: DiscoveredListingScalarFieldEnum | DiscoveredListingScalarFieldEnum[]
   }
 
   /**
@@ -5939,10 +6110,12 @@ export namespace Prisma {
 
   export type DiscoveryCampaignAvgAggregateOutputType = {
     maxResults: number | null
+    resultsCount: number | null
   }
 
   export type DiscoveryCampaignSumAggregateOutputType = {
     maxResults: number | null
+    resultsCount: number | null
   }
 
   export type DiscoveryCampaignMinAggregateOutputType = {
@@ -5954,6 +6127,10 @@ export namespace Prisma {
     location: string | null
     niche: string | null
     maxResults: number | null
+    resultsCount: number | null
+    errorMessage: string | null
+    startedAt: Date | null
+    completedAt: Date | null
     status: $Enums.CampaignStatus | null
     createdAt: Date | null
     updatedAt: Date | null
@@ -5968,6 +6145,10 @@ export namespace Prisma {
     location: string | null
     niche: string | null
     maxResults: number | null
+    resultsCount: number | null
+    errorMessage: string | null
+    startedAt: Date | null
+    completedAt: Date | null
     status: $Enums.CampaignStatus | null
     createdAt: Date | null
     updatedAt: Date | null
@@ -5982,6 +6163,10 @@ export namespace Prisma {
     location: number
     niche: number
     maxResults: number
+    resultsCount: number
+    errorMessage: number
+    startedAt: number
+    completedAt: number
     status: number
     createdAt: number
     updatedAt: number
@@ -5991,10 +6176,12 @@ export namespace Prisma {
 
   export type DiscoveryCampaignAvgAggregateInputType = {
     maxResults?: true
+    resultsCount?: true
   }
 
   export type DiscoveryCampaignSumAggregateInputType = {
     maxResults?: true
+    resultsCount?: true
   }
 
   export type DiscoveryCampaignMinAggregateInputType = {
@@ -6006,6 +6193,10 @@ export namespace Prisma {
     location?: true
     niche?: true
     maxResults?: true
+    resultsCount?: true
+    errorMessage?: true
+    startedAt?: true
+    completedAt?: true
     status?: true
     createdAt?: true
     updatedAt?: true
@@ -6020,6 +6211,10 @@ export namespace Prisma {
     location?: true
     niche?: true
     maxResults?: true
+    resultsCount?: true
+    errorMessage?: true
+    startedAt?: true
+    completedAt?: true
     status?: true
     createdAt?: true
     updatedAt?: true
@@ -6034,6 +6229,10 @@ export namespace Prisma {
     location?: true
     niche?: true
     maxResults?: true
+    resultsCount?: true
+    errorMessage?: true
+    startedAt?: true
+    completedAt?: true
     status?: true
     createdAt?: true
     updatedAt?: true
@@ -6135,6 +6334,10 @@ export namespace Prisma {
     location: string | null
     niche: string | null
     maxResults: number
+    resultsCount: number
+    errorMessage: string | null
+    startedAt: Date | null
+    completedAt: Date | null
     status: $Enums.CampaignStatus
     createdAt: Date
     updatedAt: Date
@@ -6168,11 +6371,17 @@ export namespace Prisma {
     location?: boolean
     niche?: boolean
     maxResults?: boolean
+    resultsCount?: boolean
+    errorMessage?: boolean
+    startedAt?: boolean
+    completedAt?: boolean
     status?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     organization?: boolean | OrganizationDefaultArgs<ExtArgs>
     createdBy?: boolean | DiscoveryCampaign$createdByArgs<ExtArgs>
+    discoveredListings?: boolean | DiscoveryCampaign$discoveredListingsArgs<ExtArgs>
+    _count?: boolean | DiscoveryCampaignCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["discoveryCampaign"]>
 
   export type DiscoveryCampaignSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -6184,6 +6393,10 @@ export namespace Prisma {
     location?: boolean
     niche?: boolean
     maxResults?: boolean
+    resultsCount?: boolean
+    errorMessage?: boolean
+    startedAt?: boolean
+    completedAt?: boolean
     status?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -6200,6 +6413,10 @@ export namespace Prisma {
     location?: boolean
     niche?: boolean
     maxResults?: boolean
+    resultsCount?: boolean
+    errorMessage?: boolean
+    startedAt?: boolean
+    completedAt?: boolean
     status?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -6216,15 +6433,21 @@ export namespace Prisma {
     location?: boolean
     niche?: boolean
     maxResults?: boolean
+    resultsCount?: boolean
+    errorMessage?: boolean
+    startedAt?: boolean
+    completedAt?: boolean
     status?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type DiscoveryCampaignOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "organizationId" | "createdById" | "name" | "query" | "location" | "niche" | "maxResults" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["discoveryCampaign"]>
+  export type DiscoveryCampaignOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "organizationId" | "createdById" | "name" | "query" | "location" | "niche" | "maxResults" | "resultsCount" | "errorMessage" | "startedAt" | "completedAt" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["discoveryCampaign"]>
   export type DiscoveryCampaignInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     organization?: boolean | OrganizationDefaultArgs<ExtArgs>
     createdBy?: boolean | DiscoveryCampaign$createdByArgs<ExtArgs>
+    discoveredListings?: boolean | DiscoveryCampaign$discoveredListingsArgs<ExtArgs>
+    _count?: boolean | DiscoveryCampaignCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type DiscoveryCampaignIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     organization?: boolean | OrganizationDefaultArgs<ExtArgs>
@@ -6240,6 +6463,7 @@ export namespace Prisma {
     objects: {
       organization: Prisma.$OrganizationPayload<ExtArgs>
       createdBy: Prisma.$UserPayload<ExtArgs> | null
+      discoveredListings: Prisma.$DiscoveredListingPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -6250,6 +6474,10 @@ export namespace Prisma {
       location: string | null
       niche: string | null
       maxResults: number
+      resultsCount: number
+      errorMessage: string | null
+      startedAt: Date | null
+      completedAt: Date | null
       status: $Enums.CampaignStatus
       createdAt: Date
       updatedAt: Date
@@ -6649,6 +6877,7 @@ export namespace Prisma {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     organization<T extends OrganizationDefaultArgs<ExtArgs> = {}>(args?: Subset<T, OrganizationDefaultArgs<ExtArgs>>): Prisma__OrganizationClient<$Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     createdBy<T extends DiscoveryCampaign$createdByArgs<ExtArgs> = {}>(args?: Subset<T, DiscoveryCampaign$createdByArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    discoveredListings<T extends DiscoveryCampaign$discoveredListingsArgs<ExtArgs> = {}>(args?: Subset<T, DiscoveryCampaign$discoveredListingsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DiscoveredListingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -6686,6 +6915,10 @@ export namespace Prisma {
     readonly location: FieldRef<"DiscoveryCampaign", 'String'>
     readonly niche: FieldRef<"DiscoveryCampaign", 'String'>
     readonly maxResults: FieldRef<"DiscoveryCampaign", 'Int'>
+    readonly resultsCount: FieldRef<"DiscoveryCampaign", 'Int'>
+    readonly errorMessage: FieldRef<"DiscoveryCampaign", 'String'>
+    readonly startedAt: FieldRef<"DiscoveryCampaign", 'DateTime'>
+    readonly completedAt: FieldRef<"DiscoveryCampaign", 'DateTime'>
     readonly status: FieldRef<"DiscoveryCampaign", 'CampaignStatus'>
     readonly createdAt: FieldRef<"DiscoveryCampaign", 'DateTime'>
     readonly updatedAt: FieldRef<"DiscoveryCampaign", 'DateTime'>
@@ -7109,6 +7342,30 @@ export namespace Prisma {
   }
 
   /**
+   * DiscoveryCampaign.discoveredListings
+   */
+  export type DiscoveryCampaign$discoveredListingsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DiscoveredListing
+     */
+    select?: DiscoveredListingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DiscoveredListing
+     */
+    omit?: DiscoveredListingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DiscoveredListingInclude<ExtArgs> | null
+    where?: DiscoveredListingWhereInput
+    orderBy?: DiscoveredListingOrderByWithRelationInput | DiscoveredListingOrderByWithRelationInput[]
+    cursor?: DiscoveredListingWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: DiscoveredListingScalarFieldEnum | DiscoveredListingScalarFieldEnum[]
+  }
+
+  /**
    * DiscoveryCampaign without action
    */
   export type DiscoveryCampaignDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -7124,6 +7381,1254 @@ export namespace Prisma {
      * Choose, which related nodes to fetch as well
      */
     include?: DiscoveryCampaignInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model DiscoveredListing
+   */
+
+  export type AggregateDiscoveredListing = {
+    _count: DiscoveredListingCountAggregateOutputType | null
+    _avg: DiscoveredListingAvgAggregateOutputType | null
+    _sum: DiscoveredListingSumAggregateOutputType | null
+    _min: DiscoveredListingMinAggregateOutputType | null
+    _max: DiscoveredListingMaxAggregateOutputType | null
+  }
+
+  export type DiscoveredListingAvgAggregateOutputType = {
+    rating: number | null
+    reviewCount: number | null
+  }
+
+  export type DiscoveredListingSumAggregateOutputType = {
+    rating: number | null
+    reviewCount: number | null
+  }
+
+  export type DiscoveredListingMinAggregateOutputType = {
+    id: string | null
+    organizationId: string | null
+    campaignId: string | null
+    businessName: string | null
+    websiteUrl: string | null
+    normalizedDomain: string | null
+    sourceType: $Enums.DiscoverySourceType | null
+    sourceName: string | null
+    directoryUrl: string | null
+    phone: string | null
+    address: string | null
+    rating: number | null
+    reviewCount: number | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type DiscoveredListingMaxAggregateOutputType = {
+    id: string | null
+    organizationId: string | null
+    campaignId: string | null
+    businessName: string | null
+    websiteUrl: string | null
+    normalizedDomain: string | null
+    sourceType: $Enums.DiscoverySourceType | null
+    sourceName: string | null
+    directoryUrl: string | null
+    phone: string | null
+    address: string | null
+    rating: number | null
+    reviewCount: number | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type DiscoveredListingCountAggregateOutputType = {
+    id: number
+    organizationId: number
+    campaignId: number
+    businessName: number
+    websiteUrl: number
+    normalizedDomain: number
+    sourceType: number
+    sourceName: number
+    directoryUrl: number
+    phone: number
+    address: number
+    rating: number
+    reviewCount: number
+    rawPayload: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type DiscoveredListingAvgAggregateInputType = {
+    rating?: true
+    reviewCount?: true
+  }
+
+  export type DiscoveredListingSumAggregateInputType = {
+    rating?: true
+    reviewCount?: true
+  }
+
+  export type DiscoveredListingMinAggregateInputType = {
+    id?: true
+    organizationId?: true
+    campaignId?: true
+    businessName?: true
+    websiteUrl?: true
+    normalizedDomain?: true
+    sourceType?: true
+    sourceName?: true
+    directoryUrl?: true
+    phone?: true
+    address?: true
+    rating?: true
+    reviewCount?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type DiscoveredListingMaxAggregateInputType = {
+    id?: true
+    organizationId?: true
+    campaignId?: true
+    businessName?: true
+    websiteUrl?: true
+    normalizedDomain?: true
+    sourceType?: true
+    sourceName?: true
+    directoryUrl?: true
+    phone?: true
+    address?: true
+    rating?: true
+    reviewCount?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type DiscoveredListingCountAggregateInputType = {
+    id?: true
+    organizationId?: true
+    campaignId?: true
+    businessName?: true
+    websiteUrl?: true
+    normalizedDomain?: true
+    sourceType?: true
+    sourceName?: true
+    directoryUrl?: true
+    phone?: true
+    address?: true
+    rating?: true
+    reviewCount?: true
+    rawPayload?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type DiscoveredListingAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which DiscoveredListing to aggregate.
+     */
+    where?: DiscoveredListingWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of DiscoveredListings to fetch.
+     */
+    orderBy?: DiscoveredListingOrderByWithRelationInput | DiscoveredListingOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: DiscoveredListingWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` DiscoveredListings from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` DiscoveredListings.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned DiscoveredListings
+    **/
+    _count?: true | DiscoveredListingCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: DiscoveredListingAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: DiscoveredListingSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: DiscoveredListingMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: DiscoveredListingMaxAggregateInputType
+  }
+
+  export type GetDiscoveredListingAggregateType<T extends DiscoveredListingAggregateArgs> = {
+        [P in keyof T & keyof AggregateDiscoveredListing]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateDiscoveredListing[P]>
+      : GetScalarType<T[P], AggregateDiscoveredListing[P]>
+  }
+
+
+
+
+  export type DiscoveredListingGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: DiscoveredListingWhereInput
+    orderBy?: DiscoveredListingOrderByWithAggregationInput | DiscoveredListingOrderByWithAggregationInput[]
+    by: DiscoveredListingScalarFieldEnum[] | DiscoveredListingScalarFieldEnum
+    having?: DiscoveredListingScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: DiscoveredListingCountAggregateInputType | true
+    _avg?: DiscoveredListingAvgAggregateInputType
+    _sum?: DiscoveredListingSumAggregateInputType
+    _min?: DiscoveredListingMinAggregateInputType
+    _max?: DiscoveredListingMaxAggregateInputType
+  }
+
+  export type DiscoveredListingGroupByOutputType = {
+    id: string
+    organizationId: string
+    campaignId: string
+    businessName: string
+    websiteUrl: string | null
+    normalizedDomain: string | null
+    sourceType: $Enums.DiscoverySourceType
+    sourceName: string | null
+    directoryUrl: string | null
+    phone: string | null
+    address: string | null
+    rating: number | null
+    reviewCount: number | null
+    rawPayload: JsonValue | null
+    createdAt: Date
+    updatedAt: Date
+    _count: DiscoveredListingCountAggregateOutputType | null
+    _avg: DiscoveredListingAvgAggregateOutputType | null
+    _sum: DiscoveredListingSumAggregateOutputType | null
+    _min: DiscoveredListingMinAggregateOutputType | null
+    _max: DiscoveredListingMaxAggregateOutputType | null
+  }
+
+  type GetDiscoveredListingGroupByPayload<T extends DiscoveredListingGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<DiscoveredListingGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof DiscoveredListingGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], DiscoveredListingGroupByOutputType[P]>
+            : GetScalarType<T[P], DiscoveredListingGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type DiscoveredListingSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    organizationId?: boolean
+    campaignId?: boolean
+    businessName?: boolean
+    websiteUrl?: boolean
+    normalizedDomain?: boolean
+    sourceType?: boolean
+    sourceName?: boolean
+    directoryUrl?: boolean
+    phone?: boolean
+    address?: boolean
+    rating?: boolean
+    reviewCount?: boolean
+    rawPayload?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    organization?: boolean | OrganizationDefaultArgs<ExtArgs>
+    campaign?: boolean | DiscoveryCampaignDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["discoveredListing"]>
+
+  export type DiscoveredListingSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    organizationId?: boolean
+    campaignId?: boolean
+    businessName?: boolean
+    websiteUrl?: boolean
+    normalizedDomain?: boolean
+    sourceType?: boolean
+    sourceName?: boolean
+    directoryUrl?: boolean
+    phone?: boolean
+    address?: boolean
+    rating?: boolean
+    reviewCount?: boolean
+    rawPayload?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    organization?: boolean | OrganizationDefaultArgs<ExtArgs>
+    campaign?: boolean | DiscoveryCampaignDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["discoveredListing"]>
+
+  export type DiscoveredListingSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    organizationId?: boolean
+    campaignId?: boolean
+    businessName?: boolean
+    websiteUrl?: boolean
+    normalizedDomain?: boolean
+    sourceType?: boolean
+    sourceName?: boolean
+    directoryUrl?: boolean
+    phone?: boolean
+    address?: boolean
+    rating?: boolean
+    reviewCount?: boolean
+    rawPayload?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    organization?: boolean | OrganizationDefaultArgs<ExtArgs>
+    campaign?: boolean | DiscoveryCampaignDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["discoveredListing"]>
+
+  export type DiscoveredListingSelectScalar = {
+    id?: boolean
+    organizationId?: boolean
+    campaignId?: boolean
+    businessName?: boolean
+    websiteUrl?: boolean
+    normalizedDomain?: boolean
+    sourceType?: boolean
+    sourceName?: boolean
+    directoryUrl?: boolean
+    phone?: boolean
+    address?: boolean
+    rating?: boolean
+    reviewCount?: boolean
+    rawPayload?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type DiscoveredListingOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "organizationId" | "campaignId" | "businessName" | "websiteUrl" | "normalizedDomain" | "sourceType" | "sourceName" | "directoryUrl" | "phone" | "address" | "rating" | "reviewCount" | "rawPayload" | "createdAt" | "updatedAt", ExtArgs["result"]["discoveredListing"]>
+  export type DiscoveredListingInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    organization?: boolean | OrganizationDefaultArgs<ExtArgs>
+    campaign?: boolean | DiscoveryCampaignDefaultArgs<ExtArgs>
+  }
+  export type DiscoveredListingIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    organization?: boolean | OrganizationDefaultArgs<ExtArgs>
+    campaign?: boolean | DiscoveryCampaignDefaultArgs<ExtArgs>
+  }
+  export type DiscoveredListingIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    organization?: boolean | OrganizationDefaultArgs<ExtArgs>
+    campaign?: boolean | DiscoveryCampaignDefaultArgs<ExtArgs>
+  }
+
+  export type $DiscoveredListingPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "DiscoveredListing"
+    objects: {
+      organization: Prisma.$OrganizationPayload<ExtArgs>
+      campaign: Prisma.$DiscoveryCampaignPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      organizationId: string
+      campaignId: string
+      businessName: string
+      websiteUrl: string | null
+      normalizedDomain: string | null
+      sourceType: $Enums.DiscoverySourceType
+      sourceName: string | null
+      directoryUrl: string | null
+      phone: string | null
+      address: string | null
+      rating: number | null
+      reviewCount: number | null
+      rawPayload: Prisma.JsonValue | null
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["discoveredListing"]>
+    composites: {}
+  }
+
+  type DiscoveredListingGetPayload<S extends boolean | null | undefined | DiscoveredListingDefaultArgs> = $Result.GetResult<Prisma.$DiscoveredListingPayload, S>
+
+  type DiscoveredListingCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<DiscoveredListingFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: DiscoveredListingCountAggregateInputType | true
+    }
+
+  export interface DiscoveredListingDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['DiscoveredListing'], meta: { name: 'DiscoveredListing' } }
+    /**
+     * Find zero or one DiscoveredListing that matches the filter.
+     * @param {DiscoveredListingFindUniqueArgs} args - Arguments to find a DiscoveredListing
+     * @example
+     * // Get one DiscoveredListing
+     * const discoveredListing = await prisma.discoveredListing.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends DiscoveredListingFindUniqueArgs>(args: SelectSubset<T, DiscoveredListingFindUniqueArgs<ExtArgs>>): Prisma__DiscoveredListingClient<$Result.GetResult<Prisma.$DiscoveredListingPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one DiscoveredListing that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {DiscoveredListingFindUniqueOrThrowArgs} args - Arguments to find a DiscoveredListing
+     * @example
+     * // Get one DiscoveredListing
+     * const discoveredListing = await prisma.discoveredListing.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends DiscoveredListingFindUniqueOrThrowArgs>(args: SelectSubset<T, DiscoveredListingFindUniqueOrThrowArgs<ExtArgs>>): Prisma__DiscoveredListingClient<$Result.GetResult<Prisma.$DiscoveredListingPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first DiscoveredListing that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DiscoveredListingFindFirstArgs} args - Arguments to find a DiscoveredListing
+     * @example
+     * // Get one DiscoveredListing
+     * const discoveredListing = await prisma.discoveredListing.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends DiscoveredListingFindFirstArgs>(args?: SelectSubset<T, DiscoveredListingFindFirstArgs<ExtArgs>>): Prisma__DiscoveredListingClient<$Result.GetResult<Prisma.$DiscoveredListingPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first DiscoveredListing that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DiscoveredListingFindFirstOrThrowArgs} args - Arguments to find a DiscoveredListing
+     * @example
+     * // Get one DiscoveredListing
+     * const discoveredListing = await prisma.discoveredListing.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends DiscoveredListingFindFirstOrThrowArgs>(args?: SelectSubset<T, DiscoveredListingFindFirstOrThrowArgs<ExtArgs>>): Prisma__DiscoveredListingClient<$Result.GetResult<Prisma.$DiscoveredListingPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more DiscoveredListings that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DiscoveredListingFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all DiscoveredListings
+     * const discoveredListings = await prisma.discoveredListing.findMany()
+     * 
+     * // Get first 10 DiscoveredListings
+     * const discoveredListings = await prisma.discoveredListing.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const discoveredListingWithIdOnly = await prisma.discoveredListing.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends DiscoveredListingFindManyArgs>(args?: SelectSubset<T, DiscoveredListingFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DiscoveredListingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a DiscoveredListing.
+     * @param {DiscoveredListingCreateArgs} args - Arguments to create a DiscoveredListing.
+     * @example
+     * // Create one DiscoveredListing
+     * const DiscoveredListing = await prisma.discoveredListing.create({
+     *   data: {
+     *     // ... data to create a DiscoveredListing
+     *   }
+     * })
+     * 
+     */
+    create<T extends DiscoveredListingCreateArgs>(args: SelectSubset<T, DiscoveredListingCreateArgs<ExtArgs>>): Prisma__DiscoveredListingClient<$Result.GetResult<Prisma.$DiscoveredListingPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many DiscoveredListings.
+     * @param {DiscoveredListingCreateManyArgs} args - Arguments to create many DiscoveredListings.
+     * @example
+     * // Create many DiscoveredListings
+     * const discoveredListing = await prisma.discoveredListing.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends DiscoveredListingCreateManyArgs>(args?: SelectSubset<T, DiscoveredListingCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many DiscoveredListings and returns the data saved in the database.
+     * @param {DiscoveredListingCreateManyAndReturnArgs} args - Arguments to create many DiscoveredListings.
+     * @example
+     * // Create many DiscoveredListings
+     * const discoveredListing = await prisma.discoveredListing.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many DiscoveredListings and only return the `id`
+     * const discoveredListingWithIdOnly = await prisma.discoveredListing.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends DiscoveredListingCreateManyAndReturnArgs>(args?: SelectSubset<T, DiscoveredListingCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DiscoveredListingPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a DiscoveredListing.
+     * @param {DiscoveredListingDeleteArgs} args - Arguments to delete one DiscoveredListing.
+     * @example
+     * // Delete one DiscoveredListing
+     * const DiscoveredListing = await prisma.discoveredListing.delete({
+     *   where: {
+     *     // ... filter to delete one DiscoveredListing
+     *   }
+     * })
+     * 
+     */
+    delete<T extends DiscoveredListingDeleteArgs>(args: SelectSubset<T, DiscoveredListingDeleteArgs<ExtArgs>>): Prisma__DiscoveredListingClient<$Result.GetResult<Prisma.$DiscoveredListingPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one DiscoveredListing.
+     * @param {DiscoveredListingUpdateArgs} args - Arguments to update one DiscoveredListing.
+     * @example
+     * // Update one DiscoveredListing
+     * const discoveredListing = await prisma.discoveredListing.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends DiscoveredListingUpdateArgs>(args: SelectSubset<T, DiscoveredListingUpdateArgs<ExtArgs>>): Prisma__DiscoveredListingClient<$Result.GetResult<Prisma.$DiscoveredListingPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more DiscoveredListings.
+     * @param {DiscoveredListingDeleteManyArgs} args - Arguments to filter DiscoveredListings to delete.
+     * @example
+     * // Delete a few DiscoveredListings
+     * const { count } = await prisma.discoveredListing.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends DiscoveredListingDeleteManyArgs>(args?: SelectSubset<T, DiscoveredListingDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more DiscoveredListings.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DiscoveredListingUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many DiscoveredListings
+     * const discoveredListing = await prisma.discoveredListing.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends DiscoveredListingUpdateManyArgs>(args: SelectSubset<T, DiscoveredListingUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more DiscoveredListings and returns the data updated in the database.
+     * @param {DiscoveredListingUpdateManyAndReturnArgs} args - Arguments to update many DiscoveredListings.
+     * @example
+     * // Update many DiscoveredListings
+     * const discoveredListing = await prisma.discoveredListing.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more DiscoveredListings and only return the `id`
+     * const discoveredListingWithIdOnly = await prisma.discoveredListing.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends DiscoveredListingUpdateManyAndReturnArgs>(args: SelectSubset<T, DiscoveredListingUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DiscoveredListingPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one DiscoveredListing.
+     * @param {DiscoveredListingUpsertArgs} args - Arguments to update or create a DiscoveredListing.
+     * @example
+     * // Update or create a DiscoveredListing
+     * const discoveredListing = await prisma.discoveredListing.upsert({
+     *   create: {
+     *     // ... data to create a DiscoveredListing
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the DiscoveredListing we want to update
+     *   }
+     * })
+     */
+    upsert<T extends DiscoveredListingUpsertArgs>(args: SelectSubset<T, DiscoveredListingUpsertArgs<ExtArgs>>): Prisma__DiscoveredListingClient<$Result.GetResult<Prisma.$DiscoveredListingPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of DiscoveredListings.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DiscoveredListingCountArgs} args - Arguments to filter DiscoveredListings to count.
+     * @example
+     * // Count the number of DiscoveredListings
+     * const count = await prisma.discoveredListing.count({
+     *   where: {
+     *     // ... the filter for the DiscoveredListings we want to count
+     *   }
+     * })
+    **/
+    count<T extends DiscoveredListingCountArgs>(
+      args?: Subset<T, DiscoveredListingCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], DiscoveredListingCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a DiscoveredListing.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DiscoveredListingAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends DiscoveredListingAggregateArgs>(args: Subset<T, DiscoveredListingAggregateArgs>): Prisma.PrismaPromise<GetDiscoveredListingAggregateType<T>>
+
+    /**
+     * Group by DiscoveredListing.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DiscoveredListingGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends DiscoveredListingGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: DiscoveredListingGroupByArgs['orderBy'] }
+        : { orderBy?: DiscoveredListingGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, DiscoveredListingGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetDiscoveredListingGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the DiscoveredListing model
+   */
+  readonly fields: DiscoveredListingFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for DiscoveredListing.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__DiscoveredListingClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    organization<T extends OrganizationDefaultArgs<ExtArgs> = {}>(args?: Subset<T, OrganizationDefaultArgs<ExtArgs>>): Prisma__OrganizationClient<$Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    campaign<T extends DiscoveryCampaignDefaultArgs<ExtArgs> = {}>(args?: Subset<T, DiscoveryCampaignDefaultArgs<ExtArgs>>): Prisma__DiscoveryCampaignClient<$Result.GetResult<Prisma.$DiscoveryCampaignPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the DiscoveredListing model
+   */
+  interface DiscoveredListingFieldRefs {
+    readonly id: FieldRef<"DiscoveredListing", 'String'>
+    readonly organizationId: FieldRef<"DiscoveredListing", 'String'>
+    readonly campaignId: FieldRef<"DiscoveredListing", 'String'>
+    readonly businessName: FieldRef<"DiscoveredListing", 'String'>
+    readonly websiteUrl: FieldRef<"DiscoveredListing", 'String'>
+    readonly normalizedDomain: FieldRef<"DiscoveredListing", 'String'>
+    readonly sourceType: FieldRef<"DiscoveredListing", 'DiscoverySourceType'>
+    readonly sourceName: FieldRef<"DiscoveredListing", 'String'>
+    readonly directoryUrl: FieldRef<"DiscoveredListing", 'String'>
+    readonly phone: FieldRef<"DiscoveredListing", 'String'>
+    readonly address: FieldRef<"DiscoveredListing", 'String'>
+    readonly rating: FieldRef<"DiscoveredListing", 'Float'>
+    readonly reviewCount: FieldRef<"DiscoveredListing", 'Int'>
+    readonly rawPayload: FieldRef<"DiscoveredListing", 'Json'>
+    readonly createdAt: FieldRef<"DiscoveredListing", 'DateTime'>
+    readonly updatedAt: FieldRef<"DiscoveredListing", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * DiscoveredListing findUnique
+   */
+  export type DiscoveredListingFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DiscoveredListing
+     */
+    select?: DiscoveredListingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DiscoveredListing
+     */
+    omit?: DiscoveredListingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DiscoveredListingInclude<ExtArgs> | null
+    /**
+     * Filter, which DiscoveredListing to fetch.
+     */
+    where: DiscoveredListingWhereUniqueInput
+  }
+
+  /**
+   * DiscoveredListing findUniqueOrThrow
+   */
+  export type DiscoveredListingFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DiscoveredListing
+     */
+    select?: DiscoveredListingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DiscoveredListing
+     */
+    omit?: DiscoveredListingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DiscoveredListingInclude<ExtArgs> | null
+    /**
+     * Filter, which DiscoveredListing to fetch.
+     */
+    where: DiscoveredListingWhereUniqueInput
+  }
+
+  /**
+   * DiscoveredListing findFirst
+   */
+  export type DiscoveredListingFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DiscoveredListing
+     */
+    select?: DiscoveredListingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DiscoveredListing
+     */
+    omit?: DiscoveredListingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DiscoveredListingInclude<ExtArgs> | null
+    /**
+     * Filter, which DiscoveredListing to fetch.
+     */
+    where?: DiscoveredListingWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of DiscoveredListings to fetch.
+     */
+    orderBy?: DiscoveredListingOrderByWithRelationInput | DiscoveredListingOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for DiscoveredListings.
+     */
+    cursor?: DiscoveredListingWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` DiscoveredListings from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` DiscoveredListings.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of DiscoveredListings.
+     */
+    distinct?: DiscoveredListingScalarFieldEnum | DiscoveredListingScalarFieldEnum[]
+  }
+
+  /**
+   * DiscoveredListing findFirstOrThrow
+   */
+  export type DiscoveredListingFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DiscoveredListing
+     */
+    select?: DiscoveredListingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DiscoveredListing
+     */
+    omit?: DiscoveredListingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DiscoveredListingInclude<ExtArgs> | null
+    /**
+     * Filter, which DiscoveredListing to fetch.
+     */
+    where?: DiscoveredListingWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of DiscoveredListings to fetch.
+     */
+    orderBy?: DiscoveredListingOrderByWithRelationInput | DiscoveredListingOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for DiscoveredListings.
+     */
+    cursor?: DiscoveredListingWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` DiscoveredListings from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` DiscoveredListings.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of DiscoveredListings.
+     */
+    distinct?: DiscoveredListingScalarFieldEnum | DiscoveredListingScalarFieldEnum[]
+  }
+
+  /**
+   * DiscoveredListing findMany
+   */
+  export type DiscoveredListingFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DiscoveredListing
+     */
+    select?: DiscoveredListingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DiscoveredListing
+     */
+    omit?: DiscoveredListingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DiscoveredListingInclude<ExtArgs> | null
+    /**
+     * Filter, which DiscoveredListings to fetch.
+     */
+    where?: DiscoveredListingWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of DiscoveredListings to fetch.
+     */
+    orderBy?: DiscoveredListingOrderByWithRelationInput | DiscoveredListingOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing DiscoveredListings.
+     */
+    cursor?: DiscoveredListingWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` DiscoveredListings from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` DiscoveredListings.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of DiscoveredListings.
+     */
+    distinct?: DiscoveredListingScalarFieldEnum | DiscoveredListingScalarFieldEnum[]
+  }
+
+  /**
+   * DiscoveredListing create
+   */
+  export type DiscoveredListingCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DiscoveredListing
+     */
+    select?: DiscoveredListingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DiscoveredListing
+     */
+    omit?: DiscoveredListingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DiscoveredListingInclude<ExtArgs> | null
+    /**
+     * The data needed to create a DiscoveredListing.
+     */
+    data: XOR<DiscoveredListingCreateInput, DiscoveredListingUncheckedCreateInput>
+  }
+
+  /**
+   * DiscoveredListing createMany
+   */
+  export type DiscoveredListingCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many DiscoveredListings.
+     */
+    data: DiscoveredListingCreateManyInput | DiscoveredListingCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * DiscoveredListing createManyAndReturn
+   */
+  export type DiscoveredListingCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DiscoveredListing
+     */
+    select?: DiscoveredListingSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the DiscoveredListing
+     */
+    omit?: DiscoveredListingOmit<ExtArgs> | null
+    /**
+     * The data used to create many DiscoveredListings.
+     */
+    data: DiscoveredListingCreateManyInput | DiscoveredListingCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DiscoveredListingIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * DiscoveredListing update
+   */
+  export type DiscoveredListingUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DiscoveredListing
+     */
+    select?: DiscoveredListingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DiscoveredListing
+     */
+    omit?: DiscoveredListingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DiscoveredListingInclude<ExtArgs> | null
+    /**
+     * The data needed to update a DiscoveredListing.
+     */
+    data: XOR<DiscoveredListingUpdateInput, DiscoveredListingUncheckedUpdateInput>
+    /**
+     * Choose, which DiscoveredListing to update.
+     */
+    where: DiscoveredListingWhereUniqueInput
+  }
+
+  /**
+   * DiscoveredListing updateMany
+   */
+  export type DiscoveredListingUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update DiscoveredListings.
+     */
+    data: XOR<DiscoveredListingUpdateManyMutationInput, DiscoveredListingUncheckedUpdateManyInput>
+    /**
+     * Filter which DiscoveredListings to update
+     */
+    where?: DiscoveredListingWhereInput
+    /**
+     * Limit how many DiscoveredListings to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * DiscoveredListing updateManyAndReturn
+   */
+  export type DiscoveredListingUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DiscoveredListing
+     */
+    select?: DiscoveredListingSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the DiscoveredListing
+     */
+    omit?: DiscoveredListingOmit<ExtArgs> | null
+    /**
+     * The data used to update DiscoveredListings.
+     */
+    data: XOR<DiscoveredListingUpdateManyMutationInput, DiscoveredListingUncheckedUpdateManyInput>
+    /**
+     * Filter which DiscoveredListings to update
+     */
+    where?: DiscoveredListingWhereInput
+    /**
+     * Limit how many DiscoveredListings to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DiscoveredListingIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * DiscoveredListing upsert
+   */
+  export type DiscoveredListingUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DiscoveredListing
+     */
+    select?: DiscoveredListingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DiscoveredListing
+     */
+    omit?: DiscoveredListingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DiscoveredListingInclude<ExtArgs> | null
+    /**
+     * The filter to search for the DiscoveredListing to update in case it exists.
+     */
+    where: DiscoveredListingWhereUniqueInput
+    /**
+     * In case the DiscoveredListing found by the `where` argument doesn't exist, create a new DiscoveredListing with this data.
+     */
+    create: XOR<DiscoveredListingCreateInput, DiscoveredListingUncheckedCreateInput>
+    /**
+     * In case the DiscoveredListing was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<DiscoveredListingUpdateInput, DiscoveredListingUncheckedUpdateInput>
+  }
+
+  /**
+   * DiscoveredListing delete
+   */
+  export type DiscoveredListingDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DiscoveredListing
+     */
+    select?: DiscoveredListingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DiscoveredListing
+     */
+    omit?: DiscoveredListingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DiscoveredListingInclude<ExtArgs> | null
+    /**
+     * Filter which DiscoveredListing to delete.
+     */
+    where: DiscoveredListingWhereUniqueInput
+  }
+
+  /**
+   * DiscoveredListing deleteMany
+   */
+  export type DiscoveredListingDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which DiscoveredListings to delete
+     */
+    where?: DiscoveredListingWhereInput
+    /**
+     * Limit how many DiscoveredListings to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * DiscoveredListing without action
+   */
+  export type DiscoveredListingDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DiscoveredListing
+     */
+    select?: DiscoveredListingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DiscoveredListing
+     */
+    omit?: DiscoveredListingOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DiscoveredListingInclude<ExtArgs> | null
   }
 
 
@@ -7204,6 +8709,10 @@ export namespace Prisma {
     location: 'location',
     niche: 'niche',
     maxResults: 'maxResults',
+    resultsCount: 'resultsCount',
+    errorMessage: 'errorMessage',
+    startedAt: 'startedAt',
+    completedAt: 'completedAt',
     status: 'status',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
@@ -7212,12 +8721,42 @@ export namespace Prisma {
   export type DiscoveryCampaignScalarFieldEnum = (typeof DiscoveryCampaignScalarFieldEnum)[keyof typeof DiscoveryCampaignScalarFieldEnum]
 
 
+  export const DiscoveredListingScalarFieldEnum: {
+    id: 'id',
+    organizationId: 'organizationId',
+    campaignId: 'campaignId',
+    businessName: 'businessName',
+    websiteUrl: 'websiteUrl',
+    normalizedDomain: 'normalizedDomain',
+    sourceType: 'sourceType',
+    sourceName: 'sourceName',
+    directoryUrl: 'directoryUrl',
+    phone: 'phone',
+    address: 'address',
+    rating: 'rating',
+    reviewCount: 'reviewCount',
+    rawPayload: 'rawPayload',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type DiscoveredListingScalarFieldEnum = (typeof DiscoveredListingScalarFieldEnum)[keyof typeof DiscoveredListingScalarFieldEnum]
+
+
   export const SortOrder: {
     asc: 'asc',
     desc: 'desc'
   };
 
   export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
+
+
+  export const NullableJsonNullValueInput: {
+    DbNull: typeof DbNull,
+    JsonNull: typeof JsonNull
+  };
+
+  export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
 
 
   export const QueryMode: {
@@ -7234,6 +8773,15 @@ export namespace Prisma {
   };
 
   export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
+
+
+  export const JsonNullValueFilter: {
+    DbNull: typeof DbNull,
+    JsonNull: typeof JsonNull,
+    AnyNull: typeof AnyNull
+  };
+
+  export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
 
 
   /**
@@ -7375,6 +8923,20 @@ export namespace Prisma {
 
 
   /**
+   * Reference to a field of type 'DiscoverySourceType'
+   */
+  export type EnumDiscoverySourceTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DiscoverySourceType'>
+    
+
+
+  /**
+   * Reference to a field of type 'DiscoverySourceType[]'
+   */
+  export type ListEnumDiscoverySourceTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DiscoverySourceType[]'>
+    
+
+
+  /**
    * Reference to a field of type 'Float'
    */
   export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>
@@ -7385,6 +8947,20 @@ export namespace Prisma {
    * Reference to a field of type 'Float[]'
    */
   export type ListFloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float[]'>
+    
+
+
+  /**
+   * Reference to a field of type 'Json'
+   */
+  export type JsonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Json'>
+    
+
+
+  /**
+   * Reference to a field of type 'QueryMode'
+   */
+  export type EnumQueryModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'QueryMode'>
     
   /**
    * Deep Input Types
@@ -7489,6 +9065,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFilter<"Organization"> | Date | string
     members?: OrganizationMemberListRelationFilter
     discoveryCampaigns?: DiscoveryCampaignListRelationFilter
+    discoveredListings?: DiscoveredListingListRelationFilter
   }
 
   export type OrganizationOrderByWithRelationInput = {
@@ -7500,6 +9077,7 @@ export namespace Prisma {
     updatedAt?: SortOrder
     members?: OrganizationMemberOrderByRelationAggregateInput
     discoveryCampaigns?: DiscoveryCampaignOrderByRelationAggregateInput
+    discoveredListings?: DiscoveredListingOrderByRelationAggregateInput
   }
 
   export type OrganizationWhereUniqueInput = Prisma.AtLeast<{
@@ -7514,6 +9092,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFilter<"Organization"> | Date | string
     members?: OrganizationMemberListRelationFilter
     discoveryCampaigns?: DiscoveryCampaignListRelationFilter
+    discoveredListings?: DiscoveredListingListRelationFilter
   }, "id" | "slug">
 
   export type OrganizationOrderByWithAggregationInput = {
@@ -7686,11 +9265,16 @@ export namespace Prisma {
     location?: StringNullableFilter<"DiscoveryCampaign"> | string | null
     niche?: StringNullableFilter<"DiscoveryCampaign"> | string | null
     maxResults?: IntFilter<"DiscoveryCampaign"> | number
+    resultsCount?: IntFilter<"DiscoveryCampaign"> | number
+    errorMessage?: StringNullableFilter<"DiscoveryCampaign"> | string | null
+    startedAt?: DateTimeNullableFilter<"DiscoveryCampaign"> | Date | string | null
+    completedAt?: DateTimeNullableFilter<"DiscoveryCampaign"> | Date | string | null
     status?: EnumCampaignStatusFilter<"DiscoveryCampaign"> | $Enums.CampaignStatus
     createdAt?: DateTimeFilter<"DiscoveryCampaign"> | Date | string
     updatedAt?: DateTimeFilter<"DiscoveryCampaign"> | Date | string
     organization?: XOR<OrganizationScalarRelationFilter, OrganizationWhereInput>
     createdBy?: XOR<UserNullableScalarRelationFilter, UserWhereInput> | null
+    discoveredListings?: DiscoveredListingListRelationFilter
   }
 
   export type DiscoveryCampaignOrderByWithRelationInput = {
@@ -7702,11 +9286,16 @@ export namespace Prisma {
     location?: SortOrderInput | SortOrder
     niche?: SortOrderInput | SortOrder
     maxResults?: SortOrder
+    resultsCount?: SortOrder
+    errorMessage?: SortOrderInput | SortOrder
+    startedAt?: SortOrderInput | SortOrder
+    completedAt?: SortOrderInput | SortOrder
     status?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     organization?: OrganizationOrderByWithRelationInput
     createdBy?: UserOrderByWithRelationInput
+    discoveredListings?: DiscoveredListingOrderByRelationAggregateInput
   }
 
   export type DiscoveryCampaignWhereUniqueInput = Prisma.AtLeast<{
@@ -7721,11 +9310,16 @@ export namespace Prisma {
     location?: StringNullableFilter<"DiscoveryCampaign"> | string | null
     niche?: StringNullableFilter<"DiscoveryCampaign"> | string | null
     maxResults?: IntFilter<"DiscoveryCampaign"> | number
+    resultsCount?: IntFilter<"DiscoveryCampaign"> | number
+    errorMessage?: StringNullableFilter<"DiscoveryCampaign"> | string | null
+    startedAt?: DateTimeNullableFilter<"DiscoveryCampaign"> | Date | string | null
+    completedAt?: DateTimeNullableFilter<"DiscoveryCampaign"> | Date | string | null
     status?: EnumCampaignStatusFilter<"DiscoveryCampaign"> | $Enums.CampaignStatus
     createdAt?: DateTimeFilter<"DiscoveryCampaign"> | Date | string
     updatedAt?: DateTimeFilter<"DiscoveryCampaign"> | Date | string
     organization?: XOR<OrganizationScalarRelationFilter, OrganizationWhereInput>
     createdBy?: XOR<UserNullableScalarRelationFilter, UserWhereInput> | null
+    discoveredListings?: DiscoveredListingListRelationFilter
   }, "id">
 
   export type DiscoveryCampaignOrderByWithAggregationInput = {
@@ -7737,6 +9331,10 @@ export namespace Prisma {
     location?: SortOrderInput | SortOrder
     niche?: SortOrderInput | SortOrder
     maxResults?: SortOrder
+    resultsCount?: SortOrder
+    errorMessage?: SortOrderInput | SortOrder
+    startedAt?: SortOrderInput | SortOrder
+    completedAt?: SortOrderInput | SortOrder
     status?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -7759,9 +9357,128 @@ export namespace Prisma {
     location?: StringNullableWithAggregatesFilter<"DiscoveryCampaign"> | string | null
     niche?: StringNullableWithAggregatesFilter<"DiscoveryCampaign"> | string | null
     maxResults?: IntWithAggregatesFilter<"DiscoveryCampaign"> | number
+    resultsCount?: IntWithAggregatesFilter<"DiscoveryCampaign"> | number
+    errorMessage?: StringNullableWithAggregatesFilter<"DiscoveryCampaign"> | string | null
+    startedAt?: DateTimeNullableWithAggregatesFilter<"DiscoveryCampaign"> | Date | string | null
+    completedAt?: DateTimeNullableWithAggregatesFilter<"DiscoveryCampaign"> | Date | string | null
     status?: EnumCampaignStatusWithAggregatesFilter<"DiscoveryCampaign"> | $Enums.CampaignStatus
     createdAt?: DateTimeWithAggregatesFilter<"DiscoveryCampaign"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"DiscoveryCampaign"> | Date | string
+  }
+
+  export type DiscoveredListingWhereInput = {
+    AND?: DiscoveredListingWhereInput | DiscoveredListingWhereInput[]
+    OR?: DiscoveredListingWhereInput[]
+    NOT?: DiscoveredListingWhereInput | DiscoveredListingWhereInput[]
+    id?: StringFilter<"DiscoveredListing"> | string
+    organizationId?: StringFilter<"DiscoveredListing"> | string
+    campaignId?: StringFilter<"DiscoveredListing"> | string
+    businessName?: StringFilter<"DiscoveredListing"> | string
+    websiteUrl?: StringNullableFilter<"DiscoveredListing"> | string | null
+    normalizedDomain?: StringNullableFilter<"DiscoveredListing"> | string | null
+    sourceType?: EnumDiscoverySourceTypeFilter<"DiscoveredListing"> | $Enums.DiscoverySourceType
+    sourceName?: StringNullableFilter<"DiscoveredListing"> | string | null
+    directoryUrl?: StringNullableFilter<"DiscoveredListing"> | string | null
+    phone?: StringNullableFilter<"DiscoveredListing"> | string | null
+    address?: StringNullableFilter<"DiscoveredListing"> | string | null
+    rating?: FloatNullableFilter<"DiscoveredListing"> | number | null
+    reviewCount?: IntNullableFilter<"DiscoveredListing"> | number | null
+    rawPayload?: JsonNullableFilter<"DiscoveredListing">
+    createdAt?: DateTimeFilter<"DiscoveredListing"> | Date | string
+    updatedAt?: DateTimeFilter<"DiscoveredListing"> | Date | string
+    organization?: XOR<OrganizationScalarRelationFilter, OrganizationWhereInput>
+    campaign?: XOR<DiscoveryCampaignScalarRelationFilter, DiscoveryCampaignWhereInput>
+  }
+
+  export type DiscoveredListingOrderByWithRelationInput = {
+    id?: SortOrder
+    organizationId?: SortOrder
+    campaignId?: SortOrder
+    businessName?: SortOrder
+    websiteUrl?: SortOrderInput | SortOrder
+    normalizedDomain?: SortOrderInput | SortOrder
+    sourceType?: SortOrder
+    sourceName?: SortOrderInput | SortOrder
+    directoryUrl?: SortOrderInput | SortOrder
+    phone?: SortOrderInput | SortOrder
+    address?: SortOrderInput | SortOrder
+    rating?: SortOrderInput | SortOrder
+    reviewCount?: SortOrderInput | SortOrder
+    rawPayload?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    organization?: OrganizationOrderByWithRelationInput
+    campaign?: DiscoveryCampaignOrderByWithRelationInput
+  }
+
+  export type DiscoveredListingWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: DiscoveredListingWhereInput | DiscoveredListingWhereInput[]
+    OR?: DiscoveredListingWhereInput[]
+    NOT?: DiscoveredListingWhereInput | DiscoveredListingWhereInput[]
+    organizationId?: StringFilter<"DiscoveredListing"> | string
+    campaignId?: StringFilter<"DiscoveredListing"> | string
+    businessName?: StringFilter<"DiscoveredListing"> | string
+    websiteUrl?: StringNullableFilter<"DiscoveredListing"> | string | null
+    normalizedDomain?: StringNullableFilter<"DiscoveredListing"> | string | null
+    sourceType?: EnumDiscoverySourceTypeFilter<"DiscoveredListing"> | $Enums.DiscoverySourceType
+    sourceName?: StringNullableFilter<"DiscoveredListing"> | string | null
+    directoryUrl?: StringNullableFilter<"DiscoveredListing"> | string | null
+    phone?: StringNullableFilter<"DiscoveredListing"> | string | null
+    address?: StringNullableFilter<"DiscoveredListing"> | string | null
+    rating?: FloatNullableFilter<"DiscoveredListing"> | number | null
+    reviewCount?: IntNullableFilter<"DiscoveredListing"> | number | null
+    rawPayload?: JsonNullableFilter<"DiscoveredListing">
+    createdAt?: DateTimeFilter<"DiscoveredListing"> | Date | string
+    updatedAt?: DateTimeFilter<"DiscoveredListing"> | Date | string
+    organization?: XOR<OrganizationScalarRelationFilter, OrganizationWhereInput>
+    campaign?: XOR<DiscoveryCampaignScalarRelationFilter, DiscoveryCampaignWhereInput>
+  }, "id">
+
+  export type DiscoveredListingOrderByWithAggregationInput = {
+    id?: SortOrder
+    organizationId?: SortOrder
+    campaignId?: SortOrder
+    businessName?: SortOrder
+    websiteUrl?: SortOrderInput | SortOrder
+    normalizedDomain?: SortOrderInput | SortOrder
+    sourceType?: SortOrder
+    sourceName?: SortOrderInput | SortOrder
+    directoryUrl?: SortOrderInput | SortOrder
+    phone?: SortOrderInput | SortOrder
+    address?: SortOrderInput | SortOrder
+    rating?: SortOrderInput | SortOrder
+    reviewCount?: SortOrderInput | SortOrder
+    rawPayload?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: DiscoveredListingCountOrderByAggregateInput
+    _avg?: DiscoveredListingAvgOrderByAggregateInput
+    _max?: DiscoveredListingMaxOrderByAggregateInput
+    _min?: DiscoveredListingMinOrderByAggregateInput
+    _sum?: DiscoveredListingSumOrderByAggregateInput
+  }
+
+  export type DiscoveredListingScalarWhereWithAggregatesInput = {
+    AND?: DiscoveredListingScalarWhereWithAggregatesInput | DiscoveredListingScalarWhereWithAggregatesInput[]
+    OR?: DiscoveredListingScalarWhereWithAggregatesInput[]
+    NOT?: DiscoveredListingScalarWhereWithAggregatesInput | DiscoveredListingScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"DiscoveredListing"> | string
+    organizationId?: StringWithAggregatesFilter<"DiscoveredListing"> | string
+    campaignId?: StringWithAggregatesFilter<"DiscoveredListing"> | string
+    businessName?: StringWithAggregatesFilter<"DiscoveredListing"> | string
+    websiteUrl?: StringNullableWithAggregatesFilter<"DiscoveredListing"> | string | null
+    normalizedDomain?: StringNullableWithAggregatesFilter<"DiscoveredListing"> | string | null
+    sourceType?: EnumDiscoverySourceTypeWithAggregatesFilter<"DiscoveredListing"> | $Enums.DiscoverySourceType
+    sourceName?: StringNullableWithAggregatesFilter<"DiscoveredListing"> | string | null
+    directoryUrl?: StringNullableWithAggregatesFilter<"DiscoveredListing"> | string | null
+    phone?: StringNullableWithAggregatesFilter<"DiscoveredListing"> | string | null
+    address?: StringNullableWithAggregatesFilter<"DiscoveredListing"> | string | null
+    rating?: FloatNullableWithAggregatesFilter<"DiscoveredListing"> | number | null
+    reviewCount?: IntNullableWithAggregatesFilter<"DiscoveredListing"> | number | null
+    rawPayload?: JsonNullableWithAggregatesFilter<"DiscoveredListing">
+    createdAt?: DateTimeWithAggregatesFilter<"DiscoveredListing"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"DiscoveredListing"> | Date | string
   }
 
   export type UserCreateInput = {
@@ -7876,6 +9593,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     members?: OrganizationMemberCreateNestedManyWithoutOrganizationInput
     discoveryCampaigns?: DiscoveryCampaignCreateNestedManyWithoutOrganizationInput
+    discoveredListings?: DiscoveredListingCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateInput = {
@@ -7887,6 +9605,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     members?: OrganizationMemberUncheckedCreateNestedManyWithoutOrganizationInput
     discoveryCampaigns?: DiscoveryCampaignUncheckedCreateNestedManyWithoutOrganizationInput
+    discoveredListings?: DiscoveredListingUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUpdateInput = {
@@ -7898,6 +9617,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     members?: OrganizationMemberUpdateManyWithoutOrganizationNestedInput
     discoveryCampaigns?: DiscoveryCampaignUpdateManyWithoutOrganizationNestedInput
+    discoveredListings?: DiscoveredListingUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateInput = {
@@ -7909,6 +9629,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     members?: OrganizationMemberUncheckedUpdateManyWithoutOrganizationNestedInput
     discoveryCampaigns?: DiscoveryCampaignUncheckedUpdateManyWithoutOrganizationNestedInput
+    discoveredListings?: DiscoveredListingUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationCreateManyInput = {
@@ -8082,11 +9803,16 @@ export namespace Prisma {
     location?: string | null
     niche?: string | null
     maxResults?: number
+    resultsCount?: number
+    errorMessage?: string | null
+    startedAt?: Date | string | null
+    completedAt?: Date | string | null
     status?: $Enums.CampaignStatus
     createdAt?: Date | string
     updatedAt?: Date | string
     organization: OrganizationCreateNestedOneWithoutDiscoveryCampaignsInput
     createdBy?: UserCreateNestedOneWithoutCreatedCampaignsInput
+    discoveredListings?: DiscoveredListingCreateNestedManyWithoutCampaignInput
   }
 
   export type DiscoveryCampaignUncheckedCreateInput = {
@@ -8098,9 +9824,14 @@ export namespace Prisma {
     location?: string | null
     niche?: string | null
     maxResults?: number
+    resultsCount?: number
+    errorMessage?: string | null
+    startedAt?: Date | string | null
+    completedAt?: Date | string | null
     status?: $Enums.CampaignStatus
     createdAt?: Date | string
     updatedAt?: Date | string
+    discoveredListings?: DiscoveredListingUncheckedCreateNestedManyWithoutCampaignInput
   }
 
   export type DiscoveryCampaignUpdateInput = {
@@ -8110,11 +9841,16 @@ export namespace Prisma {
     location?: NullableStringFieldUpdateOperationsInput | string | null
     niche?: NullableStringFieldUpdateOperationsInput | string | null
     maxResults?: IntFieldUpdateOperationsInput | number
+    resultsCount?: IntFieldUpdateOperationsInput | number
+    errorMessage?: NullableStringFieldUpdateOperationsInput | string | null
+    startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     status?: EnumCampaignStatusFieldUpdateOperationsInput | $Enums.CampaignStatus
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     organization?: OrganizationUpdateOneRequiredWithoutDiscoveryCampaignsNestedInput
     createdBy?: UserUpdateOneWithoutCreatedCampaignsNestedInput
+    discoveredListings?: DiscoveredListingUpdateManyWithoutCampaignNestedInput
   }
 
   export type DiscoveryCampaignUncheckedUpdateInput = {
@@ -8126,9 +9862,14 @@ export namespace Prisma {
     location?: NullableStringFieldUpdateOperationsInput | string | null
     niche?: NullableStringFieldUpdateOperationsInput | string | null
     maxResults?: IntFieldUpdateOperationsInput | number
+    resultsCount?: IntFieldUpdateOperationsInput | number
+    errorMessage?: NullableStringFieldUpdateOperationsInput | string | null
+    startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     status?: EnumCampaignStatusFieldUpdateOperationsInput | $Enums.CampaignStatus
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    discoveredListings?: DiscoveredListingUncheckedUpdateManyWithoutCampaignNestedInput
   }
 
   export type DiscoveryCampaignCreateManyInput = {
@@ -8140,6 +9881,10 @@ export namespace Prisma {
     location?: string | null
     niche?: string | null
     maxResults?: number
+    resultsCount?: number
+    errorMessage?: string | null
+    startedAt?: Date | string | null
+    completedAt?: Date | string | null
     status?: $Enums.CampaignStatus
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -8152,6 +9897,10 @@ export namespace Prisma {
     location?: NullableStringFieldUpdateOperationsInput | string | null
     niche?: NullableStringFieldUpdateOperationsInput | string | null
     maxResults?: IntFieldUpdateOperationsInput | number
+    resultsCount?: IntFieldUpdateOperationsInput | number
+    errorMessage?: NullableStringFieldUpdateOperationsInput | string | null
+    startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     status?: EnumCampaignStatusFieldUpdateOperationsInput | $Enums.CampaignStatus
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -8166,7 +9915,142 @@ export namespace Prisma {
     location?: NullableStringFieldUpdateOperationsInput | string | null
     niche?: NullableStringFieldUpdateOperationsInput | string | null
     maxResults?: IntFieldUpdateOperationsInput | number
+    resultsCount?: IntFieldUpdateOperationsInput | number
+    errorMessage?: NullableStringFieldUpdateOperationsInput | string | null
+    startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     status?: EnumCampaignStatusFieldUpdateOperationsInput | $Enums.CampaignStatus
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type DiscoveredListingCreateInput = {
+    id?: string
+    businessName: string
+    websiteUrl?: string | null
+    normalizedDomain?: string | null
+    sourceType?: $Enums.DiscoverySourceType
+    sourceName?: string | null
+    directoryUrl?: string | null
+    phone?: string | null
+    address?: string | null
+    rating?: number | null
+    reviewCount?: number | null
+    rawPayload?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    organization: OrganizationCreateNestedOneWithoutDiscoveredListingsInput
+    campaign: DiscoveryCampaignCreateNestedOneWithoutDiscoveredListingsInput
+  }
+
+  export type DiscoveredListingUncheckedCreateInput = {
+    id?: string
+    organizationId: string
+    campaignId: string
+    businessName: string
+    websiteUrl?: string | null
+    normalizedDomain?: string | null
+    sourceType?: $Enums.DiscoverySourceType
+    sourceName?: string | null
+    directoryUrl?: string | null
+    phone?: string | null
+    address?: string | null
+    rating?: number | null
+    reviewCount?: number | null
+    rawPayload?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type DiscoveredListingUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    businessName?: StringFieldUpdateOperationsInput | string
+    websiteUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    normalizedDomain?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceType?: EnumDiscoverySourceTypeFieldUpdateOperationsInput | $Enums.DiscoverySourceType
+    sourceName?: NullableStringFieldUpdateOperationsInput | string | null
+    directoryUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    rating?: NullableFloatFieldUpdateOperationsInput | number | null
+    reviewCount?: NullableIntFieldUpdateOperationsInput | number | null
+    rawPayload?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    organization?: OrganizationUpdateOneRequiredWithoutDiscoveredListingsNestedInput
+    campaign?: DiscoveryCampaignUpdateOneRequiredWithoutDiscoveredListingsNestedInput
+  }
+
+  export type DiscoveredListingUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    organizationId?: StringFieldUpdateOperationsInput | string
+    campaignId?: StringFieldUpdateOperationsInput | string
+    businessName?: StringFieldUpdateOperationsInput | string
+    websiteUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    normalizedDomain?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceType?: EnumDiscoverySourceTypeFieldUpdateOperationsInput | $Enums.DiscoverySourceType
+    sourceName?: NullableStringFieldUpdateOperationsInput | string | null
+    directoryUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    rating?: NullableFloatFieldUpdateOperationsInput | number | null
+    reviewCount?: NullableIntFieldUpdateOperationsInput | number | null
+    rawPayload?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type DiscoveredListingCreateManyInput = {
+    id?: string
+    organizationId: string
+    campaignId: string
+    businessName: string
+    websiteUrl?: string | null
+    normalizedDomain?: string | null
+    sourceType?: $Enums.DiscoverySourceType
+    sourceName?: string | null
+    directoryUrl?: string | null
+    phone?: string | null
+    address?: string | null
+    rating?: number | null
+    reviewCount?: number | null
+    rawPayload?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type DiscoveredListingUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    businessName?: StringFieldUpdateOperationsInput | string
+    websiteUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    normalizedDomain?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceType?: EnumDiscoverySourceTypeFieldUpdateOperationsInput | $Enums.DiscoverySourceType
+    sourceName?: NullableStringFieldUpdateOperationsInput | string | null
+    directoryUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    rating?: NullableFloatFieldUpdateOperationsInput | number | null
+    reviewCount?: NullableIntFieldUpdateOperationsInput | number | null
+    rawPayload?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type DiscoveredListingUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    organizationId?: StringFieldUpdateOperationsInput | string
+    campaignId?: StringFieldUpdateOperationsInput | string
+    businessName?: StringFieldUpdateOperationsInput | string
+    websiteUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    normalizedDomain?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceType?: EnumDiscoverySourceTypeFieldUpdateOperationsInput | $Enums.DiscoverySourceType
+    sourceName?: NullableStringFieldUpdateOperationsInput | string | null
+    directoryUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    rating?: NullableFloatFieldUpdateOperationsInput | number | null
+    reviewCount?: NullableIntFieldUpdateOperationsInput | number | null
+    rawPayload?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -8390,6 +10274,16 @@ export namespace Prisma {
     not?: NestedEnumOrganizationStatusFilter<$PrismaModel> | $Enums.OrganizationStatus
   }
 
+  export type DiscoveredListingListRelationFilter = {
+    every?: DiscoveredListingWhereInput
+    some?: DiscoveredListingWhereInput
+    none?: DiscoveredListingWhereInput
+  }
+
+  export type DiscoveredListingOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
   export type OrganizationCountOrderByAggregateInput = {
     id?: SortOrder
     name?: SortOrder
@@ -8593,6 +10487,10 @@ export namespace Prisma {
     location?: SortOrder
     niche?: SortOrder
     maxResults?: SortOrder
+    resultsCount?: SortOrder
+    errorMessage?: SortOrder
+    startedAt?: SortOrder
+    completedAt?: SortOrder
     status?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -8600,6 +10498,7 @@ export namespace Prisma {
 
   export type DiscoveryCampaignAvgOrderByAggregateInput = {
     maxResults?: SortOrder
+    resultsCount?: SortOrder
   }
 
   export type DiscoveryCampaignMaxOrderByAggregateInput = {
@@ -8611,6 +10510,10 @@ export namespace Prisma {
     location?: SortOrder
     niche?: SortOrder
     maxResults?: SortOrder
+    resultsCount?: SortOrder
+    errorMessage?: SortOrder
+    startedAt?: SortOrder
+    completedAt?: SortOrder
     status?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -8625,6 +10528,10 @@ export namespace Prisma {
     location?: SortOrder
     niche?: SortOrder
     maxResults?: SortOrder
+    resultsCount?: SortOrder
+    errorMessage?: SortOrder
+    startedAt?: SortOrder
+    completedAt?: SortOrder
     status?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -8632,6 +10539,7 @@ export namespace Prisma {
 
   export type DiscoveryCampaignSumOrderByAggregateInput = {
     maxResults?: SortOrder
+    resultsCount?: SortOrder
   }
 
   export type IntWithAggregatesFilter<$PrismaModel = never> = {
@@ -8658,6 +10566,196 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedEnumCampaignStatusFilter<$PrismaModel>
     _max?: NestedEnumCampaignStatusFilter<$PrismaModel>
+  }
+
+  export type EnumDiscoverySourceTypeFilter<$PrismaModel = never> = {
+    equals?: $Enums.DiscoverySourceType | EnumDiscoverySourceTypeFieldRefInput<$PrismaModel>
+    in?: $Enums.DiscoverySourceType[] | ListEnumDiscoverySourceTypeFieldRefInput<$PrismaModel>
+    notIn?: $Enums.DiscoverySourceType[] | ListEnumDiscoverySourceTypeFieldRefInput<$PrismaModel>
+    not?: NestedEnumDiscoverySourceTypeFilter<$PrismaModel> | $Enums.DiscoverySourceType
+  }
+
+  export type FloatNullableFilter<$PrismaModel = never> = {
+    equals?: number | FloatFieldRefInput<$PrismaModel> | null
+    in?: number[] | ListFloatFieldRefInput<$PrismaModel> | null
+    notIn?: number[] | ListFloatFieldRefInput<$PrismaModel> | null
+    lt?: number | FloatFieldRefInput<$PrismaModel>
+    lte?: number | FloatFieldRefInput<$PrismaModel>
+    gt?: number | FloatFieldRefInput<$PrismaModel>
+    gte?: number | FloatFieldRefInput<$PrismaModel>
+    not?: NestedFloatNullableFilter<$PrismaModel> | number | null
+  }
+
+  export type IntNullableFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel> | null
+    in?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntNullableFilter<$PrismaModel> | number | null
+  }
+  export type JsonNullableFilter<$PrismaModel = never> =
+    | PatchUndefined<
+        Either<Required<JsonNullableFilterBase<$PrismaModel>>, Exclude<keyof Required<JsonNullableFilterBase<$PrismaModel>>, 'path'>>,
+        Required<JsonNullableFilterBase<$PrismaModel>>
+      >
+    | OptionalFlat<Omit<Required<JsonNullableFilterBase<$PrismaModel>>, 'path'>>
+
+  export type JsonNullableFilterBase<$PrismaModel = never> = {
+    equals?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+    path?: string[]
+    mode?: QueryMode | EnumQueryModeFieldRefInput<$PrismaModel>
+    string_contains?: string | StringFieldRefInput<$PrismaModel>
+    string_starts_with?: string | StringFieldRefInput<$PrismaModel>
+    string_ends_with?: string | StringFieldRefInput<$PrismaModel>
+    array_starts_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_ends_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_contains?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    lt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    lte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    gt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    gte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+  }
+
+  export type DiscoveryCampaignScalarRelationFilter = {
+    is?: DiscoveryCampaignWhereInput
+    isNot?: DiscoveryCampaignWhereInput
+  }
+
+  export type DiscoveredListingCountOrderByAggregateInput = {
+    id?: SortOrder
+    organizationId?: SortOrder
+    campaignId?: SortOrder
+    businessName?: SortOrder
+    websiteUrl?: SortOrder
+    normalizedDomain?: SortOrder
+    sourceType?: SortOrder
+    sourceName?: SortOrder
+    directoryUrl?: SortOrder
+    phone?: SortOrder
+    address?: SortOrder
+    rating?: SortOrder
+    reviewCount?: SortOrder
+    rawPayload?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type DiscoveredListingAvgOrderByAggregateInput = {
+    rating?: SortOrder
+    reviewCount?: SortOrder
+  }
+
+  export type DiscoveredListingMaxOrderByAggregateInput = {
+    id?: SortOrder
+    organizationId?: SortOrder
+    campaignId?: SortOrder
+    businessName?: SortOrder
+    websiteUrl?: SortOrder
+    normalizedDomain?: SortOrder
+    sourceType?: SortOrder
+    sourceName?: SortOrder
+    directoryUrl?: SortOrder
+    phone?: SortOrder
+    address?: SortOrder
+    rating?: SortOrder
+    reviewCount?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type DiscoveredListingMinOrderByAggregateInput = {
+    id?: SortOrder
+    organizationId?: SortOrder
+    campaignId?: SortOrder
+    businessName?: SortOrder
+    websiteUrl?: SortOrder
+    normalizedDomain?: SortOrder
+    sourceType?: SortOrder
+    sourceName?: SortOrder
+    directoryUrl?: SortOrder
+    phone?: SortOrder
+    address?: SortOrder
+    rating?: SortOrder
+    reviewCount?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type DiscoveredListingSumOrderByAggregateInput = {
+    rating?: SortOrder
+    reviewCount?: SortOrder
+  }
+
+  export type EnumDiscoverySourceTypeWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.DiscoverySourceType | EnumDiscoverySourceTypeFieldRefInput<$PrismaModel>
+    in?: $Enums.DiscoverySourceType[] | ListEnumDiscoverySourceTypeFieldRefInput<$PrismaModel>
+    notIn?: $Enums.DiscoverySourceType[] | ListEnumDiscoverySourceTypeFieldRefInput<$PrismaModel>
+    not?: NestedEnumDiscoverySourceTypeWithAggregatesFilter<$PrismaModel> | $Enums.DiscoverySourceType
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumDiscoverySourceTypeFilter<$PrismaModel>
+    _max?: NestedEnumDiscoverySourceTypeFilter<$PrismaModel>
+  }
+
+  export type FloatNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: number | FloatFieldRefInput<$PrismaModel> | null
+    in?: number[] | ListFloatFieldRefInput<$PrismaModel> | null
+    notIn?: number[] | ListFloatFieldRefInput<$PrismaModel> | null
+    lt?: number | FloatFieldRefInput<$PrismaModel>
+    lte?: number | FloatFieldRefInput<$PrismaModel>
+    gt?: number | FloatFieldRefInput<$PrismaModel>
+    gte?: number | FloatFieldRefInput<$PrismaModel>
+    not?: NestedFloatNullableWithAggregatesFilter<$PrismaModel> | number | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _avg?: NestedFloatNullableFilter<$PrismaModel>
+    _sum?: NestedFloatNullableFilter<$PrismaModel>
+    _min?: NestedFloatNullableFilter<$PrismaModel>
+    _max?: NestedFloatNullableFilter<$PrismaModel>
+  }
+
+  export type IntNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel> | null
+    in?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntNullableWithAggregatesFilter<$PrismaModel> | number | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _avg?: NestedFloatNullableFilter<$PrismaModel>
+    _sum?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedIntNullableFilter<$PrismaModel>
+    _max?: NestedIntNullableFilter<$PrismaModel>
+  }
+  export type JsonNullableWithAggregatesFilter<$PrismaModel = never> =
+    | PatchUndefined<
+        Either<Required<JsonNullableWithAggregatesFilterBase<$PrismaModel>>, Exclude<keyof Required<JsonNullableWithAggregatesFilterBase<$PrismaModel>>, 'path'>>,
+        Required<JsonNullableWithAggregatesFilterBase<$PrismaModel>>
+      >
+    | OptionalFlat<Omit<Required<JsonNullableWithAggregatesFilterBase<$PrismaModel>>, 'path'>>
+
+  export type JsonNullableWithAggregatesFilterBase<$PrismaModel = never> = {
+    equals?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+    path?: string[]
+    mode?: QueryMode | EnumQueryModeFieldRefInput<$PrismaModel>
+    string_contains?: string | StringFieldRefInput<$PrismaModel>
+    string_starts_with?: string | StringFieldRefInput<$PrismaModel>
+    string_ends_with?: string | StringFieldRefInput<$PrismaModel>
+    array_starts_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_ends_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_contains?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    lt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    lte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    gt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    gte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedJsonNullableFilter<$PrismaModel>
+    _max?: NestedJsonNullableFilter<$PrismaModel>
   }
 
   export type OrganizationMemberCreateNestedManyWithoutUserInput = {
@@ -8824,6 +10922,13 @@ export namespace Prisma {
     connect?: DiscoveryCampaignWhereUniqueInput | DiscoveryCampaignWhereUniqueInput[]
   }
 
+  export type DiscoveredListingCreateNestedManyWithoutOrganizationInput = {
+    create?: XOR<DiscoveredListingCreateWithoutOrganizationInput, DiscoveredListingUncheckedCreateWithoutOrganizationInput> | DiscoveredListingCreateWithoutOrganizationInput[] | DiscoveredListingUncheckedCreateWithoutOrganizationInput[]
+    connectOrCreate?: DiscoveredListingCreateOrConnectWithoutOrganizationInput | DiscoveredListingCreateOrConnectWithoutOrganizationInput[]
+    createMany?: DiscoveredListingCreateManyOrganizationInputEnvelope
+    connect?: DiscoveredListingWhereUniqueInput | DiscoveredListingWhereUniqueInput[]
+  }
+
   export type OrganizationMemberUncheckedCreateNestedManyWithoutOrganizationInput = {
     create?: XOR<OrganizationMemberCreateWithoutOrganizationInput, OrganizationMemberUncheckedCreateWithoutOrganizationInput> | OrganizationMemberCreateWithoutOrganizationInput[] | OrganizationMemberUncheckedCreateWithoutOrganizationInput[]
     connectOrCreate?: OrganizationMemberCreateOrConnectWithoutOrganizationInput | OrganizationMemberCreateOrConnectWithoutOrganizationInput[]
@@ -8836,6 +10941,13 @@ export namespace Prisma {
     connectOrCreate?: DiscoveryCampaignCreateOrConnectWithoutOrganizationInput | DiscoveryCampaignCreateOrConnectWithoutOrganizationInput[]
     createMany?: DiscoveryCampaignCreateManyOrganizationInputEnvelope
     connect?: DiscoveryCampaignWhereUniqueInput | DiscoveryCampaignWhereUniqueInput[]
+  }
+
+  export type DiscoveredListingUncheckedCreateNestedManyWithoutOrganizationInput = {
+    create?: XOR<DiscoveredListingCreateWithoutOrganizationInput, DiscoveredListingUncheckedCreateWithoutOrganizationInput> | DiscoveredListingCreateWithoutOrganizationInput[] | DiscoveredListingUncheckedCreateWithoutOrganizationInput[]
+    connectOrCreate?: DiscoveredListingCreateOrConnectWithoutOrganizationInput | DiscoveredListingCreateOrConnectWithoutOrganizationInput[]
+    createMany?: DiscoveredListingCreateManyOrganizationInputEnvelope
+    connect?: DiscoveredListingWhereUniqueInput | DiscoveredListingWhereUniqueInput[]
   }
 
   export type EnumOrganizationStatusFieldUpdateOperationsInput = {
@@ -8870,6 +10982,20 @@ export namespace Prisma {
     deleteMany?: DiscoveryCampaignScalarWhereInput | DiscoveryCampaignScalarWhereInput[]
   }
 
+  export type DiscoveredListingUpdateManyWithoutOrganizationNestedInput = {
+    create?: XOR<DiscoveredListingCreateWithoutOrganizationInput, DiscoveredListingUncheckedCreateWithoutOrganizationInput> | DiscoveredListingCreateWithoutOrganizationInput[] | DiscoveredListingUncheckedCreateWithoutOrganizationInput[]
+    connectOrCreate?: DiscoveredListingCreateOrConnectWithoutOrganizationInput | DiscoveredListingCreateOrConnectWithoutOrganizationInput[]
+    upsert?: DiscoveredListingUpsertWithWhereUniqueWithoutOrganizationInput | DiscoveredListingUpsertWithWhereUniqueWithoutOrganizationInput[]
+    createMany?: DiscoveredListingCreateManyOrganizationInputEnvelope
+    set?: DiscoveredListingWhereUniqueInput | DiscoveredListingWhereUniqueInput[]
+    disconnect?: DiscoveredListingWhereUniqueInput | DiscoveredListingWhereUniqueInput[]
+    delete?: DiscoveredListingWhereUniqueInput | DiscoveredListingWhereUniqueInput[]
+    connect?: DiscoveredListingWhereUniqueInput | DiscoveredListingWhereUniqueInput[]
+    update?: DiscoveredListingUpdateWithWhereUniqueWithoutOrganizationInput | DiscoveredListingUpdateWithWhereUniqueWithoutOrganizationInput[]
+    updateMany?: DiscoveredListingUpdateManyWithWhereWithoutOrganizationInput | DiscoveredListingUpdateManyWithWhereWithoutOrganizationInput[]
+    deleteMany?: DiscoveredListingScalarWhereInput | DiscoveredListingScalarWhereInput[]
+  }
+
   export type OrganizationMemberUncheckedUpdateManyWithoutOrganizationNestedInput = {
     create?: XOR<OrganizationMemberCreateWithoutOrganizationInput, OrganizationMemberUncheckedCreateWithoutOrganizationInput> | OrganizationMemberCreateWithoutOrganizationInput[] | OrganizationMemberUncheckedCreateWithoutOrganizationInput[]
     connectOrCreate?: OrganizationMemberCreateOrConnectWithoutOrganizationInput | OrganizationMemberCreateOrConnectWithoutOrganizationInput[]
@@ -8896,6 +11022,20 @@ export namespace Prisma {
     update?: DiscoveryCampaignUpdateWithWhereUniqueWithoutOrganizationInput | DiscoveryCampaignUpdateWithWhereUniqueWithoutOrganizationInput[]
     updateMany?: DiscoveryCampaignUpdateManyWithWhereWithoutOrganizationInput | DiscoveryCampaignUpdateManyWithWhereWithoutOrganizationInput[]
     deleteMany?: DiscoveryCampaignScalarWhereInput | DiscoveryCampaignScalarWhereInput[]
+  }
+
+  export type DiscoveredListingUncheckedUpdateManyWithoutOrganizationNestedInput = {
+    create?: XOR<DiscoveredListingCreateWithoutOrganizationInput, DiscoveredListingUncheckedCreateWithoutOrganizationInput> | DiscoveredListingCreateWithoutOrganizationInput[] | DiscoveredListingUncheckedCreateWithoutOrganizationInput[]
+    connectOrCreate?: DiscoveredListingCreateOrConnectWithoutOrganizationInput | DiscoveredListingCreateOrConnectWithoutOrganizationInput[]
+    upsert?: DiscoveredListingUpsertWithWhereUniqueWithoutOrganizationInput | DiscoveredListingUpsertWithWhereUniqueWithoutOrganizationInput[]
+    createMany?: DiscoveredListingCreateManyOrganizationInputEnvelope
+    set?: DiscoveredListingWhereUniqueInput | DiscoveredListingWhereUniqueInput[]
+    disconnect?: DiscoveredListingWhereUniqueInput | DiscoveredListingWhereUniqueInput[]
+    delete?: DiscoveredListingWhereUniqueInput | DiscoveredListingWhereUniqueInput[]
+    connect?: DiscoveredListingWhereUniqueInput | DiscoveredListingWhereUniqueInput[]
+    update?: DiscoveredListingUpdateWithWhereUniqueWithoutOrganizationInput | DiscoveredListingUpdateWithWhereUniqueWithoutOrganizationInput[]
+    updateMany?: DiscoveredListingUpdateManyWithWhereWithoutOrganizationInput | DiscoveredListingUpdateManyWithWhereWithoutOrganizationInput[]
+    deleteMany?: DiscoveredListingScalarWhereInput | DiscoveredListingScalarWhereInput[]
   }
 
   export type OrganizationCreateNestedOneWithoutMembersInput = {
@@ -8964,6 +11104,20 @@ export namespace Prisma {
     connect?: UserWhereUniqueInput
   }
 
+  export type DiscoveredListingCreateNestedManyWithoutCampaignInput = {
+    create?: XOR<DiscoveredListingCreateWithoutCampaignInput, DiscoveredListingUncheckedCreateWithoutCampaignInput> | DiscoveredListingCreateWithoutCampaignInput[] | DiscoveredListingUncheckedCreateWithoutCampaignInput[]
+    connectOrCreate?: DiscoveredListingCreateOrConnectWithoutCampaignInput | DiscoveredListingCreateOrConnectWithoutCampaignInput[]
+    createMany?: DiscoveredListingCreateManyCampaignInputEnvelope
+    connect?: DiscoveredListingWhereUniqueInput | DiscoveredListingWhereUniqueInput[]
+  }
+
+  export type DiscoveredListingUncheckedCreateNestedManyWithoutCampaignInput = {
+    create?: XOR<DiscoveredListingCreateWithoutCampaignInput, DiscoveredListingUncheckedCreateWithoutCampaignInput> | DiscoveredListingCreateWithoutCampaignInput[] | DiscoveredListingUncheckedCreateWithoutCampaignInput[]
+    connectOrCreate?: DiscoveredListingCreateOrConnectWithoutCampaignInput | DiscoveredListingCreateOrConnectWithoutCampaignInput[]
+    createMany?: DiscoveredListingCreateManyCampaignInputEnvelope
+    connect?: DiscoveredListingWhereUniqueInput | DiscoveredListingWhereUniqueInput[]
+  }
+
   export type IntFieldUpdateOperationsInput = {
     set?: number
     increment?: number
@@ -8992,6 +11146,82 @@ export namespace Prisma {
     delete?: UserWhereInput | boolean
     connect?: UserWhereUniqueInput
     update?: XOR<XOR<UserUpdateToOneWithWhereWithoutCreatedCampaignsInput, UserUpdateWithoutCreatedCampaignsInput>, UserUncheckedUpdateWithoutCreatedCampaignsInput>
+  }
+
+  export type DiscoveredListingUpdateManyWithoutCampaignNestedInput = {
+    create?: XOR<DiscoveredListingCreateWithoutCampaignInput, DiscoveredListingUncheckedCreateWithoutCampaignInput> | DiscoveredListingCreateWithoutCampaignInput[] | DiscoveredListingUncheckedCreateWithoutCampaignInput[]
+    connectOrCreate?: DiscoveredListingCreateOrConnectWithoutCampaignInput | DiscoveredListingCreateOrConnectWithoutCampaignInput[]
+    upsert?: DiscoveredListingUpsertWithWhereUniqueWithoutCampaignInput | DiscoveredListingUpsertWithWhereUniqueWithoutCampaignInput[]
+    createMany?: DiscoveredListingCreateManyCampaignInputEnvelope
+    set?: DiscoveredListingWhereUniqueInput | DiscoveredListingWhereUniqueInput[]
+    disconnect?: DiscoveredListingWhereUniqueInput | DiscoveredListingWhereUniqueInput[]
+    delete?: DiscoveredListingWhereUniqueInput | DiscoveredListingWhereUniqueInput[]
+    connect?: DiscoveredListingWhereUniqueInput | DiscoveredListingWhereUniqueInput[]
+    update?: DiscoveredListingUpdateWithWhereUniqueWithoutCampaignInput | DiscoveredListingUpdateWithWhereUniqueWithoutCampaignInput[]
+    updateMany?: DiscoveredListingUpdateManyWithWhereWithoutCampaignInput | DiscoveredListingUpdateManyWithWhereWithoutCampaignInput[]
+    deleteMany?: DiscoveredListingScalarWhereInput | DiscoveredListingScalarWhereInput[]
+  }
+
+  export type DiscoveredListingUncheckedUpdateManyWithoutCampaignNestedInput = {
+    create?: XOR<DiscoveredListingCreateWithoutCampaignInput, DiscoveredListingUncheckedCreateWithoutCampaignInput> | DiscoveredListingCreateWithoutCampaignInput[] | DiscoveredListingUncheckedCreateWithoutCampaignInput[]
+    connectOrCreate?: DiscoveredListingCreateOrConnectWithoutCampaignInput | DiscoveredListingCreateOrConnectWithoutCampaignInput[]
+    upsert?: DiscoveredListingUpsertWithWhereUniqueWithoutCampaignInput | DiscoveredListingUpsertWithWhereUniqueWithoutCampaignInput[]
+    createMany?: DiscoveredListingCreateManyCampaignInputEnvelope
+    set?: DiscoveredListingWhereUniqueInput | DiscoveredListingWhereUniqueInput[]
+    disconnect?: DiscoveredListingWhereUniqueInput | DiscoveredListingWhereUniqueInput[]
+    delete?: DiscoveredListingWhereUniqueInput | DiscoveredListingWhereUniqueInput[]
+    connect?: DiscoveredListingWhereUniqueInput | DiscoveredListingWhereUniqueInput[]
+    update?: DiscoveredListingUpdateWithWhereUniqueWithoutCampaignInput | DiscoveredListingUpdateWithWhereUniqueWithoutCampaignInput[]
+    updateMany?: DiscoveredListingUpdateManyWithWhereWithoutCampaignInput | DiscoveredListingUpdateManyWithWhereWithoutCampaignInput[]
+    deleteMany?: DiscoveredListingScalarWhereInput | DiscoveredListingScalarWhereInput[]
+  }
+
+  export type OrganizationCreateNestedOneWithoutDiscoveredListingsInput = {
+    create?: XOR<OrganizationCreateWithoutDiscoveredListingsInput, OrganizationUncheckedCreateWithoutDiscoveredListingsInput>
+    connectOrCreate?: OrganizationCreateOrConnectWithoutDiscoveredListingsInput
+    connect?: OrganizationWhereUniqueInput
+  }
+
+  export type DiscoveryCampaignCreateNestedOneWithoutDiscoveredListingsInput = {
+    create?: XOR<DiscoveryCampaignCreateWithoutDiscoveredListingsInput, DiscoveryCampaignUncheckedCreateWithoutDiscoveredListingsInput>
+    connectOrCreate?: DiscoveryCampaignCreateOrConnectWithoutDiscoveredListingsInput
+    connect?: DiscoveryCampaignWhereUniqueInput
+  }
+
+  export type EnumDiscoverySourceTypeFieldUpdateOperationsInput = {
+    set?: $Enums.DiscoverySourceType
+  }
+
+  export type NullableFloatFieldUpdateOperationsInput = {
+    set?: number | null
+    increment?: number
+    decrement?: number
+    multiply?: number
+    divide?: number
+  }
+
+  export type NullableIntFieldUpdateOperationsInput = {
+    set?: number | null
+    increment?: number
+    decrement?: number
+    multiply?: number
+    divide?: number
+  }
+
+  export type OrganizationUpdateOneRequiredWithoutDiscoveredListingsNestedInput = {
+    create?: XOR<OrganizationCreateWithoutDiscoveredListingsInput, OrganizationUncheckedCreateWithoutDiscoveredListingsInput>
+    connectOrCreate?: OrganizationCreateOrConnectWithoutDiscoveredListingsInput
+    upsert?: OrganizationUpsertWithoutDiscoveredListingsInput
+    connect?: OrganizationWhereUniqueInput
+    update?: XOR<XOR<OrganizationUpdateToOneWithWhereWithoutDiscoveredListingsInput, OrganizationUpdateWithoutDiscoveredListingsInput>, OrganizationUncheckedUpdateWithoutDiscoveredListingsInput>
+  }
+
+  export type DiscoveryCampaignUpdateOneRequiredWithoutDiscoveredListingsNestedInput = {
+    create?: XOR<DiscoveryCampaignCreateWithoutDiscoveredListingsInput, DiscoveryCampaignUncheckedCreateWithoutDiscoveredListingsInput>
+    connectOrCreate?: DiscoveryCampaignCreateOrConnectWithoutDiscoveredListingsInput
+    upsert?: DiscoveryCampaignUpsertWithoutDiscoveredListingsInput
+    connect?: DiscoveryCampaignWhereUniqueInput
+    update?: XOR<XOR<DiscoveryCampaignUpdateToOneWithWhereWithoutDiscoveredListingsInput, DiscoveryCampaignUpdateWithoutDiscoveredListingsInput>, DiscoveryCampaignUncheckedUpdateWithoutDiscoveredListingsInput>
   }
 
   export type NestedStringFilter<$PrismaModel = never> = {
@@ -9270,6 +11500,89 @@ export namespace Prisma {
     _max?: NestedEnumCampaignStatusFilter<$PrismaModel>
   }
 
+  export type NestedEnumDiscoverySourceTypeFilter<$PrismaModel = never> = {
+    equals?: $Enums.DiscoverySourceType | EnumDiscoverySourceTypeFieldRefInput<$PrismaModel>
+    in?: $Enums.DiscoverySourceType[] | ListEnumDiscoverySourceTypeFieldRefInput<$PrismaModel>
+    notIn?: $Enums.DiscoverySourceType[] | ListEnumDiscoverySourceTypeFieldRefInput<$PrismaModel>
+    not?: NestedEnumDiscoverySourceTypeFilter<$PrismaModel> | $Enums.DiscoverySourceType
+  }
+
+  export type NestedFloatNullableFilter<$PrismaModel = never> = {
+    equals?: number | FloatFieldRefInput<$PrismaModel> | null
+    in?: number[] | ListFloatFieldRefInput<$PrismaModel> | null
+    notIn?: number[] | ListFloatFieldRefInput<$PrismaModel> | null
+    lt?: number | FloatFieldRefInput<$PrismaModel>
+    lte?: number | FloatFieldRefInput<$PrismaModel>
+    gt?: number | FloatFieldRefInput<$PrismaModel>
+    gte?: number | FloatFieldRefInput<$PrismaModel>
+    not?: NestedFloatNullableFilter<$PrismaModel> | number | null
+  }
+
+  export type NestedEnumDiscoverySourceTypeWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.DiscoverySourceType | EnumDiscoverySourceTypeFieldRefInput<$PrismaModel>
+    in?: $Enums.DiscoverySourceType[] | ListEnumDiscoverySourceTypeFieldRefInput<$PrismaModel>
+    notIn?: $Enums.DiscoverySourceType[] | ListEnumDiscoverySourceTypeFieldRefInput<$PrismaModel>
+    not?: NestedEnumDiscoverySourceTypeWithAggregatesFilter<$PrismaModel> | $Enums.DiscoverySourceType
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumDiscoverySourceTypeFilter<$PrismaModel>
+    _max?: NestedEnumDiscoverySourceTypeFilter<$PrismaModel>
+  }
+
+  export type NestedFloatNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: number | FloatFieldRefInput<$PrismaModel> | null
+    in?: number[] | ListFloatFieldRefInput<$PrismaModel> | null
+    notIn?: number[] | ListFloatFieldRefInput<$PrismaModel> | null
+    lt?: number | FloatFieldRefInput<$PrismaModel>
+    lte?: number | FloatFieldRefInput<$PrismaModel>
+    gt?: number | FloatFieldRefInput<$PrismaModel>
+    gte?: number | FloatFieldRefInput<$PrismaModel>
+    not?: NestedFloatNullableWithAggregatesFilter<$PrismaModel> | number | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _avg?: NestedFloatNullableFilter<$PrismaModel>
+    _sum?: NestedFloatNullableFilter<$PrismaModel>
+    _min?: NestedFloatNullableFilter<$PrismaModel>
+    _max?: NestedFloatNullableFilter<$PrismaModel>
+  }
+
+  export type NestedIntNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel> | null
+    in?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel> | null
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntNullableWithAggregatesFilter<$PrismaModel> | number | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _avg?: NestedFloatNullableFilter<$PrismaModel>
+    _sum?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedIntNullableFilter<$PrismaModel>
+    _max?: NestedIntNullableFilter<$PrismaModel>
+  }
+  export type NestedJsonNullableFilter<$PrismaModel = never> =
+    | PatchUndefined<
+        Either<Required<NestedJsonNullableFilterBase<$PrismaModel>>, Exclude<keyof Required<NestedJsonNullableFilterBase<$PrismaModel>>, 'path'>>,
+        Required<NestedJsonNullableFilterBase<$PrismaModel>>
+      >
+    | OptionalFlat<Omit<Required<NestedJsonNullableFilterBase<$PrismaModel>>, 'path'>>
+
+  export type NestedJsonNullableFilterBase<$PrismaModel = never> = {
+    equals?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+    path?: string[]
+    mode?: QueryMode | EnumQueryModeFieldRefInput<$PrismaModel>
+    string_contains?: string | StringFieldRefInput<$PrismaModel>
+    string_starts_with?: string | StringFieldRefInput<$PrismaModel>
+    string_ends_with?: string | StringFieldRefInput<$PrismaModel>
+    array_starts_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_ends_with?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    array_contains?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | null
+    lt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    lte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    gt?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    gte?: InputJsonValue | JsonFieldRefInput<$PrismaModel>
+    not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
+  }
+
   export type OrganizationMemberCreateWithoutUserInput = {
     id?: string
     role?: $Enums.OrganizationRole
@@ -9333,10 +11646,15 @@ export namespace Prisma {
     location?: string | null
     niche?: string | null
     maxResults?: number
+    resultsCount?: number
+    errorMessage?: string | null
+    startedAt?: Date | string | null
+    completedAt?: Date | string | null
     status?: $Enums.CampaignStatus
     createdAt?: Date | string
     updatedAt?: Date | string
     organization: OrganizationCreateNestedOneWithoutDiscoveryCampaignsInput
+    discoveredListings?: DiscoveredListingCreateNestedManyWithoutCampaignInput
   }
 
   export type DiscoveryCampaignUncheckedCreateWithoutCreatedByInput = {
@@ -9347,9 +11665,14 @@ export namespace Prisma {
     location?: string | null
     niche?: string | null
     maxResults?: number
+    resultsCount?: number
+    errorMessage?: string | null
+    startedAt?: Date | string | null
+    completedAt?: Date | string | null
     status?: $Enums.CampaignStatus
     createdAt?: Date | string
     updatedAt?: Date | string
+    discoveredListings?: DiscoveredListingUncheckedCreateNestedManyWithoutCampaignInput
   }
 
   export type DiscoveryCampaignCreateOrConnectWithoutCreatedByInput = {
@@ -9448,6 +11771,10 @@ export namespace Prisma {
     location?: StringNullableFilter<"DiscoveryCampaign"> | string | null
     niche?: StringNullableFilter<"DiscoveryCampaign"> | string | null
     maxResults?: IntFilter<"DiscoveryCampaign"> | number
+    resultsCount?: IntFilter<"DiscoveryCampaign"> | number
+    errorMessage?: StringNullableFilter<"DiscoveryCampaign"> | string | null
+    startedAt?: DateTimeNullableFilter<"DiscoveryCampaign"> | Date | string | null
+    completedAt?: DateTimeNullableFilter<"DiscoveryCampaign"> | Date | string | null
     status?: EnumCampaignStatusFilter<"DiscoveryCampaign"> | $Enums.CampaignStatus
     createdAt?: DateTimeFilter<"DiscoveryCampaign"> | Date | string
     updatedAt?: DateTimeFilter<"DiscoveryCampaign"> | Date | string
@@ -9488,10 +11815,15 @@ export namespace Prisma {
     location?: string | null
     niche?: string | null
     maxResults?: number
+    resultsCount?: number
+    errorMessage?: string | null
+    startedAt?: Date | string | null
+    completedAt?: Date | string | null
     status?: $Enums.CampaignStatus
     createdAt?: Date | string
     updatedAt?: Date | string
     createdBy?: UserCreateNestedOneWithoutCreatedCampaignsInput
+    discoveredListings?: DiscoveredListingCreateNestedManyWithoutCampaignInput
   }
 
   export type DiscoveryCampaignUncheckedCreateWithoutOrganizationInput = {
@@ -9502,9 +11834,14 @@ export namespace Prisma {
     location?: string | null
     niche?: string | null
     maxResults?: number
+    resultsCount?: number
+    errorMessage?: string | null
+    startedAt?: Date | string | null
+    completedAt?: Date | string | null
     status?: $Enums.CampaignStatus
     createdAt?: Date | string
     updatedAt?: Date | string
+    discoveredListings?: DiscoveredListingUncheckedCreateNestedManyWithoutCampaignInput
   }
 
   export type DiscoveryCampaignCreateOrConnectWithoutOrganizationInput = {
@@ -9514,6 +11851,52 @@ export namespace Prisma {
 
   export type DiscoveryCampaignCreateManyOrganizationInputEnvelope = {
     data: DiscoveryCampaignCreateManyOrganizationInput | DiscoveryCampaignCreateManyOrganizationInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type DiscoveredListingCreateWithoutOrganizationInput = {
+    id?: string
+    businessName: string
+    websiteUrl?: string | null
+    normalizedDomain?: string | null
+    sourceType?: $Enums.DiscoverySourceType
+    sourceName?: string | null
+    directoryUrl?: string | null
+    phone?: string | null
+    address?: string | null
+    rating?: number | null
+    reviewCount?: number | null
+    rawPayload?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    campaign: DiscoveryCampaignCreateNestedOneWithoutDiscoveredListingsInput
+  }
+
+  export type DiscoveredListingUncheckedCreateWithoutOrganizationInput = {
+    id?: string
+    campaignId: string
+    businessName: string
+    websiteUrl?: string | null
+    normalizedDomain?: string | null
+    sourceType?: $Enums.DiscoverySourceType
+    sourceName?: string | null
+    directoryUrl?: string | null
+    phone?: string | null
+    address?: string | null
+    rating?: number | null
+    reviewCount?: number | null
+    rawPayload?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type DiscoveredListingCreateOrConnectWithoutOrganizationInput = {
+    where: DiscoveredListingWhereUniqueInput
+    create: XOR<DiscoveredListingCreateWithoutOrganizationInput, DiscoveredListingUncheckedCreateWithoutOrganizationInput>
+  }
+
+  export type DiscoveredListingCreateManyOrganizationInputEnvelope = {
+    data: DiscoveredListingCreateManyOrganizationInput | DiscoveredListingCreateManyOrganizationInput[]
     skipDuplicates?: boolean
   }
 
@@ -9549,6 +11932,44 @@ export namespace Prisma {
     data: XOR<DiscoveryCampaignUpdateManyMutationInput, DiscoveryCampaignUncheckedUpdateManyWithoutOrganizationInput>
   }
 
+  export type DiscoveredListingUpsertWithWhereUniqueWithoutOrganizationInput = {
+    where: DiscoveredListingWhereUniqueInput
+    update: XOR<DiscoveredListingUpdateWithoutOrganizationInput, DiscoveredListingUncheckedUpdateWithoutOrganizationInput>
+    create: XOR<DiscoveredListingCreateWithoutOrganizationInput, DiscoveredListingUncheckedCreateWithoutOrganizationInput>
+  }
+
+  export type DiscoveredListingUpdateWithWhereUniqueWithoutOrganizationInput = {
+    where: DiscoveredListingWhereUniqueInput
+    data: XOR<DiscoveredListingUpdateWithoutOrganizationInput, DiscoveredListingUncheckedUpdateWithoutOrganizationInput>
+  }
+
+  export type DiscoveredListingUpdateManyWithWhereWithoutOrganizationInput = {
+    where: DiscoveredListingScalarWhereInput
+    data: XOR<DiscoveredListingUpdateManyMutationInput, DiscoveredListingUncheckedUpdateManyWithoutOrganizationInput>
+  }
+
+  export type DiscoveredListingScalarWhereInput = {
+    AND?: DiscoveredListingScalarWhereInput | DiscoveredListingScalarWhereInput[]
+    OR?: DiscoveredListingScalarWhereInput[]
+    NOT?: DiscoveredListingScalarWhereInput | DiscoveredListingScalarWhereInput[]
+    id?: StringFilter<"DiscoveredListing"> | string
+    organizationId?: StringFilter<"DiscoveredListing"> | string
+    campaignId?: StringFilter<"DiscoveredListing"> | string
+    businessName?: StringFilter<"DiscoveredListing"> | string
+    websiteUrl?: StringNullableFilter<"DiscoveredListing"> | string | null
+    normalizedDomain?: StringNullableFilter<"DiscoveredListing"> | string | null
+    sourceType?: EnumDiscoverySourceTypeFilter<"DiscoveredListing"> | $Enums.DiscoverySourceType
+    sourceName?: StringNullableFilter<"DiscoveredListing"> | string | null
+    directoryUrl?: StringNullableFilter<"DiscoveredListing"> | string | null
+    phone?: StringNullableFilter<"DiscoveredListing"> | string | null
+    address?: StringNullableFilter<"DiscoveredListing"> | string | null
+    rating?: FloatNullableFilter<"DiscoveredListing"> | number | null
+    reviewCount?: IntNullableFilter<"DiscoveredListing"> | number | null
+    rawPayload?: JsonNullableFilter<"DiscoveredListing">
+    createdAt?: DateTimeFilter<"DiscoveredListing"> | Date | string
+    updatedAt?: DateTimeFilter<"DiscoveredListing"> | Date | string
+  }
+
   export type OrganizationCreateWithoutMembersInput = {
     id?: string
     name: string
@@ -9557,6 +11978,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     discoveryCampaigns?: DiscoveryCampaignCreateNestedManyWithoutOrganizationInput
+    discoveredListings?: DiscoveredListingCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutMembersInput = {
@@ -9567,6 +11989,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     discoveryCampaigns?: DiscoveryCampaignUncheckedCreateNestedManyWithoutOrganizationInput
+    discoveredListings?: DiscoveredListingUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutMembersInput = {
@@ -9628,6 +12051,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     discoveryCampaigns?: DiscoveryCampaignUpdateManyWithoutOrganizationNestedInput
+    discoveredListings?: DiscoveredListingUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutMembersInput = {
@@ -9638,6 +12062,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     discoveryCampaigns?: DiscoveryCampaignUncheckedUpdateManyWithoutOrganizationNestedInput
+    discoveredListings?: DiscoveredListingUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type UserUpsertWithoutMembershipsInput = {
@@ -9765,6 +12190,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     members?: OrganizationMemberCreateNestedManyWithoutOrganizationInput
+    discoveredListings?: DiscoveredListingCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationUncheckedCreateWithoutDiscoveryCampaignsInput = {
@@ -9775,6 +12201,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     members?: OrganizationMemberUncheckedCreateNestedManyWithoutOrganizationInput
+    discoveredListings?: DiscoveredListingUncheckedCreateNestedManyWithoutOrganizationInput
   }
 
   export type OrganizationCreateOrConnectWithoutDiscoveryCampaignsInput = {
@@ -9817,6 +12244,52 @@ export namespace Prisma {
     create: XOR<UserCreateWithoutCreatedCampaignsInput, UserUncheckedCreateWithoutCreatedCampaignsInput>
   }
 
+  export type DiscoveredListingCreateWithoutCampaignInput = {
+    id?: string
+    businessName: string
+    websiteUrl?: string | null
+    normalizedDomain?: string | null
+    sourceType?: $Enums.DiscoverySourceType
+    sourceName?: string | null
+    directoryUrl?: string | null
+    phone?: string | null
+    address?: string | null
+    rating?: number | null
+    reviewCount?: number | null
+    rawPayload?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    organization: OrganizationCreateNestedOneWithoutDiscoveredListingsInput
+  }
+
+  export type DiscoveredListingUncheckedCreateWithoutCampaignInput = {
+    id?: string
+    organizationId: string
+    businessName: string
+    websiteUrl?: string | null
+    normalizedDomain?: string | null
+    sourceType?: $Enums.DiscoverySourceType
+    sourceName?: string | null
+    directoryUrl?: string | null
+    phone?: string | null
+    address?: string | null
+    rating?: number | null
+    reviewCount?: number | null
+    rawPayload?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type DiscoveredListingCreateOrConnectWithoutCampaignInput = {
+    where: DiscoveredListingWhereUniqueInput
+    create: XOR<DiscoveredListingCreateWithoutCampaignInput, DiscoveredListingUncheckedCreateWithoutCampaignInput>
+  }
+
+  export type DiscoveredListingCreateManyCampaignInputEnvelope = {
+    data: DiscoveredListingCreateManyCampaignInput | DiscoveredListingCreateManyCampaignInput[]
+    skipDuplicates?: boolean
+  }
+
   export type OrganizationUpsertWithoutDiscoveryCampaignsInput = {
     update: XOR<OrganizationUpdateWithoutDiscoveryCampaignsInput, OrganizationUncheckedUpdateWithoutDiscoveryCampaignsInput>
     create: XOR<OrganizationCreateWithoutDiscoveryCampaignsInput, OrganizationUncheckedCreateWithoutDiscoveryCampaignsInput>
@@ -9836,6 +12309,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     members?: OrganizationMemberUpdateManyWithoutOrganizationNestedInput
+    discoveredListings?: DiscoveredListingUpdateManyWithoutOrganizationNestedInput
   }
 
   export type OrganizationUncheckedUpdateWithoutDiscoveryCampaignsInput = {
@@ -9846,6 +12320,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     members?: OrganizationMemberUncheckedUpdateManyWithoutOrganizationNestedInput
+    discoveredListings?: DiscoveredListingUncheckedUpdateManyWithoutOrganizationNestedInput
   }
 
   export type UserUpsertWithoutCreatedCampaignsInput = {
@@ -9889,6 +12364,170 @@ export namespace Prisma {
     refreshTokens?: RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
   }
 
+  export type DiscoveredListingUpsertWithWhereUniqueWithoutCampaignInput = {
+    where: DiscoveredListingWhereUniqueInput
+    update: XOR<DiscoveredListingUpdateWithoutCampaignInput, DiscoveredListingUncheckedUpdateWithoutCampaignInput>
+    create: XOR<DiscoveredListingCreateWithoutCampaignInput, DiscoveredListingUncheckedCreateWithoutCampaignInput>
+  }
+
+  export type DiscoveredListingUpdateWithWhereUniqueWithoutCampaignInput = {
+    where: DiscoveredListingWhereUniqueInput
+    data: XOR<DiscoveredListingUpdateWithoutCampaignInput, DiscoveredListingUncheckedUpdateWithoutCampaignInput>
+  }
+
+  export type DiscoveredListingUpdateManyWithWhereWithoutCampaignInput = {
+    where: DiscoveredListingScalarWhereInput
+    data: XOR<DiscoveredListingUpdateManyMutationInput, DiscoveredListingUncheckedUpdateManyWithoutCampaignInput>
+  }
+
+  export type OrganizationCreateWithoutDiscoveredListingsInput = {
+    id?: string
+    name: string
+    slug: string
+    status?: $Enums.OrganizationStatus
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    members?: OrganizationMemberCreateNestedManyWithoutOrganizationInput
+    discoveryCampaigns?: DiscoveryCampaignCreateNestedManyWithoutOrganizationInput
+  }
+
+  export type OrganizationUncheckedCreateWithoutDiscoveredListingsInput = {
+    id?: string
+    name: string
+    slug: string
+    status?: $Enums.OrganizationStatus
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    members?: OrganizationMemberUncheckedCreateNestedManyWithoutOrganizationInput
+    discoveryCampaigns?: DiscoveryCampaignUncheckedCreateNestedManyWithoutOrganizationInput
+  }
+
+  export type OrganizationCreateOrConnectWithoutDiscoveredListingsInput = {
+    where: OrganizationWhereUniqueInput
+    create: XOR<OrganizationCreateWithoutDiscoveredListingsInput, OrganizationUncheckedCreateWithoutDiscoveredListingsInput>
+  }
+
+  export type DiscoveryCampaignCreateWithoutDiscoveredListingsInput = {
+    id?: string
+    name: string
+    query: string
+    location?: string | null
+    niche?: string | null
+    maxResults?: number
+    resultsCount?: number
+    errorMessage?: string | null
+    startedAt?: Date | string | null
+    completedAt?: Date | string | null
+    status?: $Enums.CampaignStatus
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    organization: OrganizationCreateNestedOneWithoutDiscoveryCampaignsInput
+    createdBy?: UserCreateNestedOneWithoutCreatedCampaignsInput
+  }
+
+  export type DiscoveryCampaignUncheckedCreateWithoutDiscoveredListingsInput = {
+    id?: string
+    organizationId: string
+    createdById?: string | null
+    name: string
+    query: string
+    location?: string | null
+    niche?: string | null
+    maxResults?: number
+    resultsCount?: number
+    errorMessage?: string | null
+    startedAt?: Date | string | null
+    completedAt?: Date | string | null
+    status?: $Enums.CampaignStatus
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type DiscoveryCampaignCreateOrConnectWithoutDiscoveredListingsInput = {
+    where: DiscoveryCampaignWhereUniqueInput
+    create: XOR<DiscoveryCampaignCreateWithoutDiscoveredListingsInput, DiscoveryCampaignUncheckedCreateWithoutDiscoveredListingsInput>
+  }
+
+  export type OrganizationUpsertWithoutDiscoveredListingsInput = {
+    update: XOR<OrganizationUpdateWithoutDiscoveredListingsInput, OrganizationUncheckedUpdateWithoutDiscoveredListingsInput>
+    create: XOR<OrganizationCreateWithoutDiscoveredListingsInput, OrganizationUncheckedCreateWithoutDiscoveredListingsInput>
+    where?: OrganizationWhereInput
+  }
+
+  export type OrganizationUpdateToOneWithWhereWithoutDiscoveredListingsInput = {
+    where?: OrganizationWhereInput
+    data: XOR<OrganizationUpdateWithoutDiscoveredListingsInput, OrganizationUncheckedUpdateWithoutDiscoveredListingsInput>
+  }
+
+  export type OrganizationUpdateWithoutDiscoveredListingsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    slug?: StringFieldUpdateOperationsInput | string
+    status?: EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    members?: OrganizationMemberUpdateManyWithoutOrganizationNestedInput
+    discoveryCampaigns?: DiscoveryCampaignUpdateManyWithoutOrganizationNestedInput
+  }
+
+  export type OrganizationUncheckedUpdateWithoutDiscoveredListingsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    slug?: StringFieldUpdateOperationsInput | string
+    status?: EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    members?: OrganizationMemberUncheckedUpdateManyWithoutOrganizationNestedInput
+    discoveryCampaigns?: DiscoveryCampaignUncheckedUpdateManyWithoutOrganizationNestedInput
+  }
+
+  export type DiscoveryCampaignUpsertWithoutDiscoveredListingsInput = {
+    update: XOR<DiscoveryCampaignUpdateWithoutDiscoveredListingsInput, DiscoveryCampaignUncheckedUpdateWithoutDiscoveredListingsInput>
+    create: XOR<DiscoveryCampaignCreateWithoutDiscoveredListingsInput, DiscoveryCampaignUncheckedCreateWithoutDiscoveredListingsInput>
+    where?: DiscoveryCampaignWhereInput
+  }
+
+  export type DiscoveryCampaignUpdateToOneWithWhereWithoutDiscoveredListingsInput = {
+    where?: DiscoveryCampaignWhereInput
+    data: XOR<DiscoveryCampaignUpdateWithoutDiscoveredListingsInput, DiscoveryCampaignUncheckedUpdateWithoutDiscoveredListingsInput>
+  }
+
+  export type DiscoveryCampaignUpdateWithoutDiscoveredListingsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    query?: StringFieldUpdateOperationsInput | string
+    location?: NullableStringFieldUpdateOperationsInput | string | null
+    niche?: NullableStringFieldUpdateOperationsInput | string | null
+    maxResults?: IntFieldUpdateOperationsInput | number
+    resultsCount?: IntFieldUpdateOperationsInput | number
+    errorMessage?: NullableStringFieldUpdateOperationsInput | string | null
+    startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    status?: EnumCampaignStatusFieldUpdateOperationsInput | $Enums.CampaignStatus
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    organization?: OrganizationUpdateOneRequiredWithoutDiscoveryCampaignsNestedInput
+    createdBy?: UserUpdateOneWithoutCreatedCampaignsNestedInput
+  }
+
+  export type DiscoveryCampaignUncheckedUpdateWithoutDiscoveredListingsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    organizationId?: StringFieldUpdateOperationsInput | string
+    createdById?: NullableStringFieldUpdateOperationsInput | string | null
+    name?: StringFieldUpdateOperationsInput | string
+    query?: StringFieldUpdateOperationsInput | string
+    location?: NullableStringFieldUpdateOperationsInput | string | null
+    niche?: NullableStringFieldUpdateOperationsInput | string | null
+    maxResults?: IntFieldUpdateOperationsInput | number
+    resultsCount?: IntFieldUpdateOperationsInput | number
+    errorMessage?: NullableStringFieldUpdateOperationsInput | string | null
+    startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    status?: EnumCampaignStatusFieldUpdateOperationsInput | $Enums.CampaignStatus
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type OrganizationMemberCreateManyUserInput = {
     id?: string
     organizationId: string
@@ -9915,6 +12554,10 @@ export namespace Prisma {
     location?: string | null
     niche?: string | null
     maxResults?: number
+    resultsCount?: number
+    errorMessage?: string | null
+    startedAt?: Date | string | null
+    completedAt?: Date | string | null
     status?: $Enums.CampaignStatus
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -9981,10 +12624,15 @@ export namespace Prisma {
     location?: NullableStringFieldUpdateOperationsInput | string | null
     niche?: NullableStringFieldUpdateOperationsInput | string | null
     maxResults?: IntFieldUpdateOperationsInput | number
+    resultsCount?: IntFieldUpdateOperationsInput | number
+    errorMessage?: NullableStringFieldUpdateOperationsInput | string | null
+    startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     status?: EnumCampaignStatusFieldUpdateOperationsInput | $Enums.CampaignStatus
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     organization?: OrganizationUpdateOneRequiredWithoutDiscoveryCampaignsNestedInput
+    discoveredListings?: DiscoveredListingUpdateManyWithoutCampaignNestedInput
   }
 
   export type DiscoveryCampaignUncheckedUpdateWithoutCreatedByInput = {
@@ -9995,9 +12643,14 @@ export namespace Prisma {
     location?: NullableStringFieldUpdateOperationsInput | string | null
     niche?: NullableStringFieldUpdateOperationsInput | string | null
     maxResults?: IntFieldUpdateOperationsInput | number
+    resultsCount?: IntFieldUpdateOperationsInput | number
+    errorMessage?: NullableStringFieldUpdateOperationsInput | string | null
+    startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     status?: EnumCampaignStatusFieldUpdateOperationsInput | $Enums.CampaignStatus
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    discoveredListings?: DiscoveredListingUncheckedUpdateManyWithoutCampaignNestedInput
   }
 
   export type DiscoveryCampaignUncheckedUpdateManyWithoutCreatedByInput = {
@@ -10008,6 +12661,10 @@ export namespace Prisma {
     location?: NullableStringFieldUpdateOperationsInput | string | null
     niche?: NullableStringFieldUpdateOperationsInput | string | null
     maxResults?: IntFieldUpdateOperationsInput | number
+    resultsCount?: IntFieldUpdateOperationsInput | number
+    errorMessage?: NullableStringFieldUpdateOperationsInput | string | null
+    startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     status?: EnumCampaignStatusFieldUpdateOperationsInput | $Enums.CampaignStatus
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -10030,7 +12687,29 @@ export namespace Prisma {
     location?: string | null
     niche?: string | null
     maxResults?: number
+    resultsCount?: number
+    errorMessage?: string | null
+    startedAt?: Date | string | null
+    completedAt?: Date | string | null
     status?: $Enums.CampaignStatus
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type DiscoveredListingCreateManyOrganizationInput = {
+    id?: string
+    campaignId: string
+    businessName: string
+    websiteUrl?: string | null
+    normalizedDomain?: string | null
+    sourceType?: $Enums.DiscoverySourceType
+    sourceName?: string | null
+    directoryUrl?: string | null
+    phone?: string | null
+    address?: string | null
+    rating?: number | null
+    reviewCount?: number | null
+    rawPayload?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -10069,10 +12748,15 @@ export namespace Prisma {
     location?: NullableStringFieldUpdateOperationsInput | string | null
     niche?: NullableStringFieldUpdateOperationsInput | string | null
     maxResults?: IntFieldUpdateOperationsInput | number
+    resultsCount?: IntFieldUpdateOperationsInput | number
+    errorMessage?: NullableStringFieldUpdateOperationsInput | string | null
+    startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     status?: EnumCampaignStatusFieldUpdateOperationsInput | $Enums.CampaignStatus
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     createdBy?: UserUpdateOneWithoutCreatedCampaignsNestedInput
+    discoveredListings?: DiscoveredListingUpdateManyWithoutCampaignNestedInput
   }
 
   export type DiscoveryCampaignUncheckedUpdateWithoutOrganizationInput = {
@@ -10083,9 +12767,14 @@ export namespace Prisma {
     location?: NullableStringFieldUpdateOperationsInput | string | null
     niche?: NullableStringFieldUpdateOperationsInput | string | null
     maxResults?: IntFieldUpdateOperationsInput | number
+    resultsCount?: IntFieldUpdateOperationsInput | number
+    errorMessage?: NullableStringFieldUpdateOperationsInput | string | null
+    startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     status?: EnumCampaignStatusFieldUpdateOperationsInput | $Enums.CampaignStatus
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    discoveredListings?: DiscoveredListingUncheckedUpdateManyWithoutCampaignNestedInput
   }
 
   export type DiscoveryCampaignUncheckedUpdateManyWithoutOrganizationInput = {
@@ -10096,7 +12785,137 @@ export namespace Prisma {
     location?: NullableStringFieldUpdateOperationsInput | string | null
     niche?: NullableStringFieldUpdateOperationsInput | string | null
     maxResults?: IntFieldUpdateOperationsInput | number
+    resultsCount?: IntFieldUpdateOperationsInput | number
+    errorMessage?: NullableStringFieldUpdateOperationsInput | string | null
+    startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     status?: EnumCampaignStatusFieldUpdateOperationsInput | $Enums.CampaignStatus
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type DiscoveredListingUpdateWithoutOrganizationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    businessName?: StringFieldUpdateOperationsInput | string
+    websiteUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    normalizedDomain?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceType?: EnumDiscoverySourceTypeFieldUpdateOperationsInput | $Enums.DiscoverySourceType
+    sourceName?: NullableStringFieldUpdateOperationsInput | string | null
+    directoryUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    rating?: NullableFloatFieldUpdateOperationsInput | number | null
+    reviewCount?: NullableIntFieldUpdateOperationsInput | number | null
+    rawPayload?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    campaign?: DiscoveryCampaignUpdateOneRequiredWithoutDiscoveredListingsNestedInput
+  }
+
+  export type DiscoveredListingUncheckedUpdateWithoutOrganizationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    campaignId?: StringFieldUpdateOperationsInput | string
+    businessName?: StringFieldUpdateOperationsInput | string
+    websiteUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    normalizedDomain?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceType?: EnumDiscoverySourceTypeFieldUpdateOperationsInput | $Enums.DiscoverySourceType
+    sourceName?: NullableStringFieldUpdateOperationsInput | string | null
+    directoryUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    rating?: NullableFloatFieldUpdateOperationsInput | number | null
+    reviewCount?: NullableIntFieldUpdateOperationsInput | number | null
+    rawPayload?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type DiscoveredListingUncheckedUpdateManyWithoutOrganizationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    campaignId?: StringFieldUpdateOperationsInput | string
+    businessName?: StringFieldUpdateOperationsInput | string
+    websiteUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    normalizedDomain?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceType?: EnumDiscoverySourceTypeFieldUpdateOperationsInput | $Enums.DiscoverySourceType
+    sourceName?: NullableStringFieldUpdateOperationsInput | string | null
+    directoryUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    rating?: NullableFloatFieldUpdateOperationsInput | number | null
+    reviewCount?: NullableIntFieldUpdateOperationsInput | number | null
+    rawPayload?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type DiscoveredListingCreateManyCampaignInput = {
+    id?: string
+    organizationId: string
+    businessName: string
+    websiteUrl?: string | null
+    normalizedDomain?: string | null
+    sourceType?: $Enums.DiscoverySourceType
+    sourceName?: string | null
+    directoryUrl?: string | null
+    phone?: string | null
+    address?: string | null
+    rating?: number | null
+    reviewCount?: number | null
+    rawPayload?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type DiscoveredListingUpdateWithoutCampaignInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    businessName?: StringFieldUpdateOperationsInput | string
+    websiteUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    normalizedDomain?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceType?: EnumDiscoverySourceTypeFieldUpdateOperationsInput | $Enums.DiscoverySourceType
+    sourceName?: NullableStringFieldUpdateOperationsInput | string | null
+    directoryUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    rating?: NullableFloatFieldUpdateOperationsInput | number | null
+    reviewCount?: NullableIntFieldUpdateOperationsInput | number | null
+    rawPayload?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    organization?: OrganizationUpdateOneRequiredWithoutDiscoveredListingsNestedInput
+  }
+
+  export type DiscoveredListingUncheckedUpdateWithoutCampaignInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    organizationId?: StringFieldUpdateOperationsInput | string
+    businessName?: StringFieldUpdateOperationsInput | string
+    websiteUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    normalizedDomain?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceType?: EnumDiscoverySourceTypeFieldUpdateOperationsInput | $Enums.DiscoverySourceType
+    sourceName?: NullableStringFieldUpdateOperationsInput | string | null
+    directoryUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    rating?: NullableFloatFieldUpdateOperationsInput | number | null
+    reviewCount?: NullableIntFieldUpdateOperationsInput | number | null
+    rawPayload?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type DiscoveredListingUncheckedUpdateManyWithoutCampaignInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    organizationId?: StringFieldUpdateOperationsInput | string
+    businessName?: StringFieldUpdateOperationsInput | string
+    websiteUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    normalizedDomain?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceType?: EnumDiscoverySourceTypeFieldUpdateOperationsInput | $Enums.DiscoverySourceType
+    sourceName?: NullableStringFieldUpdateOperationsInput | string | null
+    directoryUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    rating?: NullableFloatFieldUpdateOperationsInput | number | null
+    reviewCount?: NullableIntFieldUpdateOperationsInput | number | null
+    rawPayload?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }

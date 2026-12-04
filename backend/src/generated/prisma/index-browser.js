@@ -171,7 +171,30 @@ exports.Prisma.DiscoveryCampaignScalarFieldEnum = {
   location: 'location',
   niche: 'niche',
   maxResults: 'maxResults',
+  resultsCount: 'resultsCount',
+  errorMessage: 'errorMessage',
+  startedAt: 'startedAt',
+  completedAt: 'completedAt',
   status: 'status',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.DiscoveredListingScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  campaignId: 'campaignId',
+  businessName: 'businessName',
+  websiteUrl: 'websiteUrl',
+  normalizedDomain: 'normalizedDomain',
+  sourceType: 'sourceType',
+  sourceName: 'sourceName',
+  directoryUrl: 'directoryUrl',
+  phone: 'phone',
+  address: 'address',
+  rating: 'rating',
+  reviewCount: 'reviewCount',
+  rawPayload: 'rawPayload',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };
@@ -179,6 +202,11 @@ exports.Prisma.DiscoveryCampaignScalarFieldEnum = {
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
+};
+
+exports.Prisma.NullableJsonNullValueInput = {
+  DbNull: Prisma.DbNull,
+  JsonNull: Prisma.JsonNull
 };
 
 exports.Prisma.QueryMode = {
@@ -189,6 +217,12 @@ exports.Prisma.QueryMode = {
 exports.Prisma.NullsOrder = {
   first: 'first',
   last: 'last'
+};
+
+exports.Prisma.JsonNullValueFilter = {
+  DbNull: Prisma.DbNull,
+  JsonNull: Prisma.JsonNull,
+  AnyNull: Prisma.AnyNull
 };
 exports.UserRole = exports.$Enums.UserRole = {
   USER: 'USER',
@@ -224,12 +258,18 @@ exports.CampaignStatus = exports.$Enums.CampaignStatus = {
   FAILED: 'FAILED'
 };
 
+exports.DiscoverySourceType = exports.$Enums.DiscoverySourceType = {
+  SEARCH_ENGINE: 'SEARCH_ENGINE',
+  BUSINESS_DIRECTORY: 'BUSINESS_DIRECTORY'
+};
+
 exports.Prisma.ModelName = {
   User: 'User',
   Organization: 'Organization',
   OrganizationMember: 'OrganizationMember',
   RefreshToken: 'RefreshToken',
-  DiscoveryCampaign: 'DiscoveryCampaign'
+  DiscoveryCampaign: 'DiscoveryCampaign',
+  DiscoveredListing: 'DiscoveredListing'
 };
 
 /**

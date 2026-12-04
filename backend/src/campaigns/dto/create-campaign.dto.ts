@@ -8,7 +8,7 @@ import {
   MaxLength,
 } from 'class-validator';
 
-export class CreateCampeignDto {
+export class CreateCampaignDto {
   @IsString()
   @IsNotEmpty()
   @MaxLength(120)

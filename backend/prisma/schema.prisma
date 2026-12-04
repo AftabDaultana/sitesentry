@@ -46,6 +46,11 @@ enum CampaignStatus {
   FAILED
 }
 
+enum DiscoverySourceType {
+  SEARCH_ENGINE
+  BUSINESS_DIRECTORY
+}
+
 model User {
   id                  String                 @id @default(uuid())
   email               String                 @unique
@@ -73,6 +78,7 @@ model Organization {
 
   members             OrganizationMember[]
   discoveryCampaigns  DiscoveryCampaign[]
+  discoveredListings  DiscoveredListing[]
 }
 
 model OrganizationMember {
@@ -106,21 +112,52 @@ model RefreshToken {
 }
 
 model DiscoveryCampaign {
-  id             String         @id @default(uuid())
-  organizationId String
-  createdById    String?
-  name           String
-  query          String
-  location       String?
-  niche          String?
-  maxResults     Int            @default(20)
-  status         CampaignStatus @default(DRAFT)
-  createdAt      DateTime       @default(now())
-  updatedAt      DateTime       @updatedAt
+  id                 String              @id @default(uuid())
+  organizationId     String
+  createdById        String?
+  name               String
+  query              String
+  location           String?
+  niche              String?
+  maxResults         Int                 @default(20)
+  resultsCount       Int                 @default(0)
+  errorMessage       String?
+  startedAt          DateTime?
+  completedAt        DateTime?
+  status             CampaignStatus      @default(DRAFT)
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
 
-  organization   Organization   @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  createdBy      User?          @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  organization       Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  createdBy          User?               @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  discoveredListings DiscoveredListing[]
 
   @@index([organizationId])
   @@index([status])
+}
+
+model DiscoveredListing {
+  id               String              @id @default(uuid())
+  organizationId   String
+  campaignId       String
+  businessName     String
+  websiteUrl       String?
+  normalizedDomain String?
+  sourceType       DiscoverySourceType @default(SEARCH_ENGINE)
+  sourceName       String?
+  directoryUrl     String?
+  phone            String?
+  address          String?
+  rating           Float?
+  reviewCount      Int?
+  rawPayload       Json?
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
+
+  organization     Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  campaign         DiscoveryCampaign   @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId])
+  @@index([campaignId])
+  @@index([organizationId, normalizedDomain])
 }
