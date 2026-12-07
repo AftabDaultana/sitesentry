@@ -1,47 +1,70 @@
 import {
+  ConflictException,
   Injectable,
-  ForbiddenException,
   NotFoundException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { CreateCampaignDto } from './dto/create-campaign.dto.js';
+import { DiscoverySourceType } from '../generated/prisma/index.js';
+
+export interface DiscoveredCandidate {
+  businessName: string;
+  websiteUrl?: string | null;
+  sourceType?: DiscoverySourceType;
+  sourceName?: string | null;
+  directoryUrl?: string | null;
+  phone?: string | null;
+  address?: string | null;
+  rating?: number | null;
+  reviewCount?: number | null;
+  rawPayload?: unknown;
+}
+
+export interface DiscoveryProvider {
+  search(params: {
+    query: string;
+    location?: string | null;
+    niche?: string | null;
+    maxResults: number;
+  }): Promise<DiscoveredCandidate[]>;
+}
 
 @Injectable()
 export class CampaignsService {
+  private discoveryProvider?: DiscoveryProvider;
+
   constructor(private readonly prisma: PrismaService) {}
 
-  private async resolveOrganizationId(
-    userId: string,
-    requestedOrgId?: string,
-  ): Promise<string> {
-    if (requestedOrgId) {
-      const member = await this.prisma.organizationMember.findUnique({
-        where: {
-          organizationId_userId: {
-            organizationId: requestedOrgId,
-            userId,
-          },
-        },
-        include: {
-          organization: {
-            select: { status: true },
-          },
-        },
-      });
-
-      if (
-        !member ||
-        member.status !== 'ACCEPTED' ||
-        member.organization.status !== 'ACTIVE'
-      ) {
-        throw new ForbiddenException(
-          'You do not have active membership access to this organization',
-        );
-      }
-
-      return requestedOrgId;
+  private normalizeWebsiteUrl(url?: string | null): {
+    websiteUrl: string | null;
+    normalizedDomain: string | null;
+  } {
+    const trimmed = url?.trim();
+    if (!trimmed) {
+      return { websiteUrl: null, normalizedDomain: null };
     }
 
+    const withProtocol = /^https?:\/\//i.test(trimmed)
+      ? trimmed
+      : `https://${trimmed}`;
+
+    try {
+      const parsed = new URL(withProtocol);
+      const normalizedDomain = parsed.hostname
+        .replace(/^www\./i, '')
+        .toLowerCase();
+
+      if (!normalizedDomain) {
+        return { websiteUrl: null, normalizedDomain: null };
+      }
+
+      return { websiteUrl: parsed.toString(), normalizedDomain };
+    } catch (error) {
+      return { websiteUrl: null, normalizedDomain: null };
+    }
+  }
+
+  private async resolveOrganizationId(userId: string): Promise<string> {
     const acceptedMembership = await this.prisma.organizationMember.findFirst({
       where: {
         userId,
@@ -61,10 +84,7 @@ export class CampaignsService {
   }
 
   async create(userId: string, dto: CreateCampaignDto) {
-    const organizationId = await this.resolveOrganizationId(
-      userId,
-      dto.organizationId,
-    );
+    const organizationId = await this.resolveOrganizationId(userId);
 
     return this.prisma.discoveryCampaign.create({
       data: {
@@ -80,11 +100,8 @@ export class CampaignsService {
     });
   }
 
-  async findAll(userId: string, requestedOrgId?: string) {
-    const organizationId = await this.resolveOrganizationId(
-      userId,
-      requestedOrgId,
-    );
+  async findAll(userId: string) {
+    const organizationId = await this.resolveOrganizationId(userId);
 
     return this.prisma.discoveryCampaign.findMany({
       where: { organizationId },
@@ -97,11 +114,8 @@ export class CampaignsService {
     });
   }
 
-  async findOne(userId: string, id: string, requestedOrgId?: string) {
-    const organizationId = await this.resolveOrganizationId(
-      userId,
-      requestedOrgId,
-    );
+  async findOne(userId: string, id: string) {
+    const organizationId = await this.resolveOrganizationId(userId);
 
     const campaign = await this.prisma.discoveryCampaign.findFirst({
       where: {
@@ -120,5 +134,151 @@ export class CampaignsService {
     }
 
     return campaign;
+  }
+
+  async run(userId: string, id: string) {
+    const campaign = await this.findOne(userId, id);
+
+    if (campaign.status === 'RUNNING') {
+      throw new ConflictException('Campaign discovery is already running.');
+    }
+
+    const startedAt = new Date();
+
+    await this.prisma.discoveryCampaign.update({
+      where: { id: campaign.id },
+      data: {
+        status: 'RUNNING',
+        startedAt,
+        completedAt: null,
+        errorMessage: null,
+      },
+    });
+
+    try {
+      const candidates = this.discoveryProvider
+        ? await this.discoveryProvider.search({
+            query: campaign.query,
+            location: campaign.location,
+            niche: campaign.niche,
+            maxResults: campaign.maxResults,
+          })
+        : [];
+
+      const existingListings = await this.prisma.discoveredListing.findMany({
+        where: { organizationId: campaign.organizationId },
+        select: {
+          businessName: true,
+          normalizedDomain: true,
+          address: true,
+        },
+      });
+
+      const seenDomains = new Set<string>(
+        existingListings
+          .map((item) => item.normalizedDomain)
+          .filter((domain): domain is string => Boolean(domain)),
+      );
+
+      const seenFallbackKeys = new Set<string>(
+        existingListings.map(
+          (item) =>
+            `${item.businessName.trim().toLowerCase()}::${(item.address ?? '').trim().toLowerCase()}`,
+        ),
+      );
+
+      const recordsToCreate: Array<{
+        organizationId: string;
+        campaignId: string;
+        businessName: string;
+        websiteUrl: string | null;
+        normalizedDomain: string | null;
+        sourceType: DiscoverySourceType;
+        sourceName: string | null;
+        directoryUrl: string | null;
+        phone: string | null;
+        address: string | null;
+        rating: number | null;
+        reviewCount: number | null;
+        rawPayload: object | undefined;
+      }> = [];
+
+      for (const candidate of candidates.slice(0, campaign.maxResults)) {
+        const businessName = candidate.businessName?.trim();
+        if (!businessName) continue;
+
+        const { websiteUrl, normalizedDomain } = this.normalizeWebsiteUrl(
+          candidate.websiteUrl,
+        );
+        const address = candidate.address?.trim() || null;
+        const fallbackKey = `${businessName.toLowerCase()}::${(address ?? '').toLowerCase()}`;
+
+        if (normalizedDomain) {
+          if (seenDomains.has(normalizedDomain)) continue;
+          seenDomains.add(normalizedDomain);
+        } else {
+          if (seenFallbackKeys.has(fallbackKey)) continue;
+          seenFallbackKeys.add(fallbackKey);
+        }
+
+        recordsToCreate.push({
+          organizationId: campaign.organizationId,
+          campaignId: campaign.id,
+          businessName,
+          websiteUrl,
+          normalizedDomain,
+          sourceType: candidate.sourceType ?? 'SEARCH_ENGINE',
+          sourceName: candidate.sourceName?.trim() || null,
+          directoryUrl: candidate.directoryUrl?.trim() || null,
+          phone: candidate.phone?.trim() || null,
+          address,
+          rating: candidate.rating ?? null,
+          reviewCount: candidate.reviewCount ?? null,
+          rawPayload:
+            candidate.rawPayload !== undefined
+              ? (candidate.rawPayload as object)
+              : undefined,
+        });
+      }
+
+      if (recordsToCreate.length > 0) {
+        await this.prisma.discoveredListing.createMany({
+          data: recordsToCreate,
+        });
+      }
+
+      const totalListingsCount = await this.prisma.discoveredListing.count({
+        where: { campaignId: campaign.id },
+      });
+
+      return this.prisma.discoveryCampaign.update({
+        where: { id: campaign.id },
+        data: {
+          status: 'COMPLETED',
+          resultsCount: totalListingsCount,
+          completedAt: new Date(),
+          errorMessage: null,
+        },
+        include: {
+          _count: {
+            select: { discoveredListings: true },
+          },
+        },
+      });
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : 'Discovery execution failed';
+
+      await this.prisma.discoveryCampaign.update({
+        where: { id: campaign.id },
+        data: {
+          status: 'FAILED',
+          completedAt: new Date(),
+          errorMessage: message.slice(0, 500),
+        },
+      });
+
+      throw error;
+    }
   }
 }

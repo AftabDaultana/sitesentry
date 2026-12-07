@@ -37,7 +37,19 @@ services:
     command: server /data --console-address ":9001"
     restart: unless-stopped
 
+  searxng:
+    image: searxng/searxng:latest
+    container_name: sitesentry-searxng
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./docker/searxng:/etc/searxng:rw
+    environment:
+      - SEARXNG_BASE_URL=http://localhost:8080/
+    restart: unless-stopped
+
 volumes:
   postgres_data:
   redis_data:
   minio_data:
+  searxng_data:

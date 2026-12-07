@@ -1,0 +1,10 @@
+use_default_settings: true
+
+server:
+  secret_key: "JHvuygkVUYVUFf67uyfugyv7^*T*&F&^F&*Yvf767dfcytccyjoljobkjvctyy6&%t7TF&F*767R^$E%D665d7ft76d^%D7rfc^^D&*T&yufvuyigu8f67d67"
+  limiter: false
+
+search:
+  formats:
+    - html
+    - json

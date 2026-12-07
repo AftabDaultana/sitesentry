@@ -13,7 +13,7 @@ import {
 import { AuthGuard } from '@nestjs/passport';
 import { Request } from 'express';
 import { CampaignsService } from './campaigns.service.js';
-import { ApiOperation } from '@nestjs/swagger';
+import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { CreateCampaignDto } from './dto/create-campaign.dto.js';
 
 interface AuthenticatedRequest extends Request {
@@ -23,6 +23,7 @@ interface AuthenticatedRequest extends Request {
 }
 
 @UseGuards(AuthGuard('jwt'))
+@ApiTags('Campaigns')
 @Controller('campaigns')
 export class CampaignsController {
   constructor(private readonly campaignsService: CampaignsService) {}
@@ -40,6 +41,7 @@ export class CampaignsController {
   }
 
   @Get()
+  @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: 'List discovery campaigns for the user organization',
   })
@@ -48,6 +50,7 @@ export class CampaignsController {
   }
 
   @Get(':id')
+  @HttpCode(HttpStatus.OK)
   @ApiOperation({
     summary: 'Get a discovery campaign by ID within the user organization',
   })
