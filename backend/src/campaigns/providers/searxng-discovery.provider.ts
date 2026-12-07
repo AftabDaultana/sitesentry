@@ -1,43 +1,28 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { DiscoverySourceType } from '../../generated/prisma/client.js';
+import { DiscoverySourceType } from '../../generated/prisma/index.js';
+import { DiscoveredCandidate } from '../campaigns.service.js';
 
-export interface DiscoverySearchInput {
+export interface DiscoverySearchParams {
   query: string;
-  niche?: string | null;
   location?: string | null;
+  niche?: string | null;
   maxResults: number;
 }
 
-export interface DiscoveredCandidate {
-  businessName: string;
-  websiteUrl: string;
-  sourceType: DiscoverySourceType;
-  sourceName?: string;
-  phone?: string;
-  address?: string;
-  city?: string;
-  country?: string;
-  rating?: number;
-  reviewCount?: number;
-  rawPayload?: Record<string, unknown>;
-}
-
 export interface DiscoveryProvider {
-  discover(input: DiscoverySearchInput): Promise<DiscoveredCandidate[]>;
+  search(params: DiscoverySearchParams): Promise<DiscoveredCandidate[]>;
 }
 
 interface SearxngResultItem {
-  title?: string;
   url?: string;
+  title?: string;
   content?: string;
   engine?: string;
   engines?: string[];
-  [key: string]: unknown;
 }
 
 interface SearxngSearchResponse {
-  query?: string;
   results?: SearxngResultItem[];
 }
 
@@ -45,33 +30,42 @@ interface SearxngSearchResponse {
 export class SearxngDiscoveryProvider implements DiscoveryProvider {
   private readonly logger = new Logger(SearxngDiscoveryProvider.name);
   private readonly baseUrl: string;
-  private readonly timeoutMs = 15_000;
-  private readonly maxPages = 5;
+  private readonly requestTimeoutMs: number;
+  private readonly maxPages = 3;
+  private readonly pageDelayMs = 1500;
 
   constructor(private readonly configService: ConfigService) {
-    const configuredUrl =
+    this.baseUrl = (
       this.configService.get<string>('SEARXNG_BASE_URL') ||
-      'http://localhost:8080';
-    this.baseUrl = configuredUrl.replace(/\/+$/, '');
+      'http://localhost:8080'
+    ).replace(/\/+$/, '');
+
+    this.requestTimeoutMs = Number(
+      this.configService.get<string>('SEARXNG_TIMEOUT_MS') || 15000,
+    );
   }
 
-  async discover(input: DiscoverySearchInput): Promise<DiscoveredCandidate[]> {
-    const searchQuery = this.buildSearchQuery(input);
+  async search(params: DiscoverySearchParams): Promise<DiscoveredCandidate[]> {
+    const query = this.buildSearchQuery(params);
     const candidates: DiscoveredCandidate[] = [];
     const seenUrls = new Set<string>();
 
     for (let page = 1; page <= this.maxPages; page++) {
-      if (candidates.length >= input.maxResults) {
+      if (candidates.length >= params.maxResults) {
         break;
       }
 
-      const items = await this.fetchPage(searchQuery, page);
+      if (page > 1) {
+        await this.sleep(this.pageDelayMs);
+      }
+
+      const items = await this.fetchPage(query, page);
       if (items.length === 0) {
         break;
       }
 
       for (const item of items) {
-        if (candidates.length >= input.maxResults) {
+        if (candidates.length >= params.maxResults) {
           break;
         }
 
@@ -87,8 +81,8 @@ export class SearxngDiscoveryProvider implements DiscoveryProvider {
           websiteUrl: rawUrl,
           sourceType: DiscoverySourceType.SEARCH_ENGINE,
           sourceName: item.engine || item.engines?.[0] || 'searxng',
-          city: input.location?.trim() || undefined,
-          rawPayload: item as Record<string, unknown>,
+          email: this.extractEmailFromText(item.content),
+          rawPayload: item,
         });
       }
     }
@@ -96,31 +90,25 @@ export class SearxngDiscoveryProvider implements DiscoveryProvider {
     return candidates;
   }
 
-  private buildSearchQuery(input: DiscoverySearchInput): string {
-    return [input.query, input.niche, input.location]
-      .map((part) => part?.trim())
-      .filter((part): part is string => Boolean(part))
-      .join(' ');
-  }
-
   private async fetchPage(
-    searchQuery: string,
+    query: string,
     page: number,
   ): Promise<SearxngResultItem[]> {
     const url = new URL(`${this.baseUrl}/search`);
-    url.searchParams.set('q', searchQuery);
+    url.searchParams.set('q', query);
     url.searchParams.set('format', 'json');
     url.searchParams.set('pageno', String(page));
 
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), this.timeoutMs);
+    const timeoutId = setTimeout(
+      () => controller.abort(),
+      this.requestTimeoutMs,
+    );
 
     try {
       const response = await fetch(url.toString(), {
         method: 'GET',
-        headers: {
-          Accept: 'application/json',
-        },
+        headers: { Accept: 'application/json' },
         signal: controller.signal,
       });
 
@@ -133,29 +121,73 @@ export class SearxngDiscoveryProvider implements DiscoveryProvider {
       const data = (await response.json()) as SearxngSearchResponse;
       return Array.isArray(data.results) ? data.results : [];
     } catch (error) {
+      const message =
+        error instanceof Error ? error.message : 'Unknown SearXNG error';
       this.logger.error(
-        `Failed querying SearXNG (query="${searchQuery}", page=${page})`,
-        error instanceof Error ? error.stack : String(error),
+        `SearXNG fetch failed for "${query}" (page ${page}): ${message}`,
       );
       throw error;
     } finally {
-      clearTimeout(timer);
+      clearTimeout(timeoutId);
     }
+  }
+
+  private buildSearchQuery(params: {
+    query: string;
+    location?: string | null;
+    niche?: string | null;
+  }): string {
+    const query = params.query.trim();
+    const niche = params.niche?.trim();
+    const location = params.location?.trim();
+
+    const parts = [query];
+
+    if (niche && !query.toLowerCase().includes(niche.toLowerCase())) {
+      parts.push(niche);
+    }
+
+    if (location && !query.toLowerCase().includes(location.toLowerCase())) {
+      parts.push(location);
+    }
+
+    return parts.filter(Boolean).join(' ');
   }
 
   private extractBusinessName(
     title: string | undefined,
     fallbackUrl: string,
   ): string {
-    const cleaned = title?.trim();
-    if (cleaned) {
-      return cleaned.slice(0, 255);
+    if (title?.trim()) {
+      return title.split(/\s+[|\-–—:]\s+/)[0]?.trim() || title.trim();
     }
 
     try {
-      return new URL(fallbackUrl).hostname.replace(/^www\./, '');
+      return new URL(fallbackUrl).hostname.replace(/^www\./i, '');
     } catch {
-      return fallbackUrl.slice(0, 255);
+      return fallbackUrl;
     }
+  }
+
+  private extractEmailFromText(text?: string): string | null {
+    if (!text) {
+      return null;
+    }
+
+    const match = text.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i);
+    if (!match) {
+      return null;
+    }
+
+    const candidate = match[0].trim().toLowerCase();
+    if (/\.(png|jpg|jpeg|gif|svg|webp)$/i.test(candidate)) {
+      return null;
+    }
+
+    return candidate;
+  }
+
+  private sleep(ms: number): Promise<void> {
+    return new Promise((resolve) => setTimeout(resolve, ms));
   }
 }

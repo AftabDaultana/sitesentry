@@ -10,6 +10,7 @@ import { CampaignsModule } from './campaigns/campaigns.module.js';
 import { UsersModule } from './users/users.module.js';
 import { CloudinaryModule } from './cloudinary/cloudinary.module.js';
 import { OrganizationsModule } from './organizations/organizations.module.js';
+import { ListingsModule } from './listings/listings.module.js';
 
 @Module({
   imports: [
@@ -25,6 +26,7 @@ import { OrganizationsModule } from './organizations/organizations.module.js';
     UsersModule,
     CloudinaryModule,
     OrganizationsModule,
+    ListingsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

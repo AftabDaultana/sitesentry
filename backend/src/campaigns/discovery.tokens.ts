@@ -1,0 +1,1 @@
+export const DISCOVERY_PROVIDER = Symbol('DISCOVERY_PROVIDER');

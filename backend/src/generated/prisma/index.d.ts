@@ -7416,6 +7416,7 @@ export namespace Prisma {
     sourceType: $Enums.DiscoverySourceType | null
     sourceName: string | null
     directoryUrl: string | null
+    email: string | null
     phone: string | null
     address: string | null
     rating: number | null
@@ -7434,6 +7435,7 @@ export namespace Prisma {
     sourceType: $Enums.DiscoverySourceType | null
     sourceName: string | null
     directoryUrl: string | null
+    email: string | null
     phone: string | null
     address: string | null
     rating: number | null
@@ -7452,6 +7454,7 @@ export namespace Prisma {
     sourceType: number
     sourceName: number
     directoryUrl: number
+    email: number
     phone: number
     address: number
     rating: number
@@ -7483,6 +7486,7 @@ export namespace Prisma {
     sourceType?: true
     sourceName?: true
     directoryUrl?: true
+    email?: true
     phone?: true
     address?: true
     rating?: true
@@ -7501,6 +7505,7 @@ export namespace Prisma {
     sourceType?: true
     sourceName?: true
     directoryUrl?: true
+    email?: true
     phone?: true
     address?: true
     rating?: true
@@ -7519,6 +7524,7 @@ export namespace Prisma {
     sourceType?: true
     sourceName?: true
     directoryUrl?: true
+    email?: true
     phone?: true
     address?: true
     rating?: true
@@ -7625,6 +7631,7 @@ export namespace Prisma {
     sourceType: $Enums.DiscoverySourceType
     sourceName: string | null
     directoryUrl: string | null
+    email: string | null
     phone: string | null
     address: string | null
     rating: number | null
@@ -7663,6 +7670,7 @@ export namespace Prisma {
     sourceType?: boolean
     sourceName?: boolean
     directoryUrl?: boolean
+    email?: boolean
     phone?: boolean
     address?: boolean
     rating?: boolean
@@ -7684,6 +7692,7 @@ export namespace Prisma {
     sourceType?: boolean
     sourceName?: boolean
     directoryUrl?: boolean
+    email?: boolean
     phone?: boolean
     address?: boolean
     rating?: boolean
@@ -7705,6 +7714,7 @@ export namespace Prisma {
     sourceType?: boolean
     sourceName?: boolean
     directoryUrl?: boolean
+    email?: boolean
     phone?: boolean
     address?: boolean
     rating?: boolean
@@ -7726,6 +7736,7 @@ export namespace Prisma {
     sourceType?: boolean
     sourceName?: boolean
     directoryUrl?: boolean
+    email?: boolean
     phone?: boolean
     address?: boolean
     rating?: boolean
@@ -7735,7 +7746,7 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type DiscoveredListingOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "organizationId" | "campaignId" | "businessName" | "websiteUrl" | "normalizedDomain" | "sourceType" | "sourceName" | "directoryUrl" | "phone" | "address" | "rating" | "reviewCount" | "rawPayload" | "createdAt" | "updatedAt", ExtArgs["result"]["discoveredListing"]>
+  export type DiscoveredListingOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "organizationId" | "campaignId" | "businessName" | "websiteUrl" | "normalizedDomain" | "sourceType" | "sourceName" | "directoryUrl" | "email" | "phone" | "address" | "rating" | "reviewCount" | "rawPayload" | "createdAt" | "updatedAt", ExtArgs["result"]["discoveredListing"]>
   export type DiscoveredListingInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     organization?: boolean | OrganizationDefaultArgs<ExtArgs>
     campaign?: boolean | DiscoveryCampaignDefaultArgs<ExtArgs>
@@ -7765,6 +7776,7 @@ export namespace Prisma {
       sourceType: $Enums.DiscoverySourceType
       sourceName: string | null
       directoryUrl: string | null
+      email: string | null
       phone: string | null
       address: string | null
       rating: number | null
@@ -8206,6 +8218,7 @@ export namespace Prisma {
     readonly sourceType: FieldRef<"DiscoveredListing", 'DiscoverySourceType'>
     readonly sourceName: FieldRef<"DiscoveredListing", 'String'>
     readonly directoryUrl: FieldRef<"DiscoveredListing", 'String'>
+    readonly email: FieldRef<"DiscoveredListing", 'String'>
     readonly phone: FieldRef<"DiscoveredListing", 'String'>
     readonly address: FieldRef<"DiscoveredListing", 'String'>
     readonly rating: FieldRef<"DiscoveredListing", 'Float'>
@@ -8731,6 +8744,7 @@ export namespace Prisma {
     sourceType: 'sourceType',
     sourceName: 'sourceName',
     directoryUrl: 'directoryUrl',
+    email: 'email',
     phone: 'phone',
     address: 'address',
     rating: 'rating',
@@ -9379,6 +9393,7 @@ export namespace Prisma {
     sourceType?: EnumDiscoverySourceTypeFilter<"DiscoveredListing"> | $Enums.DiscoverySourceType
     sourceName?: StringNullableFilter<"DiscoveredListing"> | string | null
     directoryUrl?: StringNullableFilter<"DiscoveredListing"> | string | null
+    email?: StringNullableFilter<"DiscoveredListing"> | string | null
     phone?: StringNullableFilter<"DiscoveredListing"> | string | null
     address?: StringNullableFilter<"DiscoveredListing"> | string | null
     rating?: FloatNullableFilter<"DiscoveredListing"> | number | null
@@ -9400,6 +9415,7 @@ export namespace Prisma {
     sourceType?: SortOrder
     sourceName?: SortOrderInput | SortOrder
     directoryUrl?: SortOrderInput | SortOrder
+    email?: SortOrderInput | SortOrder
     phone?: SortOrderInput | SortOrder
     address?: SortOrderInput | SortOrder
     rating?: SortOrderInput | SortOrder
@@ -9424,6 +9440,7 @@ export namespace Prisma {
     sourceType?: EnumDiscoverySourceTypeFilter<"DiscoveredListing"> | $Enums.DiscoverySourceType
     sourceName?: StringNullableFilter<"DiscoveredListing"> | string | null
     directoryUrl?: StringNullableFilter<"DiscoveredListing"> | string | null
+    email?: StringNullableFilter<"DiscoveredListing"> | string | null
     phone?: StringNullableFilter<"DiscoveredListing"> | string | null
     address?: StringNullableFilter<"DiscoveredListing"> | string | null
     rating?: FloatNullableFilter<"DiscoveredListing"> | number | null
@@ -9445,6 +9462,7 @@ export namespace Prisma {
     sourceType?: SortOrder
     sourceName?: SortOrderInput | SortOrder
     directoryUrl?: SortOrderInput | SortOrder
+    email?: SortOrderInput | SortOrder
     phone?: SortOrderInput | SortOrder
     address?: SortOrderInput | SortOrder
     rating?: SortOrderInput | SortOrder
@@ -9472,6 +9490,7 @@ export namespace Prisma {
     sourceType?: EnumDiscoverySourceTypeWithAggregatesFilter<"DiscoveredListing"> | $Enums.DiscoverySourceType
     sourceName?: StringNullableWithAggregatesFilter<"DiscoveredListing"> | string | null
     directoryUrl?: StringNullableWithAggregatesFilter<"DiscoveredListing"> | string | null
+    email?: StringNullableWithAggregatesFilter<"DiscoveredListing"> | string | null
     phone?: StringNullableWithAggregatesFilter<"DiscoveredListing"> | string | null
     address?: StringNullableWithAggregatesFilter<"DiscoveredListing"> | string | null
     rating?: FloatNullableWithAggregatesFilter<"DiscoveredListing"> | number | null
@@ -9932,6 +9951,7 @@ export namespace Prisma {
     sourceType?: $Enums.DiscoverySourceType
     sourceName?: string | null
     directoryUrl?: string | null
+    email?: string | null
     phone?: string | null
     address?: string | null
     rating?: number | null
@@ -9953,6 +9973,7 @@ export namespace Prisma {
     sourceType?: $Enums.DiscoverySourceType
     sourceName?: string | null
     directoryUrl?: string | null
+    email?: string | null
     phone?: string | null
     address?: string | null
     rating?: number | null
@@ -9970,6 +9991,7 @@ export namespace Prisma {
     sourceType?: EnumDiscoverySourceTypeFieldUpdateOperationsInput | $Enums.DiscoverySourceType
     sourceName?: NullableStringFieldUpdateOperationsInput | string | null
     directoryUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
     rating?: NullableFloatFieldUpdateOperationsInput | number | null
@@ -9991,6 +10013,7 @@ export namespace Prisma {
     sourceType?: EnumDiscoverySourceTypeFieldUpdateOperationsInput | $Enums.DiscoverySourceType
     sourceName?: NullableStringFieldUpdateOperationsInput | string | null
     directoryUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
     rating?: NullableFloatFieldUpdateOperationsInput | number | null
@@ -10010,6 +10033,7 @@ export namespace Prisma {
     sourceType?: $Enums.DiscoverySourceType
     sourceName?: string | null
     directoryUrl?: string | null
+    email?: string | null
     phone?: string | null
     address?: string | null
     rating?: number | null
@@ -10027,6 +10051,7 @@ export namespace Prisma {
     sourceType?: EnumDiscoverySourceTypeFieldUpdateOperationsInput | $Enums.DiscoverySourceType
     sourceName?: NullableStringFieldUpdateOperationsInput | string | null
     directoryUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
     rating?: NullableFloatFieldUpdateOperationsInput | number | null
@@ -10046,6 +10071,7 @@ export namespace Prisma {
     sourceType?: EnumDiscoverySourceTypeFieldUpdateOperationsInput | $Enums.DiscoverySourceType
     sourceName?: NullableStringFieldUpdateOperationsInput | string | null
     directoryUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
     rating?: NullableFloatFieldUpdateOperationsInput | number | null
@@ -10635,6 +10661,7 @@ export namespace Prisma {
     sourceType?: SortOrder
     sourceName?: SortOrder
     directoryUrl?: SortOrder
+    email?: SortOrder
     phone?: SortOrder
     address?: SortOrder
     rating?: SortOrder
@@ -10659,6 +10686,7 @@ export namespace Prisma {
     sourceType?: SortOrder
     sourceName?: SortOrder
     directoryUrl?: SortOrder
+    email?: SortOrder
     phone?: SortOrder
     address?: SortOrder
     rating?: SortOrder
@@ -10677,6 +10705,7 @@ export namespace Prisma {
     sourceType?: SortOrder
     sourceName?: SortOrder
     directoryUrl?: SortOrder
+    email?: SortOrder
     phone?: SortOrder
     address?: SortOrder
     rating?: SortOrder
@@ -11862,6 +11891,7 @@ export namespace Prisma {
     sourceType?: $Enums.DiscoverySourceType
     sourceName?: string | null
     directoryUrl?: string | null
+    email?: string | null
     phone?: string | null
     address?: string | null
     rating?: number | null
@@ -11881,6 +11911,7 @@ export namespace Prisma {
     sourceType?: $Enums.DiscoverySourceType
     sourceName?: string | null
     directoryUrl?: string | null
+    email?: string | null
     phone?: string | null
     address?: string | null
     rating?: number | null
@@ -11961,6 +11992,7 @@ export namespace Prisma {
     sourceType?: EnumDiscoverySourceTypeFilter<"DiscoveredListing"> | $Enums.DiscoverySourceType
     sourceName?: StringNullableFilter<"DiscoveredListing"> | string | null
     directoryUrl?: StringNullableFilter<"DiscoveredListing"> | string | null
+    email?: StringNullableFilter<"DiscoveredListing"> | string | null
     phone?: StringNullableFilter<"DiscoveredListing"> | string | null
     address?: StringNullableFilter<"DiscoveredListing"> | string | null
     rating?: FloatNullableFilter<"DiscoveredListing"> | number | null
@@ -12252,6 +12284,7 @@ export namespace Prisma {
     sourceType?: $Enums.DiscoverySourceType
     sourceName?: string | null
     directoryUrl?: string | null
+    email?: string | null
     phone?: string | null
     address?: string | null
     rating?: number | null
@@ -12271,6 +12304,7 @@ export namespace Prisma {
     sourceType?: $Enums.DiscoverySourceType
     sourceName?: string | null
     directoryUrl?: string | null
+    email?: string | null
     phone?: string | null
     address?: string | null
     rating?: number | null
@@ -12705,6 +12739,7 @@ export namespace Prisma {
     sourceType?: $Enums.DiscoverySourceType
     sourceName?: string | null
     directoryUrl?: string | null
+    email?: string | null
     phone?: string | null
     address?: string | null
     rating?: number | null
@@ -12802,6 +12837,7 @@ export namespace Prisma {
     sourceType?: EnumDiscoverySourceTypeFieldUpdateOperationsInput | $Enums.DiscoverySourceType
     sourceName?: NullableStringFieldUpdateOperationsInput | string | null
     directoryUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
     rating?: NullableFloatFieldUpdateOperationsInput | number | null
@@ -12821,6 +12857,7 @@ export namespace Prisma {
     sourceType?: EnumDiscoverySourceTypeFieldUpdateOperationsInput | $Enums.DiscoverySourceType
     sourceName?: NullableStringFieldUpdateOperationsInput | string | null
     directoryUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
     rating?: NullableFloatFieldUpdateOperationsInput | number | null
@@ -12839,6 +12876,7 @@ export namespace Prisma {
     sourceType?: EnumDiscoverySourceTypeFieldUpdateOperationsInput | $Enums.DiscoverySourceType
     sourceName?: NullableStringFieldUpdateOperationsInput | string | null
     directoryUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
     rating?: NullableFloatFieldUpdateOperationsInput | number | null
@@ -12857,6 +12895,7 @@ export namespace Prisma {
     sourceType?: $Enums.DiscoverySourceType
     sourceName?: string | null
     directoryUrl?: string | null
+    email?: string | null
     phone?: string | null
     address?: string | null
     rating?: number | null
@@ -12874,6 +12913,7 @@ export namespace Prisma {
     sourceType?: EnumDiscoverySourceTypeFieldUpdateOperationsInput | $Enums.DiscoverySourceType
     sourceName?: NullableStringFieldUpdateOperationsInput | string | null
     directoryUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
     rating?: NullableFloatFieldUpdateOperationsInput | number | null
@@ -12893,6 +12933,7 @@ export namespace Prisma {
     sourceType?: EnumDiscoverySourceTypeFieldUpdateOperationsInput | $Enums.DiscoverySourceType
     sourceName?: NullableStringFieldUpdateOperationsInput | string | null
     directoryUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
     rating?: NullableFloatFieldUpdateOperationsInput | number | null
@@ -12911,6 +12952,7 @@ export namespace Prisma {
     sourceType?: EnumDiscoverySourceTypeFieldUpdateOperationsInput | $Enums.DiscoverySourceType
     sourceName?: NullableStringFieldUpdateOperationsInput | string | null
     directoryUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
     phone?: NullableStringFieldUpdateOperationsInput | string | null
     address?: NullableStringFieldUpdateOperationsInput | string | null
     rating?: NullableFloatFieldUpdateOperationsInput | number | null

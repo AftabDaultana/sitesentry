@@ -146,6 +146,7 @@ model DiscoveredListing {
   sourceType       DiscoverySourceType @default(SEARCH_ENGINE)
   sourceName       String?
   directoryUrl     String?
+  email            String?
   phone            String?
   address          String?
   rating           Float?

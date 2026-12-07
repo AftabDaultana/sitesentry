@@ -1,11 +1,14 @@
 import {
   ConflictException,
+  Inject,
   Injectable,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { CreateCampaignDto } from './dto/create-campaign.dto.js';
 import { DiscoverySourceType } from '../generated/prisma/index.js';
+import { DISCOVERY_PROVIDER } from './discovery.tokens.js';
 
 export interface DiscoveredCandidate {
   businessName: string;
@@ -13,6 +16,7 @@ export interface DiscoveredCandidate {
   sourceType?: DiscoverySourceType;
   sourceName?: string | null;
   directoryUrl?: string | null;
+  email?: string | null;
   phone?: string | null;
   address?: string | null;
   rating?: number | null;
@@ -31,9 +35,12 @@ export interface DiscoveryProvider {
 
 @Injectable()
 export class CampaignsService {
-  private discoveryProvider?: DiscoveryProvider;
-
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    @Optional()
+    @Inject(DISCOVERY_PROVIDER)
+    private readonly discoveryProvider?: DiscoveryProvider,
+  ) {}
 
   private normalizeWebsiteUrl(url?: string | null): {
     websiteUrl: string | null;
@@ -196,6 +203,7 @@ export class CampaignsService {
         sourceType: DiscoverySourceType;
         sourceName: string | null;
         directoryUrl: string | null;
+        email: string | null;
         phone: string | null;
         address: string | null;
         rating: number | null;
@@ -230,6 +238,7 @@ export class CampaignsService {
           sourceType: candidate.sourceType ?? 'SEARCH_ENGINE',
           sourceName: candidate.sourceName?.trim() || null,
           directoryUrl: candidate.directoryUrl?.trim() || null,
+          email: candidate.email?.trim().toLowerCase() || null,
           phone: candidate.phone?.trim() || null,
           address,
           rating: candidate.rating ?? null,

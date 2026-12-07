@@ -190,6 +190,7 @@ exports.Prisma.DiscoveredListingScalarFieldEnum = {
   sourceType: 'sourceType',
   sourceName: 'sourceName',
   directoryUrl: 'directoryUrl',
+  email: 'email',
   phone: 'phone',
   address: 'address',
   rating: 'rating',

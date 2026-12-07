@@ -60,4 +60,17 @@ export class CampaignsController {
   ) {
     return this.campaignsService.findOne(req.user.id, id);
   }
+
+  @Post(':id/run')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Execute a discovery campaign and presist existing campaigns',
+  })
+  async run(
+    @Req() req: AuthenticatedRequest,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    const userId = req.user.id;
+    return this.campaignsService.run(userId, id);
+  }
 }

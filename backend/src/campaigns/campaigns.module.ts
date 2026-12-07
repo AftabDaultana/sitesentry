@@ -4,8 +4,7 @@ import { CampaignsController } from './campaigns.controller.js';
 import { CampaignsService } from './campaigns.service.js';
 import { PrismaModule } from '../prisma/prisma.module.js';
 import { SearxngDiscoveryProvider } from './providers/searxng-discovery.provider.js';
-
-export const DISCOVERY_PROVIDER = Symbol('DISCOVERY_PROVIDER');
+import { DISCOVERY_PROVIDER } from './discovery.tokens.js';
 
 @Module({
   imports: [ConfigModule, PrismaModule],
