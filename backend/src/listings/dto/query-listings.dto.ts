@@ -1,6 +1,7 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import {
+  IsBoolean,
   IsEnum,
   IsInt,
   IsOptional,
@@ -25,6 +26,14 @@ export class QueryListingsDto {
   @IsOptional()
   @IsEnum(DiscoverySourceType)
   sourceType?: DiscoverySourceType;
+
+  @ApiPropertyOptional({
+    example: true,
+  })
+  @IsOptional()
+  @Transform(({ value }) => value === 'true' || value === true)
+  @IsBoolean()
+  shortlistedOnly?: boolean;
 
   @ApiPropertyOptional({
     example: 'adelaide roofing',

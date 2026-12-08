@@ -1,13 +1,13 @@
 import { Module } from '@nestjs/common';
-import { ConfigModule } from '@nestjs/config';
+import { ListingsModule } from '../listings/listings.module.js';
+import { PrismaModule } from '../prisma/prisma.module.js';
 import { CampaignsController } from './campaigns.controller.js';
 import { CampaignsService } from './campaigns.service.js';
-import { PrismaModule } from '../prisma/prisma.module.js';
-import { SearxngDiscoveryProvider } from './providers/searxng-discovery.provider.js';
 import { DISCOVERY_PROVIDER } from './discovery.tokens.js';
+import { SearxngDiscoveryProvider } from './providers/searxng-discovery.provider.js';
 
 @Module({
-  imports: [ConfigModule, PrismaModule],
+  imports: [PrismaModule, ListingsModule],
   controllers: [CampaignsController],
   providers: [
     CampaignsService,

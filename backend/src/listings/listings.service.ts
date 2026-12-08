@@ -36,13 +36,22 @@ export class ListingsService {
 
   async findAll(userId: string, query: QueryListingsDto) {
     const organizationId = await this.getActiveOrganizationId(userId);
-    const { campaignId, sourceType, search, page, limit } = query;
+    const { campaignId, sourceType, shortlistedOnly, search, page, limit } =
+      query;
     const skip = (page - 1) * limit;
 
     const where: Prisma.DiscoveredListingWhereInput = {
       organizationId,
       ...(campaignId ? { campaignId } : {}),
       ...(sourceType ? { sourceType } : {}),
+      ...(shortlistedOnly
+        ? {
+            rawPayload: {
+              path: ['enrichment', 'shortlistCandidate'],
+              equals: true,
+            },
+          }
+        : {}),
       ...(search?.trim()
         ? {
             OR: [

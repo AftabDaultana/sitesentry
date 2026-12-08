@@ -5,6 +5,7 @@ import {
   Param,
   ParseUUIDPipe,
   Patch,
+  Post,
   Query,
   Req,
   UseGuards,
@@ -14,6 +15,8 @@ import { AuthGuard } from '@nestjs/passport';
 import { QueryListingsDto } from './dto/query-listings.dto.js';
 import { UpdateListingDto } from './dto/update-listing.dto.js';
 import { ListingsService } from './listings.service.js';
+import { EnrichmentService } from './enrichment.service.js';
+import { LighthouseAuditService } from './lighthouse-audit.service.js';
 
 interface AuthenticatedRequest {
   user: {
@@ -25,7 +28,11 @@ interface AuthenticatedRequest {
 @Controller('listings')
 @UseGuards(AuthGuard('jwt'))
 export class ListingsController {
-  constructor(private readonly listingsService: ListingsService) {}
+  constructor(
+    private readonly listingsService: ListingsService,
+    private readonly enrichmentService: EnrichmentService,
+    private readonly lighthouseAuditService: LighthouseAuditService,
+  ) {}
 
   @Get()
   @ApiOperation({
@@ -91,5 +98,85 @@ export class ListingsController {
     @Body() dto: UpdateListingDto,
   ) {
     return this.listingsService.update(req.user.id, id, dto);
+  }
+
+  @Post(':id/enrich')
+  @ApiOperation({
+    summary: 'Enrich a discovered listing from its website',
+  })
+  @ApiParam({
+    name: 'id',
+    description: 'UUID of the discovered listing',
+    format: 'uuid',
+  })
+  @ApiResponse({
+    status: 201,
+    description: 'Listing enriched and updated successfully.',
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'Discovered listing not found.',
+  })
+  enrich(
+    @Req() req: AuthenticatedRequest,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    return this.enrichmentService.enrichListing(req.user.id, id);
+  }
+
+  @Post(':id/audit')
+  @ApiOperation({
+    summary: 'Run a Lighthouse audit on a single listing website',
+  })
+  @ApiParam({
+    name: 'id',
+    description: 'Discovered listing UUID',
+    format: 'uuid',
+  })
+  @ApiResponse({
+    status: 201,
+    description: 'Lighthouse audit completed and saved',
+  })
+  @ApiResponse({
+    status: 400,
+    description: 'Invalid UUID or listing has no websiteUrl',
+  })
+  @ApiResponse({
+    status: 401,
+    description: 'Unauthorized - missing or invalid access token',
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'Discovered listing not found in active organization',
+  })
+  auditOne(
+    @Req() req: AuthenticatedRequest,
+    @Param('id', new ParseUUIDPipe()) id: string,
+  ) {
+    return this.lighthouseAuditService.auditListing(req.user.id, id);
+  }
+
+  @Get(':id/lighthouse')
+  @ApiOperation({
+    summary: 'Get stored Lighthouse results for a single listing',
+  })
+  @ApiParam({
+    name: 'id',
+    description: 'Discovered listing UUID',
+    format: 'uuid',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Listing Lighthouse results retrieved',
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'Discovered listing not found in active organization',
+  })
+  getLighthouse(
+    @Req() req: AuthenticatedRequest,
+    @Param('id', new ParseUUIDPipe()) id: string,
+  ) {
+    return this.lighthouseAuditService.getListingLighthouse(req.user.id, id);
   }
 }

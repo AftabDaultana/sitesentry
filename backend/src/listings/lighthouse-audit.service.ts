@@ -1,0 +1,486 @@
+import {
+  BadRequestException,
+  ForbiddenException,
+  Injectable,
+  Logger,
+  NotFoundException,
+} from '@nestjs/common';
+import * as chromeLauncher from 'chrome-launcher';
+import lighthouse from 'lighthouse';
+import {
+  OrganizationMembershipStatus,
+  Prisma,
+} from '../generated/prisma/index.js';
+import { PrismaService } from '../prisma/prisma.service.js';
+import { ListingsService } from './listings.service.js';
+
+export interface LighthouseAuditSummary {
+  auditedAt: string;
+  finalUrl: string | null;
+  performanceScore: number | null;
+  accessibilityScore: number | null;
+  bestPracticesScore: number | null;
+  seoScore: number | null;
+  firstContentfulPaintMs: number | null;
+  largestContentfulPaintMs: number | null;
+  cumulativeLayoutShift: number | null;
+  totalBlockingTimeMs: number | null;
+  error?: string;
+}
+
+export interface BatchAuditResult {
+  campaignId: string;
+  totalListings: number;
+  audited: number;
+  skipped: number;
+  failed: number;
+  avgPerformanceScore: number | null;
+}
+
+export interface SingleAuditResult {
+  listing: Awaited<ReturnType<ListingsService['findOne']>>;
+  lighthouse: LighthouseAuditSummary;
+}
+
+export interface ListingLighthouseItem {
+  listingId: string;
+  businessName: string;
+  websiteUrl: string | null;
+  email: string | null;
+  phone: string | null;
+  shortlistCandidate: boolean;
+  audited: boolean;
+  lighthouse: LighthouseAuditSummary | null;
+}
+
+export interface CampaignLighthouseResponse {
+  campaignId: string;
+  totalListings: number;
+  auditedCount: number;
+  unauditedCount: number;
+  failedCount: number;
+  avgPerformanceScore: number | null;
+  avgAccessibilityScore: number | null;
+  avgBestPracticesScore: number | null;
+  avgSeoScore: number | null;
+  items: ListingLighthouseItem[];
+}
+
+@Injectable()
+export class LighthouseAuditService {
+  private readonly logger = new Logger(LighthouseAuditService.name);
+
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly listingService: ListingsService,
+  ) {}
+
+  private async runAndPersistAudit(listing: {
+    id: string;
+    websiteUrl: string | null;
+    rawPayload: Prisma.JsonValue;
+  }): Promise<LighthouseAuditSummary> {
+    if (!listing.websiteUrl) {
+      throw new BadRequestException(
+        'Listing does not have a websiteUrl to audit',
+      );
+    }
+    const targetUrl = listing.websiteUrl;
+    const summary = await this.executeLighthouse(targetUrl);
+
+    const existingPayload =
+      listing.rawPayload &&
+      typeof listing.rawPayload === 'object' &&
+      !Array.isArray(listing.rawPayload)
+        ? (listing.rawPayload as Prisma.InputJsonObject)
+        : {};
+
+    await this.prisma.discoveredListing.update({
+      where: { id: listing.id },
+      data: {
+        rawPayload: {
+          ...existingPayload,
+          lighthouse: summary as unknown as Prisma.InputJsonValue,
+        } satisfies Prisma.InputJsonObject,
+      },
+    });
+
+    return summary;
+  }
+
+  private async executeLighthouse(
+    url: string,
+  ): Promise<LighthouseAuditSummary> {
+    let chrome: chromeLauncher.LaunchedChrome | undefined;
+    const auditedAt = new Date().toISOString();
+
+    try {
+      chrome = await chromeLauncher.launch({
+        chromePath: process.env.CHROME_PATH || undefined,
+        chromeFlags: [
+          '--headless=new',
+          '--no-sandbox',
+          '--disable-setuid-sandbox',
+          '--disable-dev-shm-usage',
+          '--disable-gpu',
+        ],
+      });
+
+      const runnerResult = await lighthouse(url, {
+        port: chrome.port,
+        output: 'json',
+        logLevel: 'error',
+        onlyCategories: [
+          'performance',
+          'accessibility',
+          'best-practices',
+          'seo',
+        ],
+      });
+
+      const lhr = runnerResult?.lhr;
+      if (!lhr) {
+        return {
+          auditedAt,
+          finalUrl: url,
+          performanceScore: null,
+          accessibilityScore: null,
+          bestPracticesScore: null,
+          seoScore: null,
+          firstContentfulPaintMs: null,
+          largestContentfulPaintMs: null,
+          cumulativeLayoutShift: null,
+          totalBlockingTimeMs: null,
+          error: 'Lighthouse returned no report',
+        };
+      }
+
+      const toScore = (val?: number | null) =>
+        typeof val === 'number' ? Math.round(val * 100) : null;
+
+      return {
+        auditedAt,
+        finalUrl: lhr.finalDisplayedUrl ?? lhr.finalUrl ?? url,
+        performanceScore: toScore(lhr.categories.performance?.score),
+        accessibilityScore: toScore(lhr.categories.accessibility?.score),
+        bestPracticesScore: toScore(lhr.categories['best-practices']?.score),
+        seoScore: toScore(lhr.categories.seo?.score),
+        firstContentfulPaintMs:
+          typeof lhr.audits['first-contentful-paint']?.numericValue === 'number'
+            ? Math.round(lhr.audits['first-contentful-paint'].numericValue)
+            : null,
+        largestContentfulPaintMs:
+          typeof lhr.audits['largest-contentful-paint']?.numericValue ===
+          'number'
+            ? Math.round(lhr.audits['largest-contentful-paint'].numericValue)
+            : null,
+        cumulativeLayoutShift:
+          typeof lhr.audits['cumulative-layout-shift']?.numericValue ===
+          'number'
+            ? Number(
+                lhr.audits['cumulative-layout-shift'].numericValue.toFixed(3),
+              )
+            : null,
+        totalBlockingTimeMs:
+          typeof lhr.audits['total-blocking-time']?.numericValue === 'number'
+            ? Math.round(lhr.audits['total-blocking-time'].numericValue)
+            : null,
+      };
+    } catch (error) {
+      const msg =
+        error instanceof Error ? error.message : 'Lighthouse audit failed';
+      this.logger.warn(`Lighthouse failed for ${url}: ${msg}`);
+
+      return {
+        auditedAt,
+        finalUrl: url,
+        performanceScore: null,
+        accessibilityScore: null,
+        bestPracticesScore: null,
+        seoScore: null,
+        firstContentfulPaintMs: null,
+        largestContentfulPaintMs: null,
+        cumulativeLayoutShift: null,
+        totalBlockingTimeMs: null,
+        error: msg,
+      };
+    } finally {
+      if (chrome) {
+        try {
+          await chrome.kill();
+        } catch {}
+      }
+    }
+  }
+
+  private extractPayloadObject(
+    rawPayload: Prisma.JsonValue,
+  ): Record<string, unknown> | null {
+    if (
+      !rawPayload ||
+      typeof rawPayload !== 'object' ||
+      Array.isArray(rawPayload)
+    ) {
+      return null;
+    }
+    return rawPayload as Record<string, unknown>;
+  }
+
+  private extractLighthouseSummary(
+    rawPayload: Prisma.JsonValue,
+  ): LighthouseAuditSummary | null {
+    const payload = this.extractPayloadObject(rawPayload);
+    const lh = payload?.lighthouse;
+    if (!lh || typeof lh !== 'object' || Array.isArray(lh)) {
+      return null;
+    }
+    return lh as unknown as LighthouseAuditSummary;
+  }
+
+  private extractShortlistFlag(rawPayload: Prisma.JsonValue): boolean {
+    const payload = this.extractPayloadObject(rawPayload);
+    const enrichment = payload?.enrichment;
+    if (
+      !enrichment ||
+      typeof enrichment !== 'object' ||
+      Array.isArray(enrichment)
+    ) {
+      return false;
+    }
+    return Boolean((enrichment as Record<string, unknown>).shortlistCandidate);
+  }
+
+  async auditListing(
+    userId: string,
+    listingId: string,
+  ): Promise<SingleAuditResult> {
+    const listing = await this.listingService.findOne(userId, listingId);
+
+    if (!listing.websiteUrl) {
+      throw new BadRequestException('Listing does not have a URL to audit.');
+    }
+
+    const summary = await this.runAndPersistAudit(listing);
+    const updated = await this.listingService.findOne(userId, listingId);
+
+    return {
+      listing: updated,
+      lighthouse: summary,
+    };
+  }
+
+  async auditCampaign(
+    userId: string,
+    campaignId: string,
+    force = false,
+  ): Promise<BatchAuditResult> {
+    const membership = await this.prisma.organizationMember.findFirst({
+      where: {
+        userId,
+        status: OrganizationMembershipStatus.ACCEPTED,
+        organization: { status: 'ACTIVE' },
+      },
+      select: { organizationId: true },
+    });
+
+    if (!membership) {
+      throw new ForbiddenException(
+        'You must belong to an active organization to audit campaigns',
+      );
+    }
+
+    const campaign = await this.prisma.discoveryCampaign.findFirst({
+      where: {
+        id: campaignId,
+        organizationId: membership.organizationId,
+      },
+      select: { id: true },
+    });
+
+    if (!campaign) {
+      throw new NotFoundException('Discovery campaign not found');
+    }
+
+    const listings = await this.prisma.discoveredListing.findMany({
+      where: {
+        campaignId,
+        organizationId: membership.organizationId,
+      },
+      orderBy: { createdAt: 'asc' },
+    });
+
+    const toAudit = listings.filter((listing) => {
+      if (!listing.websiteUrl) return false;
+      if (force) return true;
+
+      const payload =
+        listing.rawPayload &&
+        typeof listing.rawPayload === 'object' &&
+        !Array.isArray(listing.rawPayload)
+          ? (listing.rawPayload as Record<string, unknown>)
+          : null;
+
+      return !payload?.lighthouse;
+    });
+
+    let audited = 0;
+    let failed = 0;
+    const perfScores: number[] = [];
+
+    const concurrency = 1;
+    let cursor = 0;
+
+    const workers = Array.from(
+      { length: Math.min(concurrency, toAudit.length) },
+      async () => {
+        while (cursor < toAudit.length) {
+          const index = cursor++;
+          const listing = toAudit[index];
+          const summary = await this.runAndPersistAudit(listing);
+
+          if (summary.error) {
+            failed++;
+          } else {
+            audited++;
+            if (typeof summary.performanceScore === 'number') {
+              perfScores.push(summary.performanceScore);
+            }
+          }
+        }
+      },
+    );
+
+    await Promise.all(workers);
+
+    const avgPerformanceScore =
+      perfScores.length > 0
+        ? Math.round(
+            perfScores.reduce((sum, n) => sum + n, 0) / perfScores.length,
+          )
+        : null;
+
+    return {
+      campaignId,
+      totalListings: listings.length,
+      audited,
+      skipped: listings.length - toAudit.length,
+      failed,
+      avgPerformanceScore,
+    };
+  }
+
+  async getListingLighthouse(userId: string, listingId: string) {
+    const listing = await this.listingService.findOne(userId, listingId);
+    const lighthouse = this.extractLighthouseSummary(listing.rawPayload);
+
+    return {
+      listingId: listing.id,
+      businessName: listing.businessName,
+      websiteUrl: listing.websiteUrl,
+      shortlistCandidate: this.extractShortlistFlag(listing.rawPayload),
+      audited: Boolean(lighthouse),
+      lighthouse,
+    };
+  }
+
+  async getCampaignLighthouse(
+    userId: string,
+    campaignId: string,
+  ): Promise<CampaignLighthouseResponse> {
+    const membership = await this.prisma.organizationMember.findFirst({
+      where: {
+        userId,
+        status: OrganizationMembershipStatus.ACCEPTED,
+        organization: { status: 'ACTIVE' },
+      },
+      select: { organizationId: true },
+    });
+
+    if (!membership) {
+      throw new ForbiddenException(
+        'You must belong to an active organization to view Lighthouse results',
+      );
+    }
+
+    const campaign = await this.prisma.discoveryCampaign.findFirst({
+      where: {
+        id: campaignId,
+        organizationId: membership.organizationId,
+      },
+      select: { id: true },
+    });
+
+    if (!campaign) {
+      throw new NotFoundException('Discovery campaign not found');
+    }
+
+    const listings = await this.prisma.discoveredListing.findMany({
+      where: {
+        campaignId,
+        organizationId: membership.organizationId,
+      },
+      orderBy: { createdAt: 'asc' },
+    });
+
+    const perf: number[] = [];
+    const a11y: number[] = [];
+    const bp: number[] = [];
+    const seo: number[] = [];
+    let auditedCount = 0;
+    let failedCount = 0;
+
+    const items: ListingLighthouseItem[] = listings.map((listing) => {
+      const lighthouse = this.extractLighthouseSummary(listing.rawPayload);
+      const audited = Boolean(lighthouse);
+
+      if (lighthouse) {
+        if (lighthouse.error) {
+          failedCount++;
+        } else {
+          auditedCount++;
+          if (typeof lighthouse.performanceScore === 'number') {
+            perf.push(lighthouse.performanceScore);
+          }
+          if (typeof lighthouse.accessibilityScore === 'number') {
+            a11y.push(lighthouse.accessibilityScore);
+          }
+          if (typeof lighthouse.bestPracticesScore === 'number') {
+            bp.push(lighthouse.bestPracticesScore);
+          }
+          if (typeof lighthouse.seoScore === 'number') {
+            seo.push(lighthouse.seoScore);
+          }
+        }
+      }
+
+      return {
+        listingId: listing.id,
+        businessName: listing.businessName,
+        websiteUrl: listing.websiteUrl,
+        email: listing.email,
+        phone: listing.phone,
+        shortlistCandidate: this.extractShortlistFlag(listing.rawPayload),
+        audited,
+        lighthouse,
+      };
+    });
+
+    const avg = (nums: number[]) =>
+      nums.length > 0
+        ? Math.round(nums.reduce((acc, n) => acc + n, 0) / nums.length)
+        : null;
+
+    return {
+      campaignId,
+      totalListings: listings.length,
+      auditedCount,
+      unauditedCount: listings.length - auditedCount - failedCount,
+      failedCount,
+      avgPerformanceScore: avg(perf),
+      avgAccessibilityScore: avg(a11y),
+      avgBestPracticesScore: avg(bp),
+      avgSeoScore: avg(seo),
+      items,
+    };
+  }
+}
