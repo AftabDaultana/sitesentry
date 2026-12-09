@@ -9,6 +9,7 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { CreateCampaignDto } from './dto/create-campaign.dto.js';
 import { DiscoverySourceType } from '../generated/prisma/index.js';
 import { DISCOVERY_PROVIDER } from './discovery.tokens.js';
+import { QueryCampaignsDto } from './dto/query-campaigns.dto.js';
 
 export interface DiscoveredCandidate {
   businessName: string;
@@ -107,18 +108,42 @@ export class CampaignsService {
     });
   }
 
-  async findAll(userId: string) {
+  async findAll(userId: string, query?: QueryCampaignsDto) {
     const organizationId = await this.resolveOrganizationId(userId);
+    const page = Math.max(1, Number(query?.page) || 1);
+    const limit = Math.min(100, Math.max(1, Number(query?.limit) || 10));
+    const skip = (page - 1) * limit;
 
-    return this.prisma.discoveryCampaign.findMany({
-      where: { organizationId },
-      orderBy: { createdAt: 'desc' },
-      include: {
-        _count: {
-          select: { discoveredListings: true },
+    const where = { organizationId };
+
+    const [items, total] = await Promise.all([
+      this.prisma.discoveryCampaign.findMany({
+        where,
+        orderBy: { createdAt: 'desc' },
+        skip,
+        take: limit,
+        include: {
+          _count: {
+            select: { discoveredListings: true },
+          },
         },
+      }),
+      this.prisma.discoveryCampaign.count({ where }),
+    ]);
+
+    const totalPages = Math.max(1, Math.ceil(total / limit));
+
+    return {
+      items,
+      pagination: {
+        page,
+        limit,
+        total,
+        totalPages,
+        hasNextPage: page < totalPages,
+        hasPrevPage: page > 1,
       },
-    });
+    };
   }
 
   async findOne(userId: string, id: string) {

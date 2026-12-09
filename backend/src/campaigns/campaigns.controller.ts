@@ -18,6 +18,7 @@ import { ApiOperation, ApiTags } from '@nestjs/swagger';
 import { CreateCampaignDto } from './dto/create-campaign.dto.js';
 import { EnrichmentService } from '../listings/enrichment.service.js';
 import { LighthouseAuditService } from '../listings/lighthouse-audit.service.js';
+import { QueryCampaignsDto } from './dto/query-campaigns.dto.js';
 
 interface AuthenticatedRequest extends Request {
   user: {
@@ -52,8 +53,11 @@ export class CampaignsController {
   @ApiOperation({
     summary: 'List discovery campaigns for the user organization',
   })
-  async findAll(@Req() req: AuthenticatedRequest) {
-    return this.campaignsService.findAll(req.user.id);
+  async findAll(
+    @Req() req: AuthenticatedRequest,
+    @Query() query: QueryCampaignsDto,
+  ) {
+    return this.campaignsService.findAll(req.user.id, query);
   }
 
   @Get(':id')

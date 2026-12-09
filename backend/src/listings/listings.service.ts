@@ -34,6 +34,25 @@ export class ListingsService {
     return membership.organizationId;
   }
 
+  private normalizeDomain(url: string): string | null {
+    const trimmed = url.trim();
+    if (!trimmed) {
+      return null;
+    }
+
+    const withProtocol = /^https?:\/\//i.test(trimmed)
+      ? trimmed
+      : `https://${trimmed}`;
+
+    try {
+      const { hostname } = new URL(withProtocol);
+      const normalized = hostname.replace(/^www\./i, '').toLowerCase();
+      return normalized || null;
+    } catch {
+      return null;
+    }
+  }
+
   async findAll(userId: string, query: QueryListingsDto) {
     const organizationId = await this.getActiveOrganizationId(userId);
     const { campaignId, sourceType, shortlistedOnly, search, page, limit } =
@@ -69,6 +88,12 @@ export class ListingsService {
               },
               {
                 email: {
+                  contains: search.trim(),
+                  mode: 'insensitive',
+                },
+              },
+              {
+                address: {
                   contains: search.trim(),
                   mode: 'insensitive',
                 },
@@ -137,16 +162,41 @@ export class ListingsService {
   async update(userId: string, id: string, dto: UpdateListingDto) {
     await this.findOne(userId, id);
 
+    const data: Prisma.DiscoveredListingUpdateInput = {
+      ...(dto.businessName !== undefined
+        ? { businessName: dto.businessName.trim() }
+        : {}),
+      ...(dto.email !== undefined
+        ? { email: dto.email ? dto.email.trim() : null }
+        : {}),
+      ...(dto.phone !== undefined
+        ? { phone: dto.phone ? dto.phone.trim() : null }
+        : {}),
+      ...(dto.address !== undefined
+        ? { address: dto.address ? dto.address.trim() : null }
+        : {}),
+      ...(dto.websiteUrl !== undefined
+        ? {
+            websiteUrl: dto.websiteUrl ? dto.websiteUrl.trim() : null,
+            normalizedDomain: dto.websiteUrl
+              ? this.normalizeDomain(dto.websiteUrl)
+              : null,
+          }
+        : {}),
+    };
+
     return this.prisma.discoveredListing.update({
       where: { id },
-      data: {
-        ...(dto.businessName !== undefined
-          ? { businessName: dto.businessName.trim() }
-          : {}),
-        ...(dto.email !== undefined
-          ? { email: dto.email.trim().toLowerCase() }
-          : {}),
-        ...(dto.phone !== undefined ? { phone: dto.phone.trim() } : {}),
+      data,
+      include: {
+        campaign: {
+          select: {
+            id: true,
+            name: true,
+            location: true,
+            niche: true,
+          },
+        },
       },
     });
   }
