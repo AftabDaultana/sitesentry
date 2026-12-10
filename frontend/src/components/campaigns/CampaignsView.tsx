@@ -260,10 +260,10 @@ export function CampaignsView() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <section className="bg-[#0d0d0d] border border-zinc-700 rounded-xl p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
+      <section className="bg-[#0d0d0d] border border-zinc-700 rounded-xl p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <Compass className="w-5 h-5 text-zinc-300" />
+            <Compass className="w-5 h-5 text-zinc-300 shrink-0" />
             <h1 className="text-xl font-semibold text-white">
               Discovery Campaigns
             </h1>
@@ -274,15 +274,16 @@ export function CampaignsView() {
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
           <Button
             type="button"
             variant="secondary"
             onClick={() => void fetchCampaigns()}
             disabled={loading || activeAction !== null}
+            className="w-auto! whitespace-nowrap shrink-0"
           >
             <RefreshCw
-              className={`w-4 h-4 mr-1.5 ${loading ? "animate-spin" : ""}`}
+              className={`w-4 h-4 mr-1.5 shrink-0 ${loading ? "animate-spin" : ""}`}
             />
             Refresh
           </Button>
@@ -293,9 +294,10 @@ export function CampaignsView() {
               setShowCreateForm((prev) => !prev);
               setFormError(null);
             }}
+            className="w-auto! whitespace-nowrap shrink-0 px-4"
           >
-            <Plus className="w-4 h-4 mr-1.5" />
-            {showCreateForm ? "Close Form" : "New Campaign"}
+            <Plus className="w-4 h-4 mr-1.5 shrink-0" />
+            <span>{showCreateForm ? "Close Form" : "New Campaign"}</span>
           </Button>
         </div>
       </section>

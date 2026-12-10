@@ -188,3 +188,25 @@ export interface PaginatedCampaignsResponse {
   items: DiscoveryCampaign[];
   pagination: PaginationMeta;
 }
+
+export interface LighthouseAuditScores {
+  performanceScore: number | null;
+  seoScore: number | null;
+  accessibilityScore: number | null;
+  bestPracticesScore: number | null;
+  auditedAt?: string | null;
+  error?: string | null;
+}
+
+export interface SingleAuditResponse {
+  listing: DiscoveredListing;
+  lighthouse: LighthouseAuditScores;
+}
+
+export interface BatchAuditResponse {
+  totalListings: number;
+  audited: number;
+  skipped: number;
+  failed: number;
+  avgPerformanceScore: number | null;
+}

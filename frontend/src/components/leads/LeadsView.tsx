@@ -422,19 +422,39 @@ export function LeadsView() {
           {/* Search Input */}
           <form
             onSubmit={handleSearchSubmit}
-            className="md:col-span-5 flex items-center gap-2"
+            className="md:col-span-5 flex items-center gap-2 min-w-0"
           >
-            <div className="relative flex-1">
+            <div className="relative flex-1 min-w-0">
               <Search className="w-4 h-4 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
-                placeholder="Search business, domain, email, or phone..."
-                className="w-full bg-zinc-950 border border-zinc-700 focus:border-zinc-500 focus:outline-none rounded-lg pl-9 pr-3 py-2 text-sm text-white placeholder:text-zinc-500"
+                placeholder="Search business, domain, or email..."
+                className="w-full h-9.5 bg-zinc-950 border border-zinc-700 focus:border-zinc-500 focus:outline-none rounded-lg pl-9 pr-8 text-sm text-white placeholder:text-zinc-500"
               />
+              {searchInput && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearchInput("");
+                    if (appliedSearch) {
+                      setAppliedSearch("");
+                      setPage(1);
+                    }
+                  }}
+                  aria-label="Clear search"
+                  className="text-zinc-500 hover:text-zinc-300 absolute right-2.5 top-1/2 -translate-y-1/2"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
             </div>
-            <Button type="submit" variant="secondary">
+            <Button
+              type="submit"
+              variant="secondary"
+              className="w-auto! shrink-0 h-9.5 px-3.5 whitespace-nowrap"
+            >
               Search
             </Button>
           </form>
