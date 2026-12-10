@@ -17,6 +17,7 @@ import { UpdateListingDto } from './dto/update-listing.dto.js';
 import { ListingsService } from './listings.service.js';
 import { EnrichmentService } from './enrichment.service.js';
 import { LighthouseAuditService } from './lighthouse-audit.service.js';
+import { PlaywrightAuditService } from './playwright-audit.service.js';
 
 interface AuthenticatedRequest {
   user: {
@@ -32,6 +33,7 @@ export class ListingsController {
     private readonly listingsService: ListingsService,
     private readonly enrichmentService: EnrichmentService,
     private readonly lighthouseAuditService: LighthouseAuditService,
+    private readonly playwrightAuditService: PlaywrightAuditService,
   ) {}
 
   @Get()
@@ -178,5 +180,57 @@ export class ListingsController {
     @Param('id', new ParseUUIDPipe()) id: string,
   ) {
     return this.lighthouseAuditService.getListingLighthouse(req.user.id, id);
+  }
+
+  @Post(':id/playwright-audit')
+  @ApiOperation({
+    summary: 'Run a Playwright snapshot audit on a shortlisted listing website',
+  })
+  @ApiParam({
+    name: 'id',
+    description: 'Discovered listing UUID',
+    format: 'uuid',
+  })
+  @ApiResponse({
+    status: 201,
+    description: 'Playwright snapshot audit completed and saved',
+  })
+  @ApiResponse({
+    status: 400,
+    description: 'Invalid UUID, missing websiteUrl, or listing not shortlisted',
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'Discovered listing not found in active organization',
+  })
+  runPlaywrightAudit(
+    @Req() req: AuthenticatedRequest,
+    @Param('id', new ParseUUIDPipe()) id: string,
+  ) {
+    return this.playwrightAuditService.auditListing(req.user.id, id);
+  }
+
+  @Get(':id/playwright-snapshot')
+  @ApiOperation({
+    summary: 'Get stored Playwright snapshot data for a single listing',
+  })
+  @ApiParam({
+    name: 'id',
+    description: 'Discovered listing UUID',
+    format: 'uuid',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Listing Playwright snapshot retrieved',
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'Discovered listing not found in active organization',
+  })
+  getPlaywrightSnapshot(
+    @Req() req: AuthenticatedRequest,
+    @Param('id', new ParseUUIDPipe()) id: string,
+  ) {
+    return this.playwrightAuditService.getListingSnapshot(req.user.id, id);
   }
 }

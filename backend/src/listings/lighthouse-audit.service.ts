@@ -14,6 +14,23 @@ import {
 import { PrismaService } from '../prisma/prisma.service.js';
 import { ListingsService } from './listings.service.js';
 
+export type ShortlistCategory =
+  'seo' | 'performance' | 'accessibility' | 'best_practices';
+
+export interface ShortlistThresholds {
+  seoMax: number;
+  performanceMax: number;
+  accessibilityMax: number;
+  bestPracticesMax: number;
+}
+
+export interface AuditShortlistResult {
+  isShortlisted: boolean;
+  categories: ShortlistCategory[];
+  thresholds: ShortlistThresholds;
+  evaluatedAt: string;
+}
+
 export interface LighthouseAuditSummary {
   auditedAt: string;
   finalUrl: string | null;
@@ -34,12 +51,14 @@ export interface BatchAuditResult {
   audited: number;
   skipped: number;
   failed: number;
+  shortlisted: number;
   avgPerformanceScore: number | null;
 }
 
 export interface SingleAuditResult {
   listing: Awaited<ReturnType<ListingsService['findOne']>>;
   lighthouse: LighthouseAuditSummary;
+  shortlist: AuditShortlistResult;
 }
 
 export interface ListingLighthouseItem {
@@ -49,6 +68,7 @@ export interface ListingLighthouseItem {
   email: string | null;
   phone: string | null;
   shortlistCandidate: boolean;
+  shortlistCategories: ShortlistCategory[];
   audited: boolean;
   lighthouse: LighthouseAuditSummary | null;
 }
@@ -59,12 +79,20 @@ export interface CampaignLighthouseResponse {
   auditedCount: number;
   unauditedCount: number;
   failedCount: number;
+  shortlistedCount: number;
   avgPerformanceScore: number | null;
   avgAccessibilityScore: number | null;
   avgBestPracticesScore: number | null;
   avgSeoScore: number | null;
   items: ListingLighthouseItem[];
 }
+
+const DEFAULT_SHORTLIST_THRESHOLDS: ShortlistThresholds = {
+  seoMax: 85,
+  performanceMax: 75,
+  accessibilityMax: 85,
+  bestPracticesMax: 85,
+};
 
 @Injectable()
 export class LighthouseAuditService {
@@ -75,18 +103,76 @@ export class LighthouseAuditService {
     private readonly listingService: ListingsService,
   ) {}
 
+  private evaluateShortlist(
+    summary: LighthouseAuditSummary,
+    thresholds: ShortlistThresholds = DEFAULT_SHORTLIST_THRESHOLDS,
+  ): AuditShortlistResult {
+    const evaluatedAt = new Date().toISOString();
+
+    if (summary.error) {
+      return {
+        isShortlisted: false,
+        categories: [],
+        thresholds,
+        evaluatedAt,
+      };
+    }
+
+    const categories: ShortlistCategory[] = [];
+
+    if (
+      typeof summary.seoScore === 'number' &&
+      summary.seoScore < thresholds.seoMax
+    ) {
+      categories.push('seo');
+    }
+
+    if (
+      typeof summary.performanceScore === 'number' &&
+      summary.performanceScore < thresholds.performanceMax
+    ) {
+      categories.push('performance');
+    }
+
+    if (
+      typeof summary.accessibilityScore === 'number' &&
+      summary.accessibilityScore < thresholds.accessibilityMax
+    ) {
+      categories.push('accessibility');
+    }
+
+    if (
+      typeof summary.bestPracticesScore === 'number' &&
+      summary.bestPracticesScore < thresholds.bestPracticesMax
+    ) {
+      categories.push('best_practices');
+    }
+
+    return {
+      isShortlisted: categories.length > 0,
+      categories,
+      thresholds,
+      evaluatedAt,
+    };
+  }
+
   private async runAndPersistAudit(listing: {
     id: string;
     websiteUrl: string | null;
     rawPayload: Prisma.JsonValue;
-  }): Promise<LighthouseAuditSummary> {
+  }): Promise<{
+    lighthouse: LighthouseAuditSummary;
+    shortlist: AuditShortlistResult;
+  }> {
     if (!listing.websiteUrl) {
       throw new BadRequestException(
         'Listing does not have a websiteUrl to audit',
       );
     }
+
     const targetUrl = listing.websiteUrl;
     const summary = await this.executeLighthouse(targetUrl);
+    const shortlist = this.evaluateShortlist(summary);
 
     const existingPayload =
       listing.rawPayload &&
@@ -101,11 +187,12 @@ export class LighthouseAuditService {
         rawPayload: {
           ...existingPayload,
           lighthouse: summary as unknown as Prisma.InputJsonValue,
+          shortlist: shortlist as unknown as Prisma.InputJsonValue,
         } satisfies Prisma.InputJsonObject,
       },
     });
 
-    return summary;
+    return { lighthouse: summary, shortlist };
   }
 
   private async executeLighthouse(
@@ -237,17 +324,19 @@ export class LighthouseAuditService {
     return lh as unknown as LighthouseAuditSummary;
   }
 
-  private extractShortlistFlag(rawPayload: Prisma.JsonValue): boolean {
+  private extractShortlist(
+    rawPayload: Prisma.JsonValue,
+  ): AuditShortlistResult | null {
     const payload = this.extractPayloadObject(rawPayload);
-    const enrichment = payload?.enrichment;
+    const shortlist = payload?.shortlist;
     if (
-      !enrichment ||
-      typeof enrichment !== 'object' ||
-      Array.isArray(enrichment)
+      !shortlist ||
+      typeof shortlist !== 'object' ||
+      Array.isArray(shortlist)
     ) {
-      return false;
+      return null;
     }
-    return Boolean((enrichment as Record<string, unknown>).shortlistCandidate);
+    return shortlist as unknown as AuditShortlistResult;
   }
 
   async auditListing(
@@ -260,12 +349,14 @@ export class LighthouseAuditService {
       throw new BadRequestException('Listing does not have a URL to audit.');
     }
 
-    const summary = await this.runAndPersistAudit(listing);
+    const { lighthouse: summary, shortlist } =
+      await this.runAndPersistAudit(listing);
     const updated = await this.listingService.findOne(userId, listingId);
 
     return {
       listing: updated,
       lighthouse: summary,
+      shortlist,
     };
   }
 
@@ -325,6 +416,7 @@ export class LighthouseAuditService {
 
     let audited = 0;
     let failed = 0;
+    let shortlisted = 0;
     const perfScores: number[] = [];
 
     const concurrency = 1;
@@ -336,12 +428,16 @@ export class LighthouseAuditService {
         while (cursor < toAudit.length) {
           const index = cursor++;
           const listing = toAudit[index];
-          const summary = await this.runAndPersistAudit(listing);
+          const { lighthouse: summary, shortlist } =
+            await this.runAndPersistAudit(listing);
 
           if (summary.error) {
             failed++;
           } else {
             audited++;
+            if (shortlist.isShortlisted) {
+              shortlisted++;
+            }
             if (typeof summary.performanceScore === 'number') {
               perfScores.push(summary.performanceScore);
             }
@@ -365,6 +461,7 @@ export class LighthouseAuditService {
       audited,
       skipped: listings.length - toAudit.length,
       failed,
+      shortlisted,
       avgPerformanceScore,
     };
   }
@@ -372,12 +469,15 @@ export class LighthouseAuditService {
   async getListingLighthouse(userId: string, listingId: string) {
     const listing = await this.listingService.findOne(userId, listingId);
     const lighthouse = this.extractLighthouseSummary(listing.rawPayload);
+    const shortlist = this.extractShortlist(listing.rawPayload);
 
     return {
       listingId: listing.id,
       businessName: listing.businessName,
       websiteUrl: listing.websiteUrl,
-      shortlistCandidate: this.extractShortlistFlag(listing.rawPayload),
+      shortlistCandidate: Boolean(shortlist?.isShortlisted),
+      shortlistCategories: shortlist?.categories ?? [],
+      shortlist,
       audited: Boolean(lighthouse),
       lighthouse,
     };
@@ -428,10 +528,17 @@ export class LighthouseAuditService {
     const seo: number[] = [];
     let auditedCount = 0;
     let failedCount = 0;
+    let shortlistedCount = 0;
 
     const items: ListingLighthouseItem[] = listings.map((listing) => {
       const lighthouse = this.extractLighthouseSummary(listing.rawPayload);
+      const shortlist = this.extractShortlist(listing.rawPayload);
       const audited = Boolean(lighthouse);
+      const isShortlisted = Boolean(shortlist?.isShortlisted);
+
+      if (isShortlisted) {
+        shortlistedCount++;
+      }
 
       if (lighthouse) {
         if (lighthouse.error) {
@@ -459,7 +566,8 @@ export class LighthouseAuditService {
         websiteUrl: listing.websiteUrl,
         email: listing.email,
         phone: listing.phone,
-        shortlistCandidate: this.extractShortlistFlag(listing.rawPayload),
+        shortlistCandidate: isShortlisted,
+        shortlistCategories: shortlist?.categories ?? [],
         audited,
         lighthouse,
       };
@@ -476,6 +584,7 @@ export class LighthouseAuditService {
       auditedCount,
       unauditedCount: listings.length - auditedCount - failedCount,
       failedCount,
+      shortlistedCount,
       avgPerformanceScore: avg(perf),
       avgAccessibilityScore: avg(a11y),
       avgBestPracticesScore: avg(bp),

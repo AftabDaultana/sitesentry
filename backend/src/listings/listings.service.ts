@@ -66,7 +66,7 @@ export class ListingsService {
       ...(shortlistedOnly
         ? {
             rawPayload: {
-              path: ['enrichment', 'shortlistCandidate'],
+              path: ['shortlist', 'isShortlisted'],
               equals: true,
             },
           }

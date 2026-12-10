@@ -22,7 +22,6 @@ export interface EnrichmentSummary {
   hasMetaDescription: boolean;
   hasForm: boolean;
   checkedContactPage: boolean;
-  shortlistCandidate: boolean;
 }
 
 export interface BatchEnrichmentResult {
@@ -32,7 +31,6 @@ export interface BatchEnrichmentResult {
   skipped: number;
   emailsFound: number;
   phonesFound: number;
-  shortlistCandidates: number;
 }
 
 @Injectable()
@@ -119,7 +117,6 @@ export class EnrichmentService {
 
     let emailsFound = 0;
     let phonesFound = 0;
-    let shortlistCandidates = 0;
 
     const concurrency = 3;
     let cursor = 0;
@@ -134,7 +131,6 @@ export class EnrichmentService {
 
           if (summary.email) emailsFound++;
           if (summary.phone) phonesFound++;
-          if (summary.shortlistCandidate) shortlistCandidates++;
         }
       },
     );
@@ -148,7 +144,6 @@ export class EnrichmentService {
       skipped: listings.length - toProcess.length,
       emailsFound,
       phonesFound,
-      shortlistCandidates,
     };
   }
 
@@ -159,7 +154,7 @@ export class EnrichmentService {
     phone: string | null;
     rawPayload: Prisma.JsonValue;
   }): Promise<EnrichmentSummary> {
-    const summary = await this.scrapeWebsite(listing.websiteUrl!);
+    const scraped = await this.scrapeWebsite(listing.websiteUrl!);
 
     const existingPayload =
       listing.rawPayload &&
@@ -168,20 +163,13 @@ export class EnrichmentService {
         ? (listing.rawPayload as Prisma.InputJsonObject)
         : {};
 
-    const finalEmail = listing.email ?? summary.email;
-    const finalPhone = listing.phone ?? summary.phone;
+    const finalEmail = listing.email ?? scraped.email;
+    const finalPhone = listing.phone ?? scraped.phone;
 
     const enrichedSummary: EnrichmentSummary = {
-      ...summary,
+      ...scraped,
       email: finalEmail,
       phone: finalPhone,
-      shortlistCandidate: Boolean(
-        (finalEmail || finalPhone) &&
-        (!summary.hasHttps ||
-          !summary.hasViewport ||
-          !summary.hasMetaDescription ||
-          !summary.hasForm),
-      ),
     };
 
     await this.prisma.discoveredListing.update({
@@ -199,9 +187,7 @@ export class EnrichmentService {
     return enrichedSummary;
   }
 
-  private async scrapeWebsite(
-    websiteUrl: string,
-  ): Promise<Omit<EnrichmentSummary, 'shortlistCandidate'>> {
+  private async scrapeWebsite(websiteUrl: string): Promise<EnrichmentSummary> {
     const homeHtml = await this.fetchHtml(websiteUrl);
     if (!homeHtml) {
       return {
@@ -228,7 +214,7 @@ export class EnrichmentService {
     let checkedContactPage = false;
 
     if (!email || !phone) {
-      const contactUrl = this.findContactPageUrl($, websiteUrl);
+      const contactUrl = await this.findContactPageUrl($, websiteUrl);
       if (contactUrl) {
         checkedContactPage = true;
         const contactHtml = await this.fetchHtml(contactUrl);
@@ -335,31 +321,176 @@ export class EnrichmentService {
     return candidate.replace(/\D/g, '').length >= 8 ? candidate : null;
   }
 
-  private findContactPageUrl(
+  private async findContactPageUrl(
     $: cheerio.CheerioAPI,
     baseUrl: string,
-  ): string | null {
+  ): Promise<string | null> {
     try {
       const base = new URL(baseUrl);
-      let found: string | null = null;
+      const candidates: string[] = [];
 
+      const addCandidate = (raw: string | undefined) => {
+        if (!raw) return;
+        try {
+          const resolved = new URL(raw, base);
+          if (resolved.hostname !== base.hostname) return;
+          if (!/^https?:$/i.test(resolved.protocol)) return;
+          resolved.hash = '';
+          const normalized = resolved.toString();
+          if (!candidates.includes(normalized)) {
+            candidates.push(normalized);
+          }
+        } catch {
+          // Ignore malformed URLs
+        }
+      };
+
+      // 1. Links on the page mentioning "contact" in href or anchor text
       $('a[href]').each((_, el) => {
-        if (found) return;
         const href = $(el).attr('href')?.trim();
         const text = $(el).text().trim();
         if (!href) return;
 
         if (/contact/i.test(href) || /contact/i.test(text)) {
-          const resolved = new URL(href, base);
-          if (resolved.hostname === base.hostname) {
-            found = resolved.toString();
-          }
+          addCandidate(href);
         }
       });
 
-      return found;
+      // Rank /contact and /contact-us first if found among page links
+      candidates.sort((a, b) => {
+        const score = (u: string) => {
+          const path = new URL(u).pathname.toLowerCase();
+          if (path === '/contact' || path === '/contact/') return 0;
+          if (path === '/contact-us' || path === '/contact-us/') return 1;
+          if (path.includes('contact')) return 2;
+          return 3;
+        };
+        return score(a) - score(b);
+      });
+
+      if (candidates.length > 0) {
+        return candidates[0];
+      }
+
+      // 2. Direct /contact and /contact-us fallback on the site origin
+      const directFallbacks = [
+        new URL('/contact', base.origin).toString(),
+        new URL('/contact-us', base.origin).toString(),
+      ];
+
+      for (const fallbackUrl of directFallbacks) {
+        const html = await this.fetchHtml(fallbackUrl);
+        if (html) {
+          return fallbackUrl;
+        }
+      }
+
+      // 3. Sitemap lookup for any URL containing "contact"
+      const sitemapContactUrl = await this.findContactInSitemap(base);
+      if (sitemapContactUrl) {
+        return sitemapContactUrl;
+      }
+
+      return null;
     } catch {
       return null;
+    }
+  }
+
+  private async findContactInSitemap(base: URL): Promise<string | null> {
+    const sitemapUrls = new Set<string>([
+      new URL('/sitemap.xml', base.origin).toString(),
+      new URL('/sitemap_index.xml', base.origin).toString(),
+    ]);
+
+    try {
+      const robotsResponse = await this.fetchText(
+        new URL('/robots.txt', base.origin).toString(),
+      );
+      if (robotsResponse) {
+        for (const line of robotsResponse.split(/\r?\n/)) {
+          const match = line.match(/^sitemap:\s*(.+)$/i);
+          if (match?.[1]) {
+            sitemapUrls.add(match[1].trim());
+          }
+        }
+      }
+    } catch {
+      // Ignore robots.txt errors
+    }
+
+    const visitedSitemaps = new Set<string>();
+    const queue = Array.from(sitemapUrls);
+
+    while (queue.length > 0 && visitedSitemaps.size < 5) {
+      const currentSitemap = queue.shift()!;
+      if (visitedSitemaps.has(currentSitemap)) continue;
+      visitedSitemaps.add(currentSitemap);
+
+      const xml = await this.fetchText(currentSitemap);
+      if (!xml) continue;
+
+      const $xml = cheerio.load(xml, { xmlMode: true });
+
+      // Check nested sitemaps first if any mention sitemap/contact
+      $xml('sitemap > loc').each((_, el) => {
+        const loc = $xml(el).text().trim();
+        if (loc && !visitedSitemaps.has(loc)) {
+          queue.push(loc);
+        }
+      });
+
+      // Look for <url><loc> entries containing "contact" on the same host
+      let matchedContactLoc: string | null = null;
+      $xml('url > loc').each((_, el) => {
+        if (matchedContactLoc) return;
+        const loc = $xml(el).text().trim();
+        if (!loc || !/contact/i.test(loc)) return;
+
+        try {
+          const parsed = new URL(loc, base.origin);
+          if (parsed.hostname === base.hostname) {
+            matchedContactLoc = parsed.toString();
+          }
+        } catch {
+          // Ignore invalid loc entries
+        }
+      });
+
+      if (matchedContactLoc) {
+        return matchedContactLoc;
+      }
+    }
+
+    return null;
+  }
+
+  private async fetchText(url: string): Promise<string | null> {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), this.fetchTimeoutMs);
+
+    try {
+      const response = await fetch(url, {
+        headers: {
+          'User-Agent':
+            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+          Accept: 'application/xml,text/xml,text/plain,*/*',
+        },
+        redirect: 'follow',
+        signal: controller.signal,
+      });
+
+      if (!response.ok) {
+        return null;
+      }
+
+      return await response.text();
+    } catch (error) {
+      const msg = error instanceof Error ? error.message : 'Fetch failed';
+      this.logger.warn(`Failed to fetch ${url}: ${msg}`);
+      return null;
+    } finally {
+      clearTimeout(timeout);
     }
   }
 }
