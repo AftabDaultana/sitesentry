@@ -216,7 +216,7 @@ export function CampaignsView() {
       const { data } = await campaignService.enrich(campaign.id, false);
       setCampaignFeedback(campaign.id, {
         type: "success",
-        message: `Enriched ${data.processed}/${data.totalListings} listings · ${data.emailsFound} emails, ${data.phonesFound} phones, ${data.shortlistCandidates} shortlisted.`,
+        message: `Enriched ${data.processed}/${data.totalListings} listings · ${data.emailsFound} emails, ${data.phonesFound} phones found.`,
       });
     } catch (error) {
       setCampaignFeedback(campaign.id, {
@@ -232,13 +232,17 @@ export function CampaignsView() {
     setActiveAction({ campaignId: campaign.id, type: "audit" });
     try {
       const { data } = await campaignService.audit(campaign.id, false);
+      const shortlistedLabel =
+        typeof data.shortlisted === "number"
+          ? ` · ${data.shortlisted} shortlisted`
+          : "";
       const avgLabel =
         data.avgPerformanceScore !== null
           ? ` · avg performance ${Math.round(data.avgPerformanceScore)}/100`
           : "";
       setCampaignFeedback(campaign.id, {
         type: "success",
-        message: `Audited ${data.audited}/${data.totalListings} sites (${data.skipped} skipped, ${data.failed} failed)${avgLabel}.`,
+        message: `Audited ${data.audited}/${data.totalListings} sites (${data.skipped} skipped, ${data.failed} failed)${shortlistedLabel}${avgLabel}.`,
       });
     } catch (error) {
       setCampaignFeedback(campaign.id, {

@@ -7,6 +7,24 @@ export type DiscoverySourceType =
 
 export type CampaignStatus = "DRAFT" | "RUNNING" | "COMPLETED" | "FAILED";
 
+export type ShortlistCategory =
+  | "seo"
+  | "performance"
+  | "accessibility"
+  | "best_practices";
+
+export interface ListingShortlistSummary {
+  isShortlisted: boolean;
+  categories: ShortlistCategory[];
+  thresholds?: {
+    seo?: number;
+    performance?: number;
+    accessibility?: number;
+    bestPractices?: number;
+  };
+  evaluatedAt?: string;
+}
+
 export interface EnrichmentSummary {
   email: string | null;
   phone: string | null;
@@ -16,7 +34,6 @@ export interface EnrichmentSummary {
   hasMetaDescription: boolean;
   hasForm: boolean;
   checkedContactPage: boolean;
-  shortlistCandidate: boolean;
 }
 
 export interface LighthouseAuditSummary {
@@ -33,9 +50,62 @@ export interface LighthouseAuditSummary {
   error?: string;
 }
 
+export interface SnapshotScreenshotRef {
+  viewport: "desktop" | "mobile";
+  bucket: string;
+  objectKey: string;
+  contentType: "image/png";
+  sizeBytes: number;
+  capturedAt: string;
+}
+
+export interface PlaywrightSnapshotSummary {
+  url: string;
+  finalUrl: string;
+  statusCode: number | null;
+  title?: string | null;
+  metaDescription?: string | null;
+  h1?: string[];
+  headings?: Array<{ level: string; text: string }>;
+  ctaLinks?: Array<{ text: string; href: string }>;
+  contactSignals?: {
+    hasMailto: boolean;
+    hasTel: boolean;
+    hasContactOrBookingPath: boolean;
+    formCount: number;
+    hasBookingOrQuoteKeyword: boolean;
+  };
+  mediaAndLayout?: {
+    totalImages: number;
+    brokenImageCount: number;
+    brokenImageSrcs: string[];
+    desktopHorizontalOverflowPx: number;
+    mobileHorizontalOverflowPx: number;
+  };
+  runtimeIssues?: {
+    consoleErrors: string[];
+    pageErrors: string[];
+    failedRequests: Array<{
+      url: string;
+      status: number;
+      resourceType: string;
+    }>;
+  };
+  screenshots?: {
+    desktop?: SnapshotScreenshotRef;
+    mobile?: SnapshotScreenshotRef;
+  };
+  textExcerpt?: string;
+  error?: string;
+  auditedAt: string;
+  durationMs: number;
+}
+
 export interface ListingRawPayload {
   enrichment?: EnrichmentSummary;
+  shortlist?: ListingShortlistSummary;
   lighthouse?: LighthouseAuditSummary;
+  playwrightSnapshot?: PlaywrightSnapshotSummary;
   [key: string]: unknown;
 }
 
@@ -80,7 +150,6 @@ export interface BatchEnrichmentResult {
   skipped: number;
   emailsFound: number;
   phonesFound: number;
-  shortlistCandidates: number;
 }
 
 export interface BatchAuditResult {
@@ -89,6 +158,7 @@ export interface BatchAuditResult {
   audited: number;
   skipped: number;
   failed: number;
+  shortlisted: number;
   avgPerformanceScore: number | null;
 }
 
@@ -147,13 +217,15 @@ export interface SingleEnrichmentResult {
 export interface SingleAuditResult {
   listing: DiscoveredListing;
   lighthouse: LighthouseAuditSummary;
+  shortlist?: ListingShortlistSummary | null;
 }
 
 export interface ListingLighthouseResponse {
   listingId: string;
   businessName: string;
   websiteUrl: string | null;
-  shortlistCandidate: boolean;
+  isShortlisted: boolean;
+  shortlist: ListingShortlistSummary | null;
   audited: boolean;
   lighthouse: LighthouseAuditSummary | null;
 }
@@ -164,7 +236,8 @@ export interface CampaignLighthouseItem {
   websiteUrl: string | null;
   email: string | null;
   phone: string | null;
-  shortlistCandidate: boolean;
+  isShortlisted: boolean;
+  shortlist: ListingShortlistSummary | null;
   audited: boolean;
   lighthouse: LighthouseAuditSummary | null;
 }
@@ -175,11 +248,21 @@ export interface CampaignLighthouseResponse {
   auditedCount: number;
   unauditedCount: number;
   failedCount: number;
+  shortlistedCount?: number;
   avgPerformanceScore: number | null;
   avgAccessibilityScore: number | null;
   avgBestPracticesScore: number | null;
   avgSeoScore: number | null;
   items: CampaignLighthouseItem[];
+}
+
+export interface ListingPlaywrightSnapshotResponse {
+  listingId: string;
+  businessName: string;
+  websiteUrl: string | null;
+  isShortlisted: boolean;
+  shortlist: ListingShortlistSummary | null;
+  playwrightSnapshot: PlaywrightSnapshotSummary | null;
 }
 
 export interface QueryCampaignsParams extends PaginationQueryParams {}
@@ -201,6 +284,7 @@ export interface LighthouseAuditScores {
 export interface SingleAuditResponse {
   listing: DiscoveredListing;
   lighthouse: LighthouseAuditScores;
+  shortlist?: ListingShortlistSummary | null;
 }
 
 export interface BatchAuditResponse {
@@ -208,5 +292,31 @@ export interface BatchAuditResponse {
   audited: number;
   skipped: number;
   failed: number;
+  shortlisted: number;
   avgPerformanceScore: number | null;
+}
+
+export function getListingShortlist(
+  listing: Pick<DiscoveredListing, "rawPayload"> | null | undefined,
+): ListingShortlistSummary | null {
+  const shortlist = listing?.rawPayload?.shortlist;
+  if (!shortlist || typeof shortlist !== "object") {
+    return null;
+  }
+  return shortlist;
+}
+
+export function isListingShortlisted(
+  listing: Pick<DiscoveredListing, "rawPayload"> | null | undefined,
+): boolean {
+  return getListingShortlist(listing)?.isShortlisted === true;
+}
+
+export function canRunPlaywrightSnapshot(
+  listing:
+    | Pick<DiscoveredListing, "websiteUrl" | "rawPayload">
+    | null
+    | undefined,
+): boolean {
+  return Boolean(listing?.websiteUrl) && isListingShortlisted(listing);
 }

@@ -28,11 +28,13 @@ import {
 import { campaignService } from "@/services/campaign.service";
 import { listingService } from "@/services/listing.service";
 import { Button } from "@/components/ui/Button";
-import type {
-  DiscoveredListing,
-  DiscoveryCampaign,
-  DiscoverySourceType,
-  UpdateListingPayload,
+import {
+  getListingShortlist,
+  isListingShortlisted,
+  type DiscoveredListing,
+  type DiscoveryCampaign,
+  type DiscoverySourceType,
+  type UpdateListingPayload,
 } from "@/types/campaign-listing";
 import type { PaginationMeta } from "@/utils/pagination";
 
@@ -247,16 +249,13 @@ export function LeadsView() {
       const foundItems: string[] = [];
       if (data.enrichment.email) foundItems.push(data.enrichment.email);
       if (data.enrichment.phone) foundItems.push(data.enrichment.phone);
-      if (data.enrichment.shortlistCandidate) {
-        foundItems.push("shortlisted");
-      }
 
       setListingFeedback(listing.id, {
         type: "success",
         message:
           foundItems.length > 0
-            ? `Enrichment complete (${foundItems.join(" · ")}).`
-            : "Enrichment complete (no new contacts found).",
+            ? `Enrichment complete (${foundItems.join(" · ")}). Run Lighthouse audit to evaluate shortlisting.`
+            : "Enrichment complete (no new contacts found). Run Lighthouse audit to evaluate shortlisting.",
       });
     } catch (error) {
       setListingFeedback(listing.id, {
@@ -282,6 +281,10 @@ export function LeadsView() {
       } else {
         const fmt = (score: number | null) =>
           score !== null ? `${Math.round(score)}/100` : "—";
+        const shortlistMeta = getListingShortlist(data.listing);
+        const shortlistLabel = shortlistMeta?.isShortlisted
+          ? ` · Shortlisted (${shortlistMeta.categories.join(", ")})`
+          : "";
 
         setListingFeedback(listing.id, {
           type: "success",
@@ -289,7 +292,7 @@ export function LeadsView() {
             data.lighthouse.performanceScore,
           )} · SEO ${fmt(data.lighthouse.seoScore)} · A11y ${fmt(
             data.lighthouse.accessibilityScore,
-          )} · Best Practices ${fmt(data.lighthouse.bestPracticesScore)}.`,
+          )} · Best Practices ${fmt(data.lighthouse.bestPracticesScore)}${shortlistLabel}.`,
         });
       }
     } catch (error) {
@@ -575,7 +578,8 @@ export function LeadsView() {
           {listings.map((listing) => {
             const enrichment = listing.rawPayload?.enrichment;
             const lighthouse = listing.rawPayload?.lighthouse;
-            const isShortlisted = Boolean(enrichment?.shortlistCandidate);
+            const shortlistMeta = getListingShortlist(listing);
+            const isShortlisted = isListingShortlisted(listing);
             const isEditing = editingId === listing.id;
             const isBusy = activeAction?.listingId === listing.id;
             const enrichingThis = isBusy && activeAction?.type === "enrich";
@@ -747,7 +751,10 @@ export function LeadsView() {
                         {isShortlisted && (
                           <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2.5 py-0.5 rounded-full border bg-amber-950/60 text-amber-300 border-amber-700/60">
                             <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
-                            Shortlisted Opportunity
+                            Shortlisted
+                            {shortlistMeta?.categories?.length
+                              ? ` (${shortlistMeta.categories.join(", ")})`
+                              : ""}
                           </span>
                         )}
 

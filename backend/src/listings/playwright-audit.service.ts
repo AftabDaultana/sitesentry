@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   Injectable,
+  Logger,
   NotFoundException,
   OnModuleDestroy,
 } from '@nestjs/common';
@@ -61,6 +62,7 @@ export interface PlaywrightSnapshotData {
 
 @Injectable()
 export class PlaywrightAuditService implements OnModuleDestroy {
+  private readonly logger = new Logger(PlaywrightAuditService.name);
   private browser: Browser | null = null;
   private browserPromise: Promise<Browser> | null = null;
 
@@ -312,7 +314,7 @@ export class PlaywrightAuditService implements OnModuleDestroy {
     try {
       const desktopBuffer = await page.screenshot({
         type: 'png',
-        fullPage: false,
+        fullPage: true,
       });
       screenshots.desktop = await this.uploadScreenshot(
         desktopBuffer,
@@ -320,8 +322,12 @@ export class PlaywrightAuditService implements OnModuleDestroy {
         listingId,
         'desktop',
       );
-    } catch {
-      // Keep snapshot non-blocking if desktop screenshot capture fails
+    } catch (err) {
+      this.logger.warn(
+        `Desktop screenshot capture/upload failed for listing ${listingId}: ${
+          err instanceof Error ? err.message : String(err)
+        }`,
+      );
     }
 
     await page.setViewportSize({ width: 390, height: 844 });
@@ -337,7 +343,7 @@ export class PlaywrightAuditService implements OnModuleDestroy {
     try {
       const mobileBuffer = await page.screenshot({
         type: 'png',
-        fullPage: false,
+        fullPage: true,
       });
       screenshots.mobile = await this.uploadScreenshot(
         mobileBuffer,
@@ -345,8 +351,12 @@ export class PlaywrightAuditService implements OnModuleDestroy {
         listingId,
         'mobile',
       );
-    } catch {
-      // Keep snapshot non-blocking if mobile screenshot capture fails
+    } catch (err) {
+      this.logger.warn(
+        `Desktop screenshot capture/upload failed for listing ${listingId}: ${
+          err instanceof Error ? err.message : String(err)
+        }`,
+      );
     }
 
     return {

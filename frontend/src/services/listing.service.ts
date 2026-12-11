@@ -2,6 +2,7 @@ import { api } from "./api";
 import type {
   DiscoveredListing,
   ListingLighthouseResponse,
+  ListingPlaywrightSnapshotResponse,
   PaginatedListingsResponse,
   QueryListingsParams,
   SingleAuditResult,
@@ -37,4 +38,14 @@ export const listingService = {
 
   getLighthouse: (id: string) =>
     api.get<ListingLighthouseResponse>(`/listings/${id}/lighthouse`),
+
+  auditPlaywright: (id: string) =>
+    api.post<DiscoveredListing>(`/listings/${id}/playwright-audit`, undefined, {
+      timeout: 0,
+    }),
+
+  getPlaywrightSnapshot: (id: string) =>
+    api.get<ListingPlaywrightSnapshotResponse>(
+      `/listings/${id}/playwright-snapshot`,
+    ),
 };

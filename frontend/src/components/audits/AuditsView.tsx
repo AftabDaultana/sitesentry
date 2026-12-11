@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
   AlertTriangle,
+  Camera,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
@@ -25,9 +26,12 @@ import {
 import { campaignService } from "@/services/campaign.service";
 import { listingService } from "@/services/listing.service";
 import { Button } from "@/components/ui/Button";
-import type {
-  DiscoveredListing,
-  DiscoveryCampaign,
+import {
+  canRunPlaywrightSnapshot,
+  getListingShortlist,
+  isListingShortlisted,
+  type DiscoveredListing,
+  type DiscoveryCampaign,
 } from "@/types/campaign-listing";
 import type { PaginationMeta } from "@/utils/pagination";
 
@@ -112,13 +116,19 @@ export function AuditsView() {
   const [auditingListingId, setAuditingListingId] = useState<string | null>(
     null,
   );
+  const [snapshottingListingId, setSnapshottingListingId] = useState<
+    string | null
+  >(null);
   const [batchAuditing, setBatchAuditing] = useState<boolean>(false);
   const [batchBanner, setBatchBanner] = useState<AuditFeedback | null>(null);
   const [feedbackById, setFeedbackById] = useState<
     Record<string, AuditFeedback>
   >({});
 
-  const isAnyActionRunning = auditingListingId !== null || batchAuditing;
+  const isAnyActionRunning =
+    auditingListingId !== null ||
+    snapshottingListingId !== null ||
+    batchAuditing;
 
   useEffect(() => {
     const paramCampaignId = searchParams.get("campaignId") ?? "";
@@ -222,13 +232,19 @@ export function AuditsView() {
           message: `Lighthouse audit recorded an error: ${lh.error}`,
         });
       } else {
+        const shortlistMeta =
+          data.shortlist ?? getListingShortlist(data.listing);
+        const shortlistText = shortlistMeta?.isShortlisted
+          ? ` · Shortlisted (${shortlistMeta.categories.join(", ")})`
+          : "";
+
         setListingFeedback(listing.id, {
           type: "success",
           message: `Audit completed · Perf ${formatScore(
             lh?.performanceScore,
           )}/100 · SEO ${formatScore(lh?.seoScore)}/100 · A11y ${formatScore(
             lh?.accessibilityScore,
-          )}/100 · Best Practices ${formatScore(lh?.bestPracticesScore)}/100.`,
+          )}/100 · Best Practices ${formatScore(lh?.bestPracticesScore)}/100${shortlistText}.`,
         });
       }
     } catch (error) {
@@ -241,6 +257,48 @@ export function AuditsView() {
     }
   };
 
+  const handlePlaywrightSnapshot = async (listing: DiscoveredListing) => {
+    setSnapshottingListingId(listing.id);
+    try {
+      const { data: updatedListing } = await listingService.auditPlaywright(
+        listing.id,
+      );
+      replaceListingInState(updatedListing);
+
+      const snap = updatedListing.rawPayload?.playwrightSnapshot;
+      if (snap?.error) {
+        setListingFeedback(listing.id, {
+          type: "error",
+          message: `Playwright snapshot error: ${snap.error}`,
+        });
+      } else {
+        const desktopKey = snap?.screenshots?.desktop?.objectKey;
+        const mobileKey = snap?.screenshots?.mobile?.objectKey;
+        const shotsSummary =
+          desktopKey || mobileKey
+            ? ` · Screenshots saved (${[
+                desktopKey ? "desktop" : null,
+                mobileKey ? "mobile" : null,
+              ]
+                .filter(Boolean)
+                .join(", ")})`
+            : "";
+
+        setListingFeedback(listing.id, {
+          type: "success",
+          message: `Playwright snapshot captured in ${snap?.durationMs ?? 0}ms · Overflow D:${snap?.mediaAndLayout?.desktopHorizontalOverflowPx ?? 0}px / M:${snap?.mediaAndLayout?.mobileHorizontalOverflowPx ?? 0}px · Broken imgs: ${snap?.mediaAndLayout?.brokenImageCount ?? 0}${shotsSummary}.`,
+        });
+      }
+    } catch (error) {
+      setListingFeedback(listing.id, {
+        type: "error",
+        message: getErrorMessage(error, "Playwright snapshot audit failed."),
+      });
+    } finally {
+      setSnapshottingListingId(null);
+    }
+  };
+
   const handleBatchCampaignAudit = async () => {
     if (!campaignId) return;
 
@@ -248,6 +306,10 @@ export function AuditsView() {
     setBatchBanner(null);
     try {
       const { data } = await campaignService.audit(campaignId, forceBatchAudit);
+      const shortlistedText =
+        typeof data.shortlisted === "number"
+          ? ` · ${data.shortlisted} shortlisted`
+          : "";
       const avgText =
         data.avgPerformanceScore !== null &&
         data.avgPerformanceScore !== undefined
@@ -256,7 +318,7 @@ export function AuditsView() {
 
       setBatchBanner({
         type: "success",
-        message: `Batch audit finished: ${data.audited}/${data.totalListings} audited (${data.skipped} skipped, ${data.failed} failed)${avgText}.`,
+        message: `Batch audit finished: ${data.audited}/${data.totalListings} audited (${data.skipped} skipped, ${data.failed} failed)${shortlistedText}${avgText}.`,
       });
 
       await fetchListings();
@@ -326,8 +388,9 @@ export function AuditsView() {
             </h1>
           </div>
           <p className="text-sm text-zinc-400 mt-1">
-            Run single or campaign-wide Lighthouse scans to inspect Performance,
-            SEO, Accessibility, and Best Practices scores.
+            Run single or campaign-wide Lighthouse scans to evaluate
+            shortlisting thresholds and capture Playwright snapshots on
+            shortlisted sites.
           </p>
         </div>
 
@@ -622,9 +685,14 @@ export function AuditsView() {
           {visibleListings.map((listing) => {
             const lh = listing.rawPayload?.lighthouse;
             const enrichment = listing.rawPayload?.enrichment;
+            const snapshot = listing.rawPayload?.playwrightSnapshot;
+            const shortlistMeta = getListingShortlist(listing);
+            const shortlisted = isListingShortlisted(listing);
+            const canSnapshot = canRunPlaywrightSnapshot(listing);
             const hasAudit = Boolean(lh);
             const hasAuditError = Boolean(lh?.error);
             const isAuditingThis = auditingListingId === listing.id;
+            const isSnapshottingThis = snapshottingListingId === listing.id;
             const feedback = feedbackById[listing.id];
 
             const effectiveEmail = listing.email || enrichment?.email || null;
@@ -649,10 +717,20 @@ export function AuditsView() {
                         </span>
                       )}
 
-                      {enrichment?.shortlistCandidate && (
+                      {shortlisted && (
                         <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2.5 py-0.5 rounded-full border bg-amber-950/60 text-amber-300 border-amber-700/60">
                           <Sparkles className="w-3 h-3" />
                           Shortlisted
+                          {shortlistMeta?.categories?.length
+                            ? ` (${shortlistMeta.categories.join(", ")})`
+                            : ""}
+                        </span>
+                      )}
+
+                      {snapshot && !snapshot.error && (
+                        <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2.5 py-0.5 rounded-full border bg-sky-950/60 text-sky-300 border-sky-700/60">
+                          <Camera className="w-3 h-3" />
+                          Snapshot Captured
                         </span>
                       )}
 
@@ -784,10 +862,55 @@ export function AuditsView() {
                         {lh.error}
                       </div>
                     )}
+
+                    {/* Playwright Snapshot Summary */}
+                    {snapshot && !snapshot.error && (
+                      <div className="bg-zinc-950/80 border border-zinc-800 rounded-lg p-3 max-w-2xl space-y-1.5 text-xs text-zinc-300">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="font-medium text-sky-300">
+                            Playwright Snapshot
+                          </span>
+                          <span className="text-[11px] text-zinc-400">
+                            HTTP {snapshot.statusCode ?? "—"} ·{" "}
+                            {snapshot.durationMs}ms
+                          </span>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-zinc-400">
+                          <span>
+                            Forms: {snapshot.contactSignals?.formCount ?? 0}
+                          </span>
+                          <span>
+                            Broken imgs:{" "}
+                            {snapshot.mediaAndLayout?.brokenImageCount ?? 0}
+                          </span>
+                          <span>
+                            Overflow D:{" "}
+                            {snapshot.mediaAndLayout
+                              ?.desktopHorizontalOverflowPx ?? 0}
+                            px / M:{" "}
+                            {snapshot.mediaAndLayout
+                              ?.mobileHorizontalOverflowPx ?? 0}
+                            px
+                          </span>
+                          {snapshot.screenshots?.desktop?.objectKey && (
+                            <span className="text-zinc-300">
+                              Desktop PNG:{" "}
+                              {snapshot.screenshots.desktop.objectKey}
+                            </span>
+                          )}
+                          {snapshot.screenshots?.mobile?.objectKey && (
+                            <span className="text-zinc-300">
+                              Mobile PNG:{" "}
+                              {snapshot.screenshots.mobile.objectKey}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    )}
                   </div>
 
-                  {/* Single Audit Action */}
-                  <div className="flex items-center gap-2 shrink-0">
+                  {/* Single Audit & Snapshot Actions */}
+                  <div className="flex flex-wrap items-center gap-2 shrink-0">
                     <Button
                       type="button"
                       variant={hasAudit ? "secondary" : "primary"}
@@ -808,6 +931,32 @@ export function AuditsView() {
                         <>
                           <Gauge className="w-4 h-4 mr-1.5" />
                           Run Audit
+                        </>
+                      )}
+                    </Button>
+
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      disabled={isAnyActionRunning || !canSnapshot}
+                      title={
+                        !listing.websiteUrl
+                          ? "Listing has no website URL"
+                          : !shortlisted
+                            ? "Run a Lighthouse audit that shortlists this listing first"
+                            : "Capture Playwright DOM snapshot & MinIO screenshots"
+                      }
+                      onClick={() => void handlePlaywrightSnapshot(listing)}
+                    >
+                      {isSnapshottingThis ? (
+                        <>
+                          <Loader2 className="w-4 h-4 mr-1.5 animate-spin" />
+                          Snapshotting...
+                        </>
+                      ) : (
+                        <>
+                          <Camera className="w-4 h-4 mr-1.5" />
+                          {snapshot ? "Re-Snapshot" : "Snapshot"}
                         </>
                       )}
                     </Button>

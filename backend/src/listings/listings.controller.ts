@@ -77,6 +77,31 @@ export class ListingsController {
     return this.listingsService.findOne(req.user.id, id);
   }
 
+  @Get(':id/audit')
+  @ApiOperation({
+    summary:
+      'Get combined audit details (shortlist, Lighthouse, and Playwright snapshot) for a listing',
+  })
+  @ApiParam({
+    name: 'id',
+    description: 'Discovered listing UUID',
+    format: 'uuid',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Listing audit details retrieved successfully.',
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'Discovered listing not found in active organization.',
+  })
+  getAuditDetails(
+    @Req() req: AuthenticatedRequest,
+    @Param('id', new ParseUUIDPipe()) id: string,
+  ) {
+    return this.listingsService.getAuditDetails(req.user.id, id);
+  }
+
   @Patch(':id')
   @ApiOperation({
     summary: 'Update discovered listing details',

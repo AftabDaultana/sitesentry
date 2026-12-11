@@ -53,6 +53,46 @@ export class ListingsService {
     }
   }
 
+  private extractAuditSections(rawPayload: unknown) {
+    const payload =
+      rawPayload && typeof rawPayload === 'object'
+        ? (rawPayload as Record<string, unknown>)
+        : {};
+
+    const shortlist =
+      payload.shortlist && typeof payload.shortlist === 'object'
+        ? (payload.shortlist as Record<string, unknown>)
+        : null;
+
+    const lighthouse =
+      payload.lighthouse && typeof payload.lighthouse === 'object'
+        ? (payload.lighthouse as Record<string, unknown>)
+        : null;
+
+    const enrichment =
+      payload.enrichment && typeof payload.enrichment === 'object'
+        ? (payload.enrichment as Record<string, unknown>)
+        : null;
+
+    const playwrightSnapshot =
+      payload.playwrightSnapshot &&
+      typeof payload.playwrightSnapshot === 'object'
+        ? (payload.playwrightSnapshot as Record<string, unknown>)
+        : null;
+
+    const isShortlisted =
+      shortlist?.isShortlisted === true ||
+      enrichment?.shortlistCandidate === true;
+
+    return {
+      isShortlisted,
+      shortlist,
+      lighthouse,
+      enrichment,
+      playwrightSnapshot,
+    };
+  }
+
   async findAll(userId: string, query: QueryListingsDto) {
     const organizationId = await this.getActiveOrganizationId(userId);
     const { campaignId, sourceType, shortlistedOnly, search, page, limit } =
@@ -156,7 +196,53 @@ export class ListingsService {
       throw new NotFoundException('Discovered listing not found');
     }
 
-    return listing;
+    const sections = this.extractAuditSections(listing.rawPayload);
+
+    return {
+      ...listing,
+      isShortlisted: sections.isShortlisted,
+      shortlist: sections.shortlist,
+      lighthouse: sections.lighthouse,
+      enrichment: sections.enrichment,
+      playwrightSnapshot: sections.playwrightSnapshot,
+    };
+  }
+
+  async getAuditDetails(userId: string, id: string) {
+    const organizationId = await this.getActiveOrganizationId(userId);
+
+    const listing = await this.prisma.discoveredListing.findFirst({
+      where: { id, organizationId },
+      select: {
+        id: true,
+        businessName: true,
+        websiteUrl: true,
+        normalizedDomain: true,
+        campaignId: true,
+        rawPayload: true,
+        updatedAt: true,
+      },
+    });
+
+    if (!listing) {
+      throw new NotFoundException('Discovered listing not found');
+    }
+
+    const sections = this.extractAuditSections(listing.rawPayload);
+
+    return {
+      listingId: listing.id,
+      campaignId: listing.campaignId,
+      businessName: listing.businessName,
+      websiteUrl: listing.websiteUrl,
+      normalizedDomain: listing.normalizedDomain,
+      isShortlisted: sections.isShortlisted,
+      shortlist: sections.shortlist,
+      lighthouse: sections.lighthouse,
+      enrichment: sections.enrichment,
+      playwrightSnapshot: sections.playwrightSnapshot,
+      updatedAt: listing.updatedAt,
+    };
   }
 
   async update(userId: string, id: string, dto: UpdateListingDto) {
