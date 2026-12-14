@@ -87,6 +87,22 @@ export interface CampaignLighthouseResponse {
   items: ListingLighthouseItem[];
 }
 
+export interface BatchPageAuditItemResult {
+  listingId: string;
+  businessName: string;
+  status: 'completed' | 'skipped' | 'failed';
+  reason?: string;
+}
+
+export interface BatchPageAuditResponse {
+  totalRequested: number;
+  eligibleCount: number;
+  completedCount: number;
+  skippedCount: number;
+  failedCount: number;
+  results: BatchPageAuditItemResult[];
+}
+
 const DEFAULT_SHORTLIST_THRESHOLDS: ShortlistThresholds = {
   seoMax: 85,
   performanceMax: 75,
@@ -590,6 +606,100 @@ export class LighthouseAuditService {
       avgBestPracticesScore: avg(bp),
       avgSeoScore: avg(seo),
       items,
+    };
+  }
+
+  async runBatchAudits(
+    userId: string,
+    listingIds: string[],
+  ): Promise<BatchPageAuditResponse> {
+    const membership = await this.prisma.organizationMember.findFirst({
+      where: {
+        userId,
+        status: OrganizationMembershipStatus.ACCEPTED,
+        organization: {
+          status: 'ACTIVE',
+        },
+      },
+      select: { organizationId: true },
+    });
+
+    if (!membership) {
+      throw new ForbiddenException(
+        'You must belong to an active organization to run batch audits.',
+      );
+    }
+
+    const uniqueIds = Array.from(new Set(listingIds.slice(1, 15)));
+
+    const rows = await this.prisma.discoveredListing.findMany({
+      where: {
+        id: { in: uniqueIds },
+        organizationId: membership.organizationId,
+      },
+      select: {
+        id: true,
+        businessName: true,
+        websiteUrl: true,
+      },
+    });
+
+    const byId = new Map(rows.map((row) => [row.id, row]));
+    const orderedListing = uniqueIds
+      .map((id) => byId.get(id))
+      .filter((row): row is NonNullable<typeof row> => Boolean(row));
+
+    const results: BatchPageAuditItemResult[] = [];
+    let eligibleCount = 0;
+    let completedCount = 0;
+    let skippedCount = 0;
+    let failedCount = 0;
+
+    for (const listing of orderedListing) {
+      if (!listing.websiteUrl?.trim()) {
+        skippedCount++;
+        results.push({
+          listingId: listing.id,
+          businessName: listing.businessName,
+          status: 'skipped',
+          reason: 'Missing website URL',
+        });
+
+        continue;
+      }
+
+      eligibleCount++;
+
+      try {
+        await this.auditListing(userId, listing.id);
+        completedCount++;
+        results.push({
+          listingId: listing.id,
+          businessName: listing.businessName,
+          status: 'completed',
+        });
+      } catch (err) {
+        failedCount++;
+        const reason = err instanceof Error ? err.message : String(err);
+        this.logger.warn(
+          `Batch Lighthouse audit failed for listing ${listing.id}: ${reason}`,
+        );
+        results.push({
+          listingId: listing.id,
+          businessName: listing.businessName,
+          status: 'failed',
+          reason,
+        });
+      }
+    }
+
+    return {
+      totalRequested: orderedListing.length,
+      eligibleCount,
+      completedCount,
+      skippedCount,
+      failedCount,
+      results,
     };
   }
 }

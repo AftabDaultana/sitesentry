@@ -296,6 +296,22 @@ export interface BatchAuditResponse {
   avgPerformanceScore: number | null;
 }
 
+export interface BatchAuditItemResult {
+  listingId: string;
+  businessName: string;
+  status: "completed" | "skipped" | "failed";
+  reason?: string;
+}
+
+export interface BatchAuditResponse {
+  totalRequested: number;
+  eligibleCount: number;
+  completedCount: number;
+  skippedCount: number;
+  failedCount: number;
+  results: BatchAuditItemResult[];
+}
+
 export function getListingShortlist(
   listing: Pick<DiscoveredListing, "rawPayload"> | null | undefined,
 ): ListingShortlistSummary | null {
@@ -313,10 +329,7 @@ export function isListingShortlisted(
 }
 
 export function canRunPlaywrightSnapshot(
-  listing:
-    | Pick<DiscoveredListing, "websiteUrl" | "rawPayload">
-    | null
-    | undefined,
+  listing: Pick<DiscoveredListing, "websiteUrl"> | null | undefined,
 ): boolean {
-  return Boolean(listing?.websiteUrl) && isListingShortlisted(listing);
+  return Boolean(listing?.websiteUrl?.trim());
 }

@@ -60,6 +60,22 @@ export interface PlaywrightSnapshotData {
   durationMs: number;
 }
 
+export interface BatchPlaywrightItemResult {
+  listingId: string;
+  businessName: string;
+  status: 'completed' | 'skipped' | 'failed';
+  reason?: string;
+}
+
+export interface BatchPlaywrightResponse {
+  totalRequested: number;
+  eligibleCount: number;
+  completedCount: number;
+  skippedCount: number;
+  failedCount: number;
+  results: BatchPlaywrightItemResult[];
+}
+
 @Injectable()
 export class PlaywrightAuditService implements OnModuleDestroy {
   private readonly logger = new Logger(PlaywrightAuditService.name);
@@ -129,6 +145,21 @@ export class PlaywrightAuditService implements OnModuleDestroy {
       await client.makeBucket(this.minioBucket);
     }
     this.bucketReady = true;
+  }
+
+  async getScreenshotBuffer(
+    bucket: string,
+    objectKey: string,
+  ): Promise<Buffer> {
+    const client = this.getMinioClient();
+    const stream = await client.getObject(bucket, objectKey);
+
+    const chunks: Buffer[] = [];
+    for await (const chunk of stream) {
+      chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+    }
+
+    return Buffer.concat(chunks);
   }
 
   private async uploadScreenshot(
@@ -405,12 +436,6 @@ export class PlaywrightAuditService implements OnModuleDestroy {
       );
     }
 
-    if (!this.isListingShortlisted(listing.rawPayload)) {
-      throw new BadRequestException(
-        'Listing is not shortlisted by Lighthouse; Playwright snapshot audits run on shortlisted listings only',
-      );
-    }
-
     const startedAt = Date.now();
     const browser = await this.getBrowser();
     const context = await browser.newContext({
@@ -552,6 +577,95 @@ export class PlaywrightAuditService implements OnModuleDestroy {
       isShortlisted: this.isListingShortlisted(listing.rawPayload),
       shortlist: payload.shortlist ?? null,
       playwrightSnapshot: payload.playwrightSnapshot ?? null,
+    };
+  }
+
+  async runBatchSnapshots(
+    userId: string,
+    listingIds: string[],
+  ): Promise<BatchPlaywrightResponse> {
+    const organizationId = await this.resolveOrganizationId(userId);
+    const uniqueIds = Array.from(new Set(listingIds.slice(0, 15)));
+
+    const rows = await this.prisma.discoveredListing.findMany({
+      where: {
+        id: { in: uniqueIds },
+        organizationId,
+      },
+      select: {
+        id: true,
+        businessName: true,
+        websiteUrl: true,
+        rawPayload: true,
+      },
+    });
+
+    const byId = new Map(rows.map((row) => [row.id, row]));
+    const orderedListings = uniqueIds
+      .map((id) => byId.get(id))
+      .filter((row): row is NonNullable<typeof row> => Boolean(row));
+
+    const results: BatchPlaywrightItemResult[] = [];
+    let eligibleCount = 0;
+    let completedCount = 0;
+    let skippedCount = 0;
+    let failedCount = 0;
+
+    for (const listing of orderedListings) {
+      if (!listing.websiteUrl?.trim()) {
+        skippedCount++;
+        results.push({
+          listingId: listing.id,
+          businessName: listing.businessName,
+          status: 'skipped',
+          reason: 'Missing website URL',
+        });
+        continue;
+      }
+
+      if (!this.isListingShortlisted(listing.rawPayload)) {
+        skippedCount++;
+        results.push({
+          listingId: listing.id,
+          businessName: listing.businessName,
+          status: 'skipped',
+          reason: 'Not shortlisted',
+        });
+        continue;
+      }
+
+      eligibleCount++;
+
+      try {
+        await this.auditListing(userId, listing.id);
+        completedCount++;
+        results.push({
+          listingId: listing.id,
+          businessName: listing.businessName,
+          status: 'completed',
+        });
+      } catch (err) {
+        failedCount++;
+        const reason = err instanceof Error ? err.message : String(err);
+        this.logger.warn(
+          `Batch Playwright snapshot failed for listing ${listing.id}: ${reason}`,
+        );
+        results.push({
+          listingId: listing.id,
+          businessName: listing.businessName,
+          status: 'failed',
+          reason,
+        });
+      }
+    }
+
+    return {
+      totalRequested: orderedListings.length,
+      eligibleCount,
+      completedCount,
+      skippedCount,
+      failedCount,
+      results,
     };
   }
 }

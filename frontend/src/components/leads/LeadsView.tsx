@@ -736,7 +736,12 @@ export function LeadsView() {
                     <div className="space-y-2.5 min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
                         <h3 className="text-base font-semibold text-white">
-                          {listing.businessName}
+                          <Link
+                            href={`/dashboard/leads/${listing.id}`}
+                            className="hover:text-sky-400 hover:underline underline-offset-4 transition-colors"
+                          >
+                            {listing.businessName}
+                          </Link>
                         </h3>
 
                         <span

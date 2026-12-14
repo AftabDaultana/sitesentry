@@ -8,9 +8,17 @@ import {
   Post,
   Query,
   Req,
+  Res,
   UseGuards,
 } from '@nestjs/common';
-import { ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
+import type { Response } from 'express';
+import {
+  ApiBody,
+  ApiOperation,
+  ApiParam,
+  ApiResponse,
+  ApiTags,
+} from '@nestjs/swagger';
 import { AuthGuard } from '@nestjs/passport';
 import { QueryListingsDto } from './dto/query-listings.dto.js';
 import { UpdateListingDto } from './dto/update-listing.dto.js';
@@ -18,6 +26,7 @@ import { ListingsService } from './listings.service.js';
 import { EnrichmentService } from './enrichment.service.js';
 import { LighthouseAuditService } from './lighthouse-audit.service.js';
 import { PlaywrightAuditService } from './playwright-audit.service.js';
+import { BatchAuditListingsDto } from './dto/batch-audit.dto.js';
 
 interface AuthenticatedRequest {
   user: {
@@ -209,7 +218,7 @@ export class ListingsController {
 
   @Post(':id/playwright-audit')
   @ApiOperation({
-    summary: 'Run a Playwright snapshot audit on a shortlisted listing website',
+    summary: 'Run a Playwright snapshot audit on a single listing website',
   })
   @ApiParam({
     name: 'id',
@@ -257,5 +266,128 @@ export class ListingsController {
     @Param('id', new ParseUUIDPipe()) id: string,
   ) {
     return this.playwrightAuditService.getListingSnapshot(req.user.id, id);
+  }
+
+  @Get(':id/playwright-snapshot/screenshot/:viewport')
+  @ApiOperation({
+    summary: 'Stream a stored desktop or mobile Playwright screenshot PNG',
+  })
+  @ApiParam({
+    name: 'id',
+    description: 'Discovered listing UUID',
+    format: 'uuid',
+  })
+  @ApiParam({
+    name: 'viewport',
+    description: 'Screenshot viewport',
+    enum: ['desktop', 'mobile'],
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'PNG screenshot streamed successfully',
+  })
+  @ApiResponse({
+    status: 400,
+    description: 'Invalid UUID or invalid viewport',
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'Listing or screenshot not found in active organization',
+  })
+  async getPlaywrightScreenshot(
+    @Req() req: AuthenticatedRequest,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('viewport') viewport: string,
+    @Res() res: Response,
+  ) {
+    const { buffer, contentType } =
+      await this.listingsService.getPlaywrightScreenshot(
+        req.user.id,
+        id,
+        viewport,
+      );
+
+    res.setHeader('Content-Type', contentType);
+    res.setHeader('Cache-Control', 'private, max-age=300');
+    res.send(buffer);
+  }
+
+  @Post('batch/lighthouse')
+  @ApiOperation({
+    summary: 'Run Lighthouse audits in batch for listings on the current page',
+  })
+  @ApiBody({
+    schema: {
+      type: 'object',
+      required: ['listingIds'],
+      properties: {
+        listingIds: {
+          type: 'array',
+          items: { type: 'string', format: 'uuid' },
+          maxItems: 15,
+        },
+      },
+    },
+  })
+  @ApiResponse({
+    status: 201,
+    description: 'Batch Lighthouse audit completed.',
+  })
+  @ApiResponse({
+    status: 400,
+    description: 'Invalid request body or listing IDs',
+  })
+  @ApiResponse({
+    status: 403,
+    description: 'User does not belong to an active organization.',
+  })
+  runBatchLighthouse(
+    @Req() req: AuthenticatedRequest,
+    @Body() dto: BatchAuditListingsDto,
+  ) {
+    return this.lighthouseAuditService.runBatchAudits(
+      req.user.id,
+      dto.listingIds,
+    );
+  }
+
+  @Post('batch/playwright')
+  @ApiOperation({
+    summary:
+      'Run Playwright snapshots in batch for shortlisted listings on the current page',
+  })
+  @ApiBody({
+    schema: {
+      type: 'object',
+      required: ['listingIds'],
+      properties: {
+        listingIds: {
+          type: 'array',
+          items: { type: 'string', format: 'uuid' },
+          maxItems: 15,
+        },
+      },
+    },
+  })
+  @ApiResponse({
+    status: 201,
+    description: 'Batch Playwright snapshot audit completed.',
+  })
+  @ApiResponse({
+    status: 400,
+    description: 'Invalid request body or listing IDs',
+  })
+  @ApiResponse({
+    status: 403,
+    description: 'User does not belong to an active organization.',
+  })
+  runBatchPlaywright(
+    @Req() req: AuthenticatedRequest,
+    @Body() dto: BatchAuditListingsDto,
+  ) {
+    return this.playwrightAuditService.runBatchSnapshots(
+      req.user.id,
+      dto.listingIds,
+    );
   }
 }

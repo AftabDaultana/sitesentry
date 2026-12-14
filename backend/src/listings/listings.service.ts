@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   ForbiddenException,
   Injectable,
   NotFoundException,
@@ -10,10 +11,14 @@ import {
 import { PrismaService } from '../prisma/prisma.service.js';
 import { QueryListingsDto } from './dto/query-listings.dto.js';
 import { UpdateListingDto } from './dto/update-listing.dto.js';
+import { PlaywrightAuditService } from './playwright-audit.service.js';
 
 @Injectable()
 export class ListingsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly playwrightAuditService: PlaywrightAuditService,
+  ) {}
 
   private async getActiveOrganizationId(userId: string): Promise<string> {
     const membership = await this.prisma.organizationMember.findFirst({
@@ -285,5 +290,53 @@ export class ListingsService {
         },
       },
     });
+  }
+
+  async getPlaywrightScreenshot(
+    userId: string,
+    id: string,
+    viewport: string,
+  ): Promise<{ buffer: Buffer; contentType: string }> {
+    if (viewport !== 'desktop' && viewport !== 'mobile') {
+      throw new BadRequestException(
+        'Viewport must be either "desktop" or "mobile"',
+      );
+    }
+
+    const organizationId = await this.getActiveOrganizationId(userId);
+
+    const listing = await this.prisma.discoveredListing.findFirst({
+      where: { id, organizationId },
+      select: { id: true, rawPayload: true },
+    });
+
+    if (!listing) {
+      throw new NotFoundException('Discovered listing not found');
+    }
+
+    const sections = this.extractAuditSections(listing.rawPayload);
+    const snapshot = sections.playwrightSnapshot as {
+      screenshots?: {
+        desktop?: { bucket?: string; objectKey?: string; contentType?: string };
+        mobile?: { bucket?: string; objectKey?: string; contentType?: string };
+      };
+    } | null;
+
+    const shot = snapshot?.screenshots?.[viewport];
+    if (!shot?.bucket || !shot?.objectKey) {
+      throw new NotFoundException(
+        `No ${viewport} screenshot found for this listing`,
+      );
+    }
+
+    const buffer = await this.playwrightAuditService.getScreenshotBuffer(
+      shot.bucket,
+      shot.objectKey,
+    );
+
+    return {
+      buffer,
+      contentType: shot.contentType || 'image/png',
+    };
   }
 }

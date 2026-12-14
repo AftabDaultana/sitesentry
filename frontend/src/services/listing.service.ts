@@ -1,5 +1,6 @@
 import { api } from "./api";
 import type {
+  BatchAuditResponse,
   DiscoveredListing,
   ListingLighthouseResponse,
   ListingPlaywrightSnapshotResponse,
@@ -48,4 +49,28 @@ export const listingService = {
     api.get<ListingPlaywrightSnapshotResponse>(
       `/listings/${id}/playwright-snapshot`,
     ),
+  getAuditDetails: (id: string) =>
+    api.get<Record<string, unknown>>(`/listings/${id}/audit`),
+  getPlaywrightScreenshotBlob: (id: string, viewport: "desktop" | "mobile") =>
+    api.get<Blob>(
+      `/listings/${id}/playwright-snapshot/screenshot/${viewport}`,
+      {
+        responseType: "blob",
+      },
+    ),
+  async runBatchLighthouse(listingIds: string[]): Promise<BatchAuditResponse> {
+    const response = await api.post<BatchAuditResponse>(
+      "/listings/batch/lighthouse",
+      { listingIds: listingIds.slice(0, 15) },
+    );
+    return response.data;
+  },
+
+  async runBatchPlaywright(listingIds: string[]): Promise<BatchAuditResponse> {
+    const response = await api.post<BatchAuditResponse>(
+      "/listings/batch/playwright",
+      { listingIds: listingIds.slice(0, 15) },
+    );
+    return response.data;
+  },
 };

@@ -25,9 +25,9 @@ import {
 } from "lucide-react";
 import { campaignService } from "@/services/campaign.service";
 import { listingService } from "@/services/listing.service";
+import type { BatchAuditResponse } from "@/types/campaign-listing";
 import { Button } from "@/components/ui/Button";
 import {
-  canRunPlaywrightSnapshot,
   getListingShortlist,
   isListingShortlisted,
   type DiscoveredListing,
@@ -39,6 +39,8 @@ interface AuditFeedback {
   type: "success" | "error";
   message: string;
 }
+
+type ActivePageBatchType = "lighthouse" | "playwright" | null;
 
 function getErrorMessage(error: unknown, fallback: string): string {
   if (
@@ -120,6 +122,12 @@ export function AuditsView() {
     string | null
   >(null);
   const [batchAuditing, setBatchAuditing] = useState<boolean>(false);
+  const [activePageBatch, setActivePageBatch] =
+    useState<ActivePageBatchType>(null);
+  const [pageBatchReport, setPageBatchReport] = useState<{
+    type: "lighthouse" | "playwright";
+    data: BatchAuditResponse;
+  } | null>(null);
   const [batchBanner, setBatchBanner] = useState<AuditFeedback | null>(null);
   const [feedbackById, setFeedbackById] = useState<
     Record<string, AuditFeedback>
@@ -128,7 +136,8 @@ export function AuditsView() {
   const isAnyActionRunning =
     auditingListingId !== null ||
     snapshottingListingId !== null ||
-    batchAuditing;
+    batchAuditing ||
+    activePageBatch !== null;
 
   useEffect(() => {
     const paramCampaignId = searchParams.get("campaignId") ?? "";
@@ -214,6 +223,7 @@ export function AuditsView() {
     setSearchInput("");
     setAppliedSearch("");
     setBatchBanner(null);
+    setPageBatchReport(null);
     setPage(1);
   };
 
@@ -337,6 +347,59 @@ export function AuditsView() {
     return listings.filter((item) => Boolean(item.rawPayload?.lighthouse));
   }, [listings, auditedOnly]);
 
+  const pageListingIds = useMemo(
+    () => visibleListings.slice(0, limit).map((item) => item.id),
+    [visibleListings, limit],
+  );
+
+  const shortlistedOnPageCount = useMemo(
+    () =>
+      visibleListings
+        .slice(0, limit)
+        .filter((item) => isListingShortlisted(item)).length,
+    [visibleListings, limit],
+  );
+
+  const handlePageBatchAudit = async (type: "lighthouse" | "playwright") => {
+    if (pageListingIds.length === 0 || isAnyActionRunning) return;
+
+    setActivePageBatch(type);
+    setBatchBanner(null);
+    setPageBatchReport(null);
+
+    try {
+      const report =
+        type === "lighthouse"
+          ? await listingService.runBatchLighthouse(pageListingIds)
+          : await listingService.runBatchPlaywright(pageListingIds);
+
+      setPageBatchReport({ type, data: report });
+      setBatchBanner({
+        type:
+          report.failedCount > 0 && report.completedCount === 0
+            ? "error"
+            : "success",
+        message: `${
+          type === "lighthouse" ? "Page Lighthouse" : "Page Playwright"
+        } batch finished (${report.totalRequested} on page): ${report.completedCount} completed, ${report.skippedCount} skipped, ${report.failedCount} failed.`,
+      });
+
+      await fetchListings();
+    } catch (error) {
+      setBatchBanner({
+        type: "error",
+        message: getErrorMessage(
+          error,
+          type === "lighthouse"
+            ? "Page Lighthouse batch failed."
+            : "Page Playwright batch failed.",
+        ),
+      });
+    } finally {
+      setActivePageBatch(null);
+    }
+  };
+
   const pageStats = useMemo(() => {
     const auditedItems = listings.filter((item) =>
       Boolean(item.rawPayload?.lighthouse),
@@ -388,7 +451,7 @@ export function AuditsView() {
             </h1>
           </div>
           <p className="text-sm text-zinc-400 mt-1">
-            Run single or campaign-wide Lighthouse scans to evaluate
+            Run page-level or campaign-wide Lighthouse scans to evaluate
             shortlisting thresholds and capture Playwright snapshots on
             shortlisted sites.
           </p>
@@ -407,22 +470,62 @@ export function AuditsView() {
             Refresh
           </Button>
 
+          <Button
+            type="button"
+            variant="primary"
+            disabled={isAnyActionRunning || pageListingIds.length === 0}
+            onClick={() => void handlePageBatchAudit("lighthouse")}
+            title="Run Lighthouse audits sequentially for listings on the current page (up to 15)"
+          >
+            {activePageBatch === "lighthouse" ? (
+              <>
+                <Loader2 className="w-4 h-4 mr-1.5 animate-spin" />
+                Batch Lighthouse ({pageListingIds.length})...
+              </>
+            ) : (
+              <>
+                <Gauge className="w-4 h-4 mr-1.5" />
+                Batch Lighthouse ({pageListingIds.length})
+              </>
+            )}
+          </Button>
+
+          <Button
+            type="button"
+            variant="secondary"
+            disabled={isAnyActionRunning || pageListingIds.length === 0}
+            onClick={() => void handlePageBatchAudit("playwright")}
+            title="Run Playwright snapshots sequentially for shortlisted listings on the current page (up to 15)"
+          >
+            {activePageBatch === "playwright" ? (
+              <>
+                <Loader2 className="w-4 h-4 mr-1.5 animate-spin" />
+                Batch Playwright ({shortlistedOnPageCount})...
+              </>
+            ) : (
+              <>
+                <Camera className="w-4 h-4 mr-1.5" />
+                Batch Playwright ({shortlistedOnPageCount})
+              </>
+            )}
+          </Button>
+
           {campaignId && (
             <Button
               type="button"
-              variant="primary"
+              variant="secondary"
               disabled={isAnyActionRunning}
               onClick={() => void handleBatchCampaignAudit()}
             >
               {batchAuditing ? (
                 <>
                   <Loader2 className="w-4 h-4 mr-1.5 animate-spin" />
-                  Batch Auditing...
+                  Campaign Batch...
                 </>
               ) : (
                 <>
                   <Gauge className="w-4 h-4 mr-1.5" />
-                  Audit Selected Campaign
+                  Audit Campaign
                 </>
               )}
             </Button>
@@ -441,16 +544,44 @@ export function AuditsView() {
         </div>
       </section>
 
-      {/* Batch Audit Status Banner */}
+      {/* Batch Audit Status Banner & Per-Item Breakdown */}
       {batchBanner && (
         <div
-          className={`text-xs rounded-xl px-4 py-3 border ${
+          className={`text-xs rounded-xl px-4 py-3 border space-y-2 ${
             batchBanner.type === "success"
               ? "bg-emerald-950/40 border-emerald-800/70 text-emerald-300"
               : "bg-red-950/40 border-red-800/70 text-red-300"
           }`}
         >
-          {batchBanner.message}
+          <div className="flex items-center justify-between gap-3">
+            <span>{batchBanner.message}</span>
+            {pageBatchReport && (
+              <button
+                type="button"
+                onClick={() => setPageBatchReport(null)}
+                className="text-[11px] opacity-80 hover:opacity-100 underline underline-offset-2"
+              >
+                Dismiss
+              </button>
+            )}
+          </div>
+
+          {pageBatchReport &&
+            pageBatchReport.data.results.some(
+              (item) => item.status !== "completed",
+            ) && (
+              <ul className="space-y-1 pt-1 border-t border-current/15 text-[11px] opacity-90">
+                {pageBatchReport.data.results
+                  .filter((item) => item.status !== "completed")
+                  .map((item) => (
+                    <li key={item.listingId}>
+                      <span className="font-medium">{item.businessName}</span> —{" "}
+                      {item.status}
+                      {item.reason ? ` (${item.reason})` : ""}
+                    </li>
+                  ))}
+              </ul>
+            )}
         </div>
       )}
 
@@ -561,6 +692,7 @@ export function AuditsView() {
               onChange={(e) => {
                 setCampaignId(e.target.value);
                 setBatchBanner(null);
+                setPageBatchReport(null);
                 setPage(1);
               }}
               aria-label="Filter by campaign"
@@ -624,7 +756,9 @@ export function AuditsView() {
                 onChange={(e) => setForceBatchAudit(e.target.checked)}
                 className="rounded border-zinc-700 bg-zinc-900"
               />
-              <span>Force re-audit already scanned sites during batch run</span>
+              <span>
+                Force re-audit already scanned sites during campaign batch
+              </span>
             </label>
             <span className="text-zinc-500">
               Long Chrome runs stay open without client timeout
@@ -688,7 +822,7 @@ export function AuditsView() {
             const snapshot = listing.rawPayload?.playwrightSnapshot;
             const shortlistMeta = getListingShortlist(listing);
             const shortlisted = isListingShortlisted(listing);
-            const canSnapshot = canRunPlaywrightSnapshot(listing);
+            const canSnapshotSingle = Boolean(listing.websiteUrl);
             const hasAudit = Boolean(lh);
             const hasAuditError = Boolean(lh?.error);
             const isAuditingThis = auditingListingId === listing.id;
@@ -708,7 +842,12 @@ export function AuditsView() {
                     {/* Title + Badges */}
                     <div className="flex flex-wrap items-center gap-2">
                       <h3 className="text-base font-semibold text-white">
-                        {listing.businessName}
+                        <Link
+                          href={`/dashboard/audits/${listing.id}`}
+                          className="hover:text-sky-400 transition-colors"
+                        >
+                          {listing.businessName}
+                        </Link>
                       </h3>
 
                       {listing.campaign?.name && (
@@ -938,13 +1077,11 @@ export function AuditsView() {
                     <Button
                       type="button"
                       variant="secondary"
-                      disabled={isAnyActionRunning || !canSnapshot}
+                      disabled={isAnyActionRunning || !canSnapshotSingle}
                       title={
                         !listing.websiteUrl
                           ? "Listing has no website URL"
-                          : !shortlisted
-                            ? "Run a Lighthouse audit that shortlists this listing first"
-                            : "Capture Playwright DOM snapshot & MinIO screenshots"
+                          : "Capture Playwright DOM snapshot & MinIO screenshots"
                       }
                       onClick={() => void handlePlaywrightSnapshot(listing)}
                     >
