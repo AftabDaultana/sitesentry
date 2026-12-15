@@ -200,6 +200,24 @@ exports.Prisma.DiscoveredListingScalarFieldEnum = {
   updatedAt: 'updatedAt'
 };
 
+exports.Prisma.UserEmailConfigurationScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  fromName: 'fromName',
+  fromEmail: 'fromEmail',
+  replyToEmail: 'replyToEmail',
+  host: 'host',
+  port: 'port',
+  secure: 'secure',
+  username: 'username',
+  encryptedSecret: 'encryptedSecret',
+  isVerified: 'isVerified',
+  lastVerifiedAt: 'lastVerifiedAt',
+  dailySendLimit: 'dailySendLimit',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -270,7 +288,8 @@ exports.Prisma.ModelName = {
   OrganizationMember: 'OrganizationMember',
   RefreshToken: 'RefreshToken',
   DiscoveryCampaign: 'DiscoveryCampaign',
-  DiscoveredListing: 'DiscoveredListing'
+  DiscoveredListing: 'DiscoveredListing',
+  UserEmailConfiguration: 'UserEmailConfiguration'
 };
 
 /**

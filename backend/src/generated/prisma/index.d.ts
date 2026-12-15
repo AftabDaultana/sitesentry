@@ -43,6 +43,11 @@ export type DiscoveryCampaign = $Result.DefaultSelection<Prisma.$DiscoveryCampai
  * 
  */
 export type DiscoveredListing = $Result.DefaultSelection<Prisma.$DiscoveredListingPayload>
+/**
+ * Model UserEmailConfiguration
+ * 
+ */
+export type UserEmailConfiguration = $Result.DefaultSelection<Prisma.$UserEmailConfigurationPayload>
 
 /**
  * Enums
@@ -317,6 +322,16 @@ export class PrismaClient<
     * ```
     */
   get discoveredListing(): Prisma.DiscoveredListingDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.userEmailConfiguration`: Exposes CRUD operations for the **UserEmailConfiguration** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more UserEmailConfigurations
+    * const userEmailConfigurations = await prisma.userEmailConfiguration.findMany()
+    * ```
+    */
+  get userEmailConfiguration(): Prisma.UserEmailConfigurationDelegate<ExtArgs, ClientOptions>;
 }
 
 export namespace Prisma {
@@ -769,7 +784,8 @@ export namespace Prisma {
     OrganizationMember: 'OrganizationMember',
     RefreshToken: 'RefreshToken',
     DiscoveryCampaign: 'DiscoveryCampaign',
-    DiscoveredListing: 'DiscoveredListing'
+    DiscoveredListing: 'DiscoveredListing',
+    UserEmailConfiguration: 'UserEmailConfiguration'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -785,7 +801,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "organization" | "organizationMember" | "refreshToken" | "discoveryCampaign" | "discoveredListing"
+      modelProps: "user" | "organization" | "organizationMember" | "refreshToken" | "discoveryCampaign" | "discoveredListing" | "userEmailConfiguration"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -1233,6 +1249,80 @@ export namespace Prisma {
           }
         }
       }
+      UserEmailConfiguration: {
+        payload: Prisma.$UserEmailConfigurationPayload<ExtArgs>
+        fields: Prisma.UserEmailConfigurationFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.UserEmailConfigurationFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserEmailConfigurationPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.UserEmailConfigurationFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserEmailConfigurationPayload>
+          }
+          findFirst: {
+            args: Prisma.UserEmailConfigurationFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserEmailConfigurationPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.UserEmailConfigurationFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserEmailConfigurationPayload>
+          }
+          findMany: {
+            args: Prisma.UserEmailConfigurationFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserEmailConfigurationPayload>[]
+          }
+          create: {
+            args: Prisma.UserEmailConfigurationCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserEmailConfigurationPayload>
+          }
+          createMany: {
+            args: Prisma.UserEmailConfigurationCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.UserEmailConfigurationCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserEmailConfigurationPayload>[]
+          }
+          delete: {
+            args: Prisma.UserEmailConfigurationDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserEmailConfigurationPayload>
+          }
+          update: {
+            args: Prisma.UserEmailConfigurationUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserEmailConfigurationPayload>
+          }
+          deleteMany: {
+            args: Prisma.UserEmailConfigurationDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.UserEmailConfigurationUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.UserEmailConfigurationUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserEmailConfigurationPayload>[]
+          }
+          upsert: {
+            args: Prisma.UserEmailConfigurationUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$UserEmailConfigurationPayload>
+          }
+          aggregate: {
+            args: Prisma.UserEmailConfigurationAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateUserEmailConfiguration>
+          }
+          groupBy: {
+            args: Prisma.UserEmailConfigurationGroupByArgs<ExtArgs>
+            result: $Utils.Optional<UserEmailConfigurationGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.UserEmailConfigurationCountArgs<ExtArgs>
+            result: $Utils.Optional<UserEmailConfigurationCountAggregateOutputType> | number
+          }
+        }
+      }
     }
   } & {
     other: {
@@ -1362,6 +1452,7 @@ export namespace Prisma {
     refreshToken?: RefreshTokenOmit
     discoveryCampaign?: DiscoveryCampaignOmit
     discoveredListing?: DiscoveredListingOmit
+    userEmailConfiguration?: UserEmailConfigurationOmit
   }
 
   /* Types for Logging */
@@ -1777,6 +1868,7 @@ export namespace Prisma {
     memberships?: boolean | User$membershipsArgs<ExtArgs>
     refreshTokens?: boolean | User$refreshTokensArgs<ExtArgs>
     createdCampaigns?: boolean | User$createdCampaignsArgs<ExtArgs>
+    emailConfiguration?: boolean | User$emailConfigurationArgs<ExtArgs>
     _count?: boolean | UserCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["user"]>
 
@@ -1824,6 +1916,7 @@ export namespace Prisma {
     memberships?: boolean | User$membershipsArgs<ExtArgs>
     refreshTokens?: boolean | User$refreshTokensArgs<ExtArgs>
     createdCampaigns?: boolean | User$createdCampaignsArgs<ExtArgs>
+    emailConfiguration?: boolean | User$emailConfigurationArgs<ExtArgs>
     _count?: boolean | UserCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type UserIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
@@ -1835,6 +1928,7 @@ export namespace Prisma {
       memberships: Prisma.$OrganizationMemberPayload<ExtArgs>[]
       refreshTokens: Prisma.$RefreshTokenPayload<ExtArgs>[]
       createdCampaigns: Prisma.$DiscoveryCampaignPayload<ExtArgs>[]
+      emailConfiguration: Prisma.$UserEmailConfigurationPayload<ExtArgs> | null
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -2244,6 +2338,7 @@ export namespace Prisma {
     memberships<T extends User$membershipsArgs<ExtArgs> = {}>(args?: Subset<T, User$membershipsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$OrganizationMemberPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     refreshTokens<T extends User$refreshTokensArgs<ExtArgs> = {}>(args?: Subset<T, User$refreshTokensArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RefreshTokenPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     createdCampaigns<T extends User$createdCampaignsArgs<ExtArgs> = {}>(args?: Subset<T, User$createdCampaignsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DiscoveryCampaignPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    emailConfiguration<T extends User$emailConfigurationArgs<ExtArgs> = {}>(args?: Subset<T, User$emailConfigurationArgs<ExtArgs>>): Prisma__UserEmailConfigurationClient<$Result.GetResult<Prisma.$UserEmailConfigurationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2745,6 +2840,25 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: DiscoveryCampaignScalarFieldEnum | DiscoveryCampaignScalarFieldEnum[]
+  }
+
+  /**
+   * User.emailConfiguration
+   */
+  export type User$emailConfigurationArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserEmailConfiguration
+     */
+    select?: UserEmailConfigurationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserEmailConfiguration
+     */
+    omit?: UserEmailConfigurationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserEmailConfigurationInclude<ExtArgs> | null
+    where?: UserEmailConfigurationWhereInput
   }
 
   /**
@@ -8646,6 +8760,1237 @@ export namespace Prisma {
 
 
   /**
+   * Model UserEmailConfiguration
+   */
+
+  export type AggregateUserEmailConfiguration = {
+    _count: UserEmailConfigurationCountAggregateOutputType | null
+    _avg: UserEmailConfigurationAvgAggregateOutputType | null
+    _sum: UserEmailConfigurationSumAggregateOutputType | null
+    _min: UserEmailConfigurationMinAggregateOutputType | null
+    _max: UserEmailConfigurationMaxAggregateOutputType | null
+  }
+
+  export type UserEmailConfigurationAvgAggregateOutputType = {
+    port: number | null
+    dailySendLimit: number | null
+  }
+
+  export type UserEmailConfigurationSumAggregateOutputType = {
+    port: number | null
+    dailySendLimit: number | null
+  }
+
+  export type UserEmailConfigurationMinAggregateOutputType = {
+    id: string | null
+    userId: string | null
+    fromName: string | null
+    fromEmail: string | null
+    replyToEmail: string | null
+    host: string | null
+    port: number | null
+    secure: boolean | null
+    username: string | null
+    encryptedSecret: string | null
+    isVerified: boolean | null
+    lastVerifiedAt: Date | null
+    dailySendLimit: number | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type UserEmailConfigurationMaxAggregateOutputType = {
+    id: string | null
+    userId: string | null
+    fromName: string | null
+    fromEmail: string | null
+    replyToEmail: string | null
+    host: string | null
+    port: number | null
+    secure: boolean | null
+    username: string | null
+    encryptedSecret: string | null
+    isVerified: boolean | null
+    lastVerifiedAt: Date | null
+    dailySendLimit: number | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type UserEmailConfigurationCountAggregateOutputType = {
+    id: number
+    userId: number
+    fromName: number
+    fromEmail: number
+    replyToEmail: number
+    host: number
+    port: number
+    secure: number
+    username: number
+    encryptedSecret: number
+    isVerified: number
+    lastVerifiedAt: number
+    dailySendLimit: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type UserEmailConfigurationAvgAggregateInputType = {
+    port?: true
+    dailySendLimit?: true
+  }
+
+  export type UserEmailConfigurationSumAggregateInputType = {
+    port?: true
+    dailySendLimit?: true
+  }
+
+  export type UserEmailConfigurationMinAggregateInputType = {
+    id?: true
+    userId?: true
+    fromName?: true
+    fromEmail?: true
+    replyToEmail?: true
+    host?: true
+    port?: true
+    secure?: true
+    username?: true
+    encryptedSecret?: true
+    isVerified?: true
+    lastVerifiedAt?: true
+    dailySendLimit?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type UserEmailConfigurationMaxAggregateInputType = {
+    id?: true
+    userId?: true
+    fromName?: true
+    fromEmail?: true
+    replyToEmail?: true
+    host?: true
+    port?: true
+    secure?: true
+    username?: true
+    encryptedSecret?: true
+    isVerified?: true
+    lastVerifiedAt?: true
+    dailySendLimit?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type UserEmailConfigurationCountAggregateInputType = {
+    id?: true
+    userId?: true
+    fromName?: true
+    fromEmail?: true
+    replyToEmail?: true
+    host?: true
+    port?: true
+    secure?: true
+    username?: true
+    encryptedSecret?: true
+    isVerified?: true
+    lastVerifiedAt?: true
+    dailySendLimit?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type UserEmailConfigurationAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which UserEmailConfiguration to aggregate.
+     */
+    where?: UserEmailConfigurationWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of UserEmailConfigurations to fetch.
+     */
+    orderBy?: UserEmailConfigurationOrderByWithRelationInput | UserEmailConfigurationOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: UserEmailConfigurationWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` UserEmailConfigurations from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` UserEmailConfigurations.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned UserEmailConfigurations
+    **/
+    _count?: true | UserEmailConfigurationCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: UserEmailConfigurationAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: UserEmailConfigurationSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: UserEmailConfigurationMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: UserEmailConfigurationMaxAggregateInputType
+  }
+
+  export type GetUserEmailConfigurationAggregateType<T extends UserEmailConfigurationAggregateArgs> = {
+        [P in keyof T & keyof AggregateUserEmailConfiguration]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateUserEmailConfiguration[P]>
+      : GetScalarType<T[P], AggregateUserEmailConfiguration[P]>
+  }
+
+
+
+
+  export type UserEmailConfigurationGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: UserEmailConfigurationWhereInput
+    orderBy?: UserEmailConfigurationOrderByWithAggregationInput | UserEmailConfigurationOrderByWithAggregationInput[]
+    by: UserEmailConfigurationScalarFieldEnum[] | UserEmailConfigurationScalarFieldEnum
+    having?: UserEmailConfigurationScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: UserEmailConfigurationCountAggregateInputType | true
+    _avg?: UserEmailConfigurationAvgAggregateInputType
+    _sum?: UserEmailConfigurationSumAggregateInputType
+    _min?: UserEmailConfigurationMinAggregateInputType
+    _max?: UserEmailConfigurationMaxAggregateInputType
+  }
+
+  export type UserEmailConfigurationGroupByOutputType = {
+    id: string
+    userId: string
+    fromName: string | null
+    fromEmail: string
+    replyToEmail: string | null
+    host: string
+    port: number
+    secure: boolean
+    username: string
+    encryptedSecret: string
+    isVerified: boolean
+    lastVerifiedAt: Date | null
+    dailySendLimit: number
+    createdAt: Date
+    updatedAt: Date
+    _count: UserEmailConfigurationCountAggregateOutputType | null
+    _avg: UserEmailConfigurationAvgAggregateOutputType | null
+    _sum: UserEmailConfigurationSumAggregateOutputType | null
+    _min: UserEmailConfigurationMinAggregateOutputType | null
+    _max: UserEmailConfigurationMaxAggregateOutputType | null
+  }
+
+  type GetUserEmailConfigurationGroupByPayload<T extends UserEmailConfigurationGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<UserEmailConfigurationGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof UserEmailConfigurationGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], UserEmailConfigurationGroupByOutputType[P]>
+            : GetScalarType<T[P], UserEmailConfigurationGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type UserEmailConfigurationSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    userId?: boolean
+    fromName?: boolean
+    fromEmail?: boolean
+    replyToEmail?: boolean
+    host?: boolean
+    port?: boolean
+    secure?: boolean
+    username?: boolean
+    encryptedSecret?: boolean
+    isVerified?: boolean
+    lastVerifiedAt?: boolean
+    dailySendLimit?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["userEmailConfiguration"]>
+
+  export type UserEmailConfigurationSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    userId?: boolean
+    fromName?: boolean
+    fromEmail?: boolean
+    replyToEmail?: boolean
+    host?: boolean
+    port?: boolean
+    secure?: boolean
+    username?: boolean
+    encryptedSecret?: boolean
+    isVerified?: boolean
+    lastVerifiedAt?: boolean
+    dailySendLimit?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["userEmailConfiguration"]>
+
+  export type UserEmailConfigurationSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    userId?: boolean
+    fromName?: boolean
+    fromEmail?: boolean
+    replyToEmail?: boolean
+    host?: boolean
+    port?: boolean
+    secure?: boolean
+    username?: boolean
+    encryptedSecret?: boolean
+    isVerified?: boolean
+    lastVerifiedAt?: boolean
+    dailySendLimit?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["userEmailConfiguration"]>
+
+  export type UserEmailConfigurationSelectScalar = {
+    id?: boolean
+    userId?: boolean
+    fromName?: boolean
+    fromEmail?: boolean
+    replyToEmail?: boolean
+    host?: boolean
+    port?: boolean
+    secure?: boolean
+    username?: boolean
+    encryptedSecret?: boolean
+    isVerified?: boolean
+    lastVerifiedAt?: boolean
+    dailySendLimit?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type UserEmailConfigurationOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "fromName" | "fromEmail" | "replyToEmail" | "host" | "port" | "secure" | "username" | "encryptedSecret" | "isVerified" | "lastVerifiedAt" | "dailySendLimit" | "createdAt" | "updatedAt", ExtArgs["result"]["userEmailConfiguration"]>
+  export type UserEmailConfigurationInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }
+  export type UserEmailConfigurationIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }
+  export type UserEmailConfigurationIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | UserDefaultArgs<ExtArgs>
+  }
+
+  export type $UserEmailConfigurationPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "UserEmailConfiguration"
+    objects: {
+      user: Prisma.$UserPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      userId: string
+      fromName: string | null
+      fromEmail: string
+      replyToEmail: string | null
+      host: string
+      port: number
+      secure: boolean
+      username: string
+      encryptedSecret: string
+      isVerified: boolean
+      lastVerifiedAt: Date | null
+      dailySendLimit: number
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["userEmailConfiguration"]>
+    composites: {}
+  }
+
+  type UserEmailConfigurationGetPayload<S extends boolean | null | undefined | UserEmailConfigurationDefaultArgs> = $Result.GetResult<Prisma.$UserEmailConfigurationPayload, S>
+
+  type UserEmailConfigurationCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<UserEmailConfigurationFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: UserEmailConfigurationCountAggregateInputType | true
+    }
+
+  export interface UserEmailConfigurationDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['UserEmailConfiguration'], meta: { name: 'UserEmailConfiguration' } }
+    /**
+     * Find zero or one UserEmailConfiguration that matches the filter.
+     * @param {UserEmailConfigurationFindUniqueArgs} args - Arguments to find a UserEmailConfiguration
+     * @example
+     * // Get one UserEmailConfiguration
+     * const userEmailConfiguration = await prisma.userEmailConfiguration.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends UserEmailConfigurationFindUniqueArgs>(args: SelectSubset<T, UserEmailConfigurationFindUniqueArgs<ExtArgs>>): Prisma__UserEmailConfigurationClient<$Result.GetResult<Prisma.$UserEmailConfigurationPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one UserEmailConfiguration that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {UserEmailConfigurationFindUniqueOrThrowArgs} args - Arguments to find a UserEmailConfiguration
+     * @example
+     * // Get one UserEmailConfiguration
+     * const userEmailConfiguration = await prisma.userEmailConfiguration.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends UserEmailConfigurationFindUniqueOrThrowArgs>(args: SelectSubset<T, UserEmailConfigurationFindUniqueOrThrowArgs<ExtArgs>>): Prisma__UserEmailConfigurationClient<$Result.GetResult<Prisma.$UserEmailConfigurationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first UserEmailConfiguration that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {UserEmailConfigurationFindFirstArgs} args - Arguments to find a UserEmailConfiguration
+     * @example
+     * // Get one UserEmailConfiguration
+     * const userEmailConfiguration = await prisma.userEmailConfiguration.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends UserEmailConfigurationFindFirstArgs>(args?: SelectSubset<T, UserEmailConfigurationFindFirstArgs<ExtArgs>>): Prisma__UserEmailConfigurationClient<$Result.GetResult<Prisma.$UserEmailConfigurationPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first UserEmailConfiguration that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {UserEmailConfigurationFindFirstOrThrowArgs} args - Arguments to find a UserEmailConfiguration
+     * @example
+     * // Get one UserEmailConfiguration
+     * const userEmailConfiguration = await prisma.userEmailConfiguration.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends UserEmailConfigurationFindFirstOrThrowArgs>(args?: SelectSubset<T, UserEmailConfigurationFindFirstOrThrowArgs<ExtArgs>>): Prisma__UserEmailConfigurationClient<$Result.GetResult<Prisma.$UserEmailConfigurationPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more UserEmailConfigurations that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {UserEmailConfigurationFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all UserEmailConfigurations
+     * const userEmailConfigurations = await prisma.userEmailConfiguration.findMany()
+     * 
+     * // Get first 10 UserEmailConfigurations
+     * const userEmailConfigurations = await prisma.userEmailConfiguration.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const userEmailConfigurationWithIdOnly = await prisma.userEmailConfiguration.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends UserEmailConfigurationFindManyArgs>(args?: SelectSubset<T, UserEmailConfigurationFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$UserEmailConfigurationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a UserEmailConfiguration.
+     * @param {UserEmailConfigurationCreateArgs} args - Arguments to create a UserEmailConfiguration.
+     * @example
+     * // Create one UserEmailConfiguration
+     * const UserEmailConfiguration = await prisma.userEmailConfiguration.create({
+     *   data: {
+     *     // ... data to create a UserEmailConfiguration
+     *   }
+     * })
+     * 
+     */
+    create<T extends UserEmailConfigurationCreateArgs>(args: SelectSubset<T, UserEmailConfigurationCreateArgs<ExtArgs>>): Prisma__UserEmailConfigurationClient<$Result.GetResult<Prisma.$UserEmailConfigurationPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many UserEmailConfigurations.
+     * @param {UserEmailConfigurationCreateManyArgs} args - Arguments to create many UserEmailConfigurations.
+     * @example
+     * // Create many UserEmailConfigurations
+     * const userEmailConfiguration = await prisma.userEmailConfiguration.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends UserEmailConfigurationCreateManyArgs>(args?: SelectSubset<T, UserEmailConfigurationCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many UserEmailConfigurations and returns the data saved in the database.
+     * @param {UserEmailConfigurationCreateManyAndReturnArgs} args - Arguments to create many UserEmailConfigurations.
+     * @example
+     * // Create many UserEmailConfigurations
+     * const userEmailConfiguration = await prisma.userEmailConfiguration.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many UserEmailConfigurations and only return the `id`
+     * const userEmailConfigurationWithIdOnly = await prisma.userEmailConfiguration.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends UserEmailConfigurationCreateManyAndReturnArgs>(args?: SelectSubset<T, UserEmailConfigurationCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$UserEmailConfigurationPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a UserEmailConfiguration.
+     * @param {UserEmailConfigurationDeleteArgs} args - Arguments to delete one UserEmailConfiguration.
+     * @example
+     * // Delete one UserEmailConfiguration
+     * const UserEmailConfiguration = await prisma.userEmailConfiguration.delete({
+     *   where: {
+     *     // ... filter to delete one UserEmailConfiguration
+     *   }
+     * })
+     * 
+     */
+    delete<T extends UserEmailConfigurationDeleteArgs>(args: SelectSubset<T, UserEmailConfigurationDeleteArgs<ExtArgs>>): Prisma__UserEmailConfigurationClient<$Result.GetResult<Prisma.$UserEmailConfigurationPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one UserEmailConfiguration.
+     * @param {UserEmailConfigurationUpdateArgs} args - Arguments to update one UserEmailConfiguration.
+     * @example
+     * // Update one UserEmailConfiguration
+     * const userEmailConfiguration = await prisma.userEmailConfiguration.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends UserEmailConfigurationUpdateArgs>(args: SelectSubset<T, UserEmailConfigurationUpdateArgs<ExtArgs>>): Prisma__UserEmailConfigurationClient<$Result.GetResult<Prisma.$UserEmailConfigurationPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more UserEmailConfigurations.
+     * @param {UserEmailConfigurationDeleteManyArgs} args - Arguments to filter UserEmailConfigurations to delete.
+     * @example
+     * // Delete a few UserEmailConfigurations
+     * const { count } = await prisma.userEmailConfiguration.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends UserEmailConfigurationDeleteManyArgs>(args?: SelectSubset<T, UserEmailConfigurationDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more UserEmailConfigurations.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {UserEmailConfigurationUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many UserEmailConfigurations
+     * const userEmailConfiguration = await prisma.userEmailConfiguration.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends UserEmailConfigurationUpdateManyArgs>(args: SelectSubset<T, UserEmailConfigurationUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more UserEmailConfigurations and returns the data updated in the database.
+     * @param {UserEmailConfigurationUpdateManyAndReturnArgs} args - Arguments to update many UserEmailConfigurations.
+     * @example
+     * // Update many UserEmailConfigurations
+     * const userEmailConfiguration = await prisma.userEmailConfiguration.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more UserEmailConfigurations and only return the `id`
+     * const userEmailConfigurationWithIdOnly = await prisma.userEmailConfiguration.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends UserEmailConfigurationUpdateManyAndReturnArgs>(args: SelectSubset<T, UserEmailConfigurationUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$UserEmailConfigurationPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one UserEmailConfiguration.
+     * @param {UserEmailConfigurationUpsertArgs} args - Arguments to update or create a UserEmailConfiguration.
+     * @example
+     * // Update or create a UserEmailConfiguration
+     * const userEmailConfiguration = await prisma.userEmailConfiguration.upsert({
+     *   create: {
+     *     // ... data to create a UserEmailConfiguration
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the UserEmailConfiguration we want to update
+     *   }
+     * })
+     */
+    upsert<T extends UserEmailConfigurationUpsertArgs>(args: SelectSubset<T, UserEmailConfigurationUpsertArgs<ExtArgs>>): Prisma__UserEmailConfigurationClient<$Result.GetResult<Prisma.$UserEmailConfigurationPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of UserEmailConfigurations.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {UserEmailConfigurationCountArgs} args - Arguments to filter UserEmailConfigurations to count.
+     * @example
+     * // Count the number of UserEmailConfigurations
+     * const count = await prisma.userEmailConfiguration.count({
+     *   where: {
+     *     // ... the filter for the UserEmailConfigurations we want to count
+     *   }
+     * })
+    **/
+    count<T extends UserEmailConfigurationCountArgs>(
+      args?: Subset<T, UserEmailConfigurationCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], UserEmailConfigurationCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a UserEmailConfiguration.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {UserEmailConfigurationAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends UserEmailConfigurationAggregateArgs>(args: Subset<T, UserEmailConfigurationAggregateArgs>): Prisma.PrismaPromise<GetUserEmailConfigurationAggregateType<T>>
+
+    /**
+     * Group by UserEmailConfiguration.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {UserEmailConfigurationGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends UserEmailConfigurationGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: UserEmailConfigurationGroupByArgs['orderBy'] }
+        : { orderBy?: UserEmailConfigurationGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, UserEmailConfigurationGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetUserEmailConfigurationGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the UserEmailConfiguration model
+   */
+  readonly fields: UserEmailConfigurationFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for UserEmailConfiguration.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__UserEmailConfigurationClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    user<T extends UserDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserDefaultArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the UserEmailConfiguration model
+   */
+  interface UserEmailConfigurationFieldRefs {
+    readonly id: FieldRef<"UserEmailConfiguration", 'String'>
+    readonly userId: FieldRef<"UserEmailConfiguration", 'String'>
+    readonly fromName: FieldRef<"UserEmailConfiguration", 'String'>
+    readonly fromEmail: FieldRef<"UserEmailConfiguration", 'String'>
+    readonly replyToEmail: FieldRef<"UserEmailConfiguration", 'String'>
+    readonly host: FieldRef<"UserEmailConfiguration", 'String'>
+    readonly port: FieldRef<"UserEmailConfiguration", 'Int'>
+    readonly secure: FieldRef<"UserEmailConfiguration", 'Boolean'>
+    readonly username: FieldRef<"UserEmailConfiguration", 'String'>
+    readonly encryptedSecret: FieldRef<"UserEmailConfiguration", 'String'>
+    readonly isVerified: FieldRef<"UserEmailConfiguration", 'Boolean'>
+    readonly lastVerifiedAt: FieldRef<"UserEmailConfiguration", 'DateTime'>
+    readonly dailySendLimit: FieldRef<"UserEmailConfiguration", 'Int'>
+    readonly createdAt: FieldRef<"UserEmailConfiguration", 'DateTime'>
+    readonly updatedAt: FieldRef<"UserEmailConfiguration", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * UserEmailConfiguration findUnique
+   */
+  export type UserEmailConfigurationFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserEmailConfiguration
+     */
+    select?: UserEmailConfigurationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserEmailConfiguration
+     */
+    omit?: UserEmailConfigurationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserEmailConfigurationInclude<ExtArgs> | null
+    /**
+     * Filter, which UserEmailConfiguration to fetch.
+     */
+    where: UserEmailConfigurationWhereUniqueInput
+  }
+
+  /**
+   * UserEmailConfiguration findUniqueOrThrow
+   */
+  export type UserEmailConfigurationFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserEmailConfiguration
+     */
+    select?: UserEmailConfigurationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserEmailConfiguration
+     */
+    omit?: UserEmailConfigurationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserEmailConfigurationInclude<ExtArgs> | null
+    /**
+     * Filter, which UserEmailConfiguration to fetch.
+     */
+    where: UserEmailConfigurationWhereUniqueInput
+  }
+
+  /**
+   * UserEmailConfiguration findFirst
+   */
+  export type UserEmailConfigurationFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserEmailConfiguration
+     */
+    select?: UserEmailConfigurationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserEmailConfiguration
+     */
+    omit?: UserEmailConfigurationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserEmailConfigurationInclude<ExtArgs> | null
+    /**
+     * Filter, which UserEmailConfiguration to fetch.
+     */
+    where?: UserEmailConfigurationWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of UserEmailConfigurations to fetch.
+     */
+    orderBy?: UserEmailConfigurationOrderByWithRelationInput | UserEmailConfigurationOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for UserEmailConfigurations.
+     */
+    cursor?: UserEmailConfigurationWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` UserEmailConfigurations from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` UserEmailConfigurations.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of UserEmailConfigurations.
+     */
+    distinct?: UserEmailConfigurationScalarFieldEnum | UserEmailConfigurationScalarFieldEnum[]
+  }
+
+  /**
+   * UserEmailConfiguration findFirstOrThrow
+   */
+  export type UserEmailConfigurationFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserEmailConfiguration
+     */
+    select?: UserEmailConfigurationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserEmailConfiguration
+     */
+    omit?: UserEmailConfigurationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserEmailConfigurationInclude<ExtArgs> | null
+    /**
+     * Filter, which UserEmailConfiguration to fetch.
+     */
+    where?: UserEmailConfigurationWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of UserEmailConfigurations to fetch.
+     */
+    orderBy?: UserEmailConfigurationOrderByWithRelationInput | UserEmailConfigurationOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for UserEmailConfigurations.
+     */
+    cursor?: UserEmailConfigurationWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` UserEmailConfigurations from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` UserEmailConfigurations.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of UserEmailConfigurations.
+     */
+    distinct?: UserEmailConfigurationScalarFieldEnum | UserEmailConfigurationScalarFieldEnum[]
+  }
+
+  /**
+   * UserEmailConfiguration findMany
+   */
+  export type UserEmailConfigurationFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserEmailConfiguration
+     */
+    select?: UserEmailConfigurationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserEmailConfiguration
+     */
+    omit?: UserEmailConfigurationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserEmailConfigurationInclude<ExtArgs> | null
+    /**
+     * Filter, which UserEmailConfigurations to fetch.
+     */
+    where?: UserEmailConfigurationWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of UserEmailConfigurations to fetch.
+     */
+    orderBy?: UserEmailConfigurationOrderByWithRelationInput | UserEmailConfigurationOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing UserEmailConfigurations.
+     */
+    cursor?: UserEmailConfigurationWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` UserEmailConfigurations from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` UserEmailConfigurations.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of UserEmailConfigurations.
+     */
+    distinct?: UserEmailConfigurationScalarFieldEnum | UserEmailConfigurationScalarFieldEnum[]
+  }
+
+  /**
+   * UserEmailConfiguration create
+   */
+  export type UserEmailConfigurationCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserEmailConfiguration
+     */
+    select?: UserEmailConfigurationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserEmailConfiguration
+     */
+    omit?: UserEmailConfigurationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserEmailConfigurationInclude<ExtArgs> | null
+    /**
+     * The data needed to create a UserEmailConfiguration.
+     */
+    data: XOR<UserEmailConfigurationCreateInput, UserEmailConfigurationUncheckedCreateInput>
+  }
+
+  /**
+   * UserEmailConfiguration createMany
+   */
+  export type UserEmailConfigurationCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many UserEmailConfigurations.
+     */
+    data: UserEmailConfigurationCreateManyInput | UserEmailConfigurationCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * UserEmailConfiguration createManyAndReturn
+   */
+  export type UserEmailConfigurationCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserEmailConfiguration
+     */
+    select?: UserEmailConfigurationSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserEmailConfiguration
+     */
+    omit?: UserEmailConfigurationOmit<ExtArgs> | null
+    /**
+     * The data used to create many UserEmailConfigurations.
+     */
+    data: UserEmailConfigurationCreateManyInput | UserEmailConfigurationCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserEmailConfigurationIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * UserEmailConfiguration update
+   */
+  export type UserEmailConfigurationUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserEmailConfiguration
+     */
+    select?: UserEmailConfigurationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserEmailConfiguration
+     */
+    omit?: UserEmailConfigurationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserEmailConfigurationInclude<ExtArgs> | null
+    /**
+     * The data needed to update a UserEmailConfiguration.
+     */
+    data: XOR<UserEmailConfigurationUpdateInput, UserEmailConfigurationUncheckedUpdateInput>
+    /**
+     * Choose, which UserEmailConfiguration to update.
+     */
+    where: UserEmailConfigurationWhereUniqueInput
+  }
+
+  /**
+   * UserEmailConfiguration updateMany
+   */
+  export type UserEmailConfigurationUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update UserEmailConfigurations.
+     */
+    data: XOR<UserEmailConfigurationUpdateManyMutationInput, UserEmailConfigurationUncheckedUpdateManyInput>
+    /**
+     * Filter which UserEmailConfigurations to update
+     */
+    where?: UserEmailConfigurationWhereInput
+    /**
+     * Limit how many UserEmailConfigurations to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * UserEmailConfiguration updateManyAndReturn
+   */
+  export type UserEmailConfigurationUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserEmailConfiguration
+     */
+    select?: UserEmailConfigurationSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserEmailConfiguration
+     */
+    omit?: UserEmailConfigurationOmit<ExtArgs> | null
+    /**
+     * The data used to update UserEmailConfigurations.
+     */
+    data: XOR<UserEmailConfigurationUpdateManyMutationInput, UserEmailConfigurationUncheckedUpdateManyInput>
+    /**
+     * Filter which UserEmailConfigurations to update
+     */
+    where?: UserEmailConfigurationWhereInput
+    /**
+     * Limit how many UserEmailConfigurations to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserEmailConfigurationIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * UserEmailConfiguration upsert
+   */
+  export type UserEmailConfigurationUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserEmailConfiguration
+     */
+    select?: UserEmailConfigurationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserEmailConfiguration
+     */
+    omit?: UserEmailConfigurationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserEmailConfigurationInclude<ExtArgs> | null
+    /**
+     * The filter to search for the UserEmailConfiguration to update in case it exists.
+     */
+    where: UserEmailConfigurationWhereUniqueInput
+    /**
+     * In case the UserEmailConfiguration found by the `where` argument doesn't exist, create a new UserEmailConfiguration with this data.
+     */
+    create: XOR<UserEmailConfigurationCreateInput, UserEmailConfigurationUncheckedCreateInput>
+    /**
+     * In case the UserEmailConfiguration was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<UserEmailConfigurationUpdateInput, UserEmailConfigurationUncheckedUpdateInput>
+  }
+
+  /**
+   * UserEmailConfiguration delete
+   */
+  export type UserEmailConfigurationDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserEmailConfiguration
+     */
+    select?: UserEmailConfigurationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserEmailConfiguration
+     */
+    omit?: UserEmailConfigurationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserEmailConfigurationInclude<ExtArgs> | null
+    /**
+     * Filter which UserEmailConfiguration to delete.
+     */
+    where: UserEmailConfigurationWhereUniqueInput
+  }
+
+  /**
+   * UserEmailConfiguration deleteMany
+   */
+  export type UserEmailConfigurationDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which UserEmailConfigurations to delete
+     */
+    where?: UserEmailConfigurationWhereInput
+    /**
+     * Limit how many UserEmailConfigurations to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * UserEmailConfiguration without action
+   */
+  export type UserEmailConfigurationDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserEmailConfiguration
+     */
+    select?: UserEmailConfigurationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the UserEmailConfiguration
+     */
+    omit?: UserEmailConfigurationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: UserEmailConfigurationInclude<ExtArgs> | null
+  }
+
+
+  /**
    * Enums
    */
 
@@ -8755,6 +10100,27 @@ export namespace Prisma {
   };
 
   export type DiscoveredListingScalarFieldEnum = (typeof DiscoveredListingScalarFieldEnum)[keyof typeof DiscoveredListingScalarFieldEnum]
+
+
+  export const UserEmailConfigurationScalarFieldEnum: {
+    id: 'id',
+    userId: 'userId',
+    fromName: 'fromName',
+    fromEmail: 'fromEmail',
+    replyToEmail: 'replyToEmail',
+    host: 'host',
+    port: 'port',
+    secure: 'secure',
+    username: 'username',
+    encryptedSecret: 'encryptedSecret',
+    isVerified: 'isVerified',
+    lastVerifiedAt: 'lastVerifiedAt',
+    dailySendLimit: 'dailySendLimit',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type UserEmailConfigurationScalarFieldEnum = (typeof UserEmailConfigurationScalarFieldEnum)[keyof typeof UserEmailConfigurationScalarFieldEnum]
 
 
   export const SortOrder: {
@@ -8998,6 +10364,7 @@ export namespace Prisma {
     memberships?: OrganizationMemberListRelationFilter
     refreshTokens?: RefreshTokenListRelationFilter
     createdCampaigns?: DiscoveryCampaignListRelationFilter
+    emailConfiguration?: XOR<UserEmailConfigurationNullableScalarRelationFilter, UserEmailConfigurationWhereInput> | null
   }
 
   export type UserOrderByWithRelationInput = {
@@ -9014,6 +10381,7 @@ export namespace Prisma {
     memberships?: OrganizationMemberOrderByRelationAggregateInput
     refreshTokens?: RefreshTokenOrderByRelationAggregateInput
     createdCampaigns?: DiscoveryCampaignOrderByRelationAggregateInput
+    emailConfiguration?: UserEmailConfigurationOrderByWithRelationInput
   }
 
   export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -9033,6 +10401,7 @@ export namespace Prisma {
     memberships?: OrganizationMemberListRelationFilter
     refreshTokens?: RefreshTokenListRelationFilter
     createdCampaigns?: DiscoveryCampaignListRelationFilter
+    emailConfiguration?: XOR<UserEmailConfigurationNullableScalarRelationFilter, UserEmailConfigurationWhereInput> | null
   }, "id" | "email">
 
   export type UserOrderByWithAggregationInput = {
@@ -9500,6 +10869,113 @@ export namespace Prisma {
     updatedAt?: DateTimeWithAggregatesFilter<"DiscoveredListing"> | Date | string
   }
 
+  export type UserEmailConfigurationWhereInput = {
+    AND?: UserEmailConfigurationWhereInput | UserEmailConfigurationWhereInput[]
+    OR?: UserEmailConfigurationWhereInput[]
+    NOT?: UserEmailConfigurationWhereInput | UserEmailConfigurationWhereInput[]
+    id?: StringFilter<"UserEmailConfiguration"> | string
+    userId?: StringFilter<"UserEmailConfiguration"> | string
+    fromName?: StringNullableFilter<"UserEmailConfiguration"> | string | null
+    fromEmail?: StringFilter<"UserEmailConfiguration"> | string
+    replyToEmail?: StringNullableFilter<"UserEmailConfiguration"> | string | null
+    host?: StringFilter<"UserEmailConfiguration"> | string
+    port?: IntFilter<"UserEmailConfiguration"> | number
+    secure?: BoolFilter<"UserEmailConfiguration"> | boolean
+    username?: StringFilter<"UserEmailConfiguration"> | string
+    encryptedSecret?: StringFilter<"UserEmailConfiguration"> | string
+    isVerified?: BoolFilter<"UserEmailConfiguration"> | boolean
+    lastVerifiedAt?: DateTimeNullableFilter<"UserEmailConfiguration"> | Date | string | null
+    dailySendLimit?: IntFilter<"UserEmailConfiguration"> | number
+    createdAt?: DateTimeFilter<"UserEmailConfiguration"> | Date | string
+    updatedAt?: DateTimeFilter<"UserEmailConfiguration"> | Date | string
+    user?: XOR<UserScalarRelationFilter, UserWhereInput>
+  }
+
+  export type UserEmailConfigurationOrderByWithRelationInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    fromName?: SortOrderInput | SortOrder
+    fromEmail?: SortOrder
+    replyToEmail?: SortOrderInput | SortOrder
+    host?: SortOrder
+    port?: SortOrder
+    secure?: SortOrder
+    username?: SortOrder
+    encryptedSecret?: SortOrder
+    isVerified?: SortOrder
+    lastVerifiedAt?: SortOrderInput | SortOrder
+    dailySendLimit?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    user?: UserOrderByWithRelationInput
+  }
+
+  export type UserEmailConfigurationWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    userId?: string
+    AND?: UserEmailConfigurationWhereInput | UserEmailConfigurationWhereInput[]
+    OR?: UserEmailConfigurationWhereInput[]
+    NOT?: UserEmailConfigurationWhereInput | UserEmailConfigurationWhereInput[]
+    fromName?: StringNullableFilter<"UserEmailConfiguration"> | string | null
+    fromEmail?: StringFilter<"UserEmailConfiguration"> | string
+    replyToEmail?: StringNullableFilter<"UserEmailConfiguration"> | string | null
+    host?: StringFilter<"UserEmailConfiguration"> | string
+    port?: IntFilter<"UserEmailConfiguration"> | number
+    secure?: BoolFilter<"UserEmailConfiguration"> | boolean
+    username?: StringFilter<"UserEmailConfiguration"> | string
+    encryptedSecret?: StringFilter<"UserEmailConfiguration"> | string
+    isVerified?: BoolFilter<"UserEmailConfiguration"> | boolean
+    lastVerifiedAt?: DateTimeNullableFilter<"UserEmailConfiguration"> | Date | string | null
+    dailySendLimit?: IntFilter<"UserEmailConfiguration"> | number
+    createdAt?: DateTimeFilter<"UserEmailConfiguration"> | Date | string
+    updatedAt?: DateTimeFilter<"UserEmailConfiguration"> | Date | string
+    user?: XOR<UserScalarRelationFilter, UserWhereInput>
+  }, "id" | "userId">
+
+  export type UserEmailConfigurationOrderByWithAggregationInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    fromName?: SortOrderInput | SortOrder
+    fromEmail?: SortOrder
+    replyToEmail?: SortOrderInput | SortOrder
+    host?: SortOrder
+    port?: SortOrder
+    secure?: SortOrder
+    username?: SortOrder
+    encryptedSecret?: SortOrder
+    isVerified?: SortOrder
+    lastVerifiedAt?: SortOrderInput | SortOrder
+    dailySendLimit?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: UserEmailConfigurationCountOrderByAggregateInput
+    _avg?: UserEmailConfigurationAvgOrderByAggregateInput
+    _max?: UserEmailConfigurationMaxOrderByAggregateInput
+    _min?: UserEmailConfigurationMinOrderByAggregateInput
+    _sum?: UserEmailConfigurationSumOrderByAggregateInput
+  }
+
+  export type UserEmailConfigurationScalarWhereWithAggregatesInput = {
+    AND?: UserEmailConfigurationScalarWhereWithAggregatesInput | UserEmailConfigurationScalarWhereWithAggregatesInput[]
+    OR?: UserEmailConfigurationScalarWhereWithAggregatesInput[]
+    NOT?: UserEmailConfigurationScalarWhereWithAggregatesInput | UserEmailConfigurationScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"UserEmailConfiguration"> | string
+    userId?: StringWithAggregatesFilter<"UserEmailConfiguration"> | string
+    fromName?: StringNullableWithAggregatesFilter<"UserEmailConfiguration"> | string | null
+    fromEmail?: StringWithAggregatesFilter<"UserEmailConfiguration"> | string
+    replyToEmail?: StringNullableWithAggregatesFilter<"UserEmailConfiguration"> | string | null
+    host?: StringWithAggregatesFilter<"UserEmailConfiguration"> | string
+    port?: IntWithAggregatesFilter<"UserEmailConfiguration"> | number
+    secure?: BoolWithAggregatesFilter<"UserEmailConfiguration"> | boolean
+    username?: StringWithAggregatesFilter<"UserEmailConfiguration"> | string
+    encryptedSecret?: StringWithAggregatesFilter<"UserEmailConfiguration"> | string
+    isVerified?: BoolWithAggregatesFilter<"UserEmailConfiguration"> | boolean
+    lastVerifiedAt?: DateTimeNullableWithAggregatesFilter<"UserEmailConfiguration"> | Date | string | null
+    dailySendLimit?: IntWithAggregatesFilter<"UserEmailConfiguration"> | number
+    createdAt?: DateTimeWithAggregatesFilter<"UserEmailConfiguration"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"UserEmailConfiguration"> | Date | string
+  }
+
   export type UserCreateInput = {
     id?: string
     email: string
@@ -9514,6 +10990,7 @@ export namespace Prisma {
     memberships?: OrganizationMemberCreateNestedManyWithoutUserInput
     refreshTokens?: RefreshTokenCreateNestedManyWithoutUserInput
     createdCampaigns?: DiscoveryCampaignCreateNestedManyWithoutCreatedByInput
+    emailConfiguration?: UserEmailConfigurationCreateNestedOneWithoutUserInput
   }
 
   export type UserUncheckedCreateInput = {
@@ -9530,6 +11007,7 @@ export namespace Prisma {
     memberships?: OrganizationMemberUncheckedCreateNestedManyWithoutUserInput
     refreshTokens?: RefreshTokenUncheckedCreateNestedManyWithoutUserInput
     createdCampaigns?: DiscoveryCampaignUncheckedCreateNestedManyWithoutCreatedByInput
+    emailConfiguration?: UserEmailConfigurationUncheckedCreateNestedOneWithoutUserInput
   }
 
   export type UserUpdateInput = {
@@ -9546,6 +11024,7 @@ export namespace Prisma {
     memberships?: OrganizationMemberUpdateManyWithoutUserNestedInput
     refreshTokens?: RefreshTokenUpdateManyWithoutUserNestedInput
     createdCampaigns?: DiscoveryCampaignUpdateManyWithoutCreatedByNestedInput
+    emailConfiguration?: UserEmailConfigurationUpdateOneWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateInput = {
@@ -9562,6 +11041,7 @@ export namespace Prisma {
     memberships?: OrganizationMemberUncheckedUpdateManyWithoutUserNestedInput
     refreshTokens?: RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
     createdCampaigns?: DiscoveryCampaignUncheckedUpdateManyWithoutCreatedByNestedInput
+    emailConfiguration?: UserEmailConfigurationUncheckedUpdateOneWithoutUserNestedInput
   }
 
   export type UserCreateManyInput = {
@@ -10081,6 +11561,131 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type UserEmailConfigurationCreateInput = {
+    id?: string
+    fromName?: string | null
+    fromEmail: string
+    replyToEmail?: string | null
+    host: string
+    port: number
+    secure?: boolean
+    username: string
+    encryptedSecret: string
+    isVerified?: boolean
+    lastVerifiedAt?: Date | string | null
+    dailySendLimit?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    user: UserCreateNestedOneWithoutEmailConfigurationInput
+  }
+
+  export type UserEmailConfigurationUncheckedCreateInput = {
+    id?: string
+    userId: string
+    fromName?: string | null
+    fromEmail: string
+    replyToEmail?: string | null
+    host: string
+    port: number
+    secure?: boolean
+    username: string
+    encryptedSecret: string
+    isVerified?: boolean
+    lastVerifiedAt?: Date | string | null
+    dailySendLimit?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type UserEmailConfigurationUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    fromName?: NullableStringFieldUpdateOperationsInput | string | null
+    fromEmail?: StringFieldUpdateOperationsInput | string
+    replyToEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    host?: StringFieldUpdateOperationsInput | string
+    port?: IntFieldUpdateOperationsInput | number
+    secure?: BoolFieldUpdateOperationsInput | boolean
+    username?: StringFieldUpdateOperationsInput | string
+    encryptedSecret?: StringFieldUpdateOperationsInput | string
+    isVerified?: BoolFieldUpdateOperationsInput | boolean
+    lastVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dailySendLimit?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    user?: UserUpdateOneRequiredWithoutEmailConfigurationNestedInput
+  }
+
+  export type UserEmailConfigurationUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    fromName?: NullableStringFieldUpdateOperationsInput | string | null
+    fromEmail?: StringFieldUpdateOperationsInput | string
+    replyToEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    host?: StringFieldUpdateOperationsInput | string
+    port?: IntFieldUpdateOperationsInput | number
+    secure?: BoolFieldUpdateOperationsInput | boolean
+    username?: StringFieldUpdateOperationsInput | string
+    encryptedSecret?: StringFieldUpdateOperationsInput | string
+    isVerified?: BoolFieldUpdateOperationsInput | boolean
+    lastVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dailySendLimit?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type UserEmailConfigurationCreateManyInput = {
+    id?: string
+    userId: string
+    fromName?: string | null
+    fromEmail: string
+    replyToEmail?: string | null
+    host: string
+    port: number
+    secure?: boolean
+    username: string
+    encryptedSecret: string
+    isVerified?: boolean
+    lastVerifiedAt?: Date | string | null
+    dailySendLimit?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type UserEmailConfigurationUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    fromName?: NullableStringFieldUpdateOperationsInput | string | null
+    fromEmail?: StringFieldUpdateOperationsInput | string
+    replyToEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    host?: StringFieldUpdateOperationsInput | string
+    port?: IntFieldUpdateOperationsInput | number
+    secure?: BoolFieldUpdateOperationsInput | boolean
+    username?: StringFieldUpdateOperationsInput | string
+    encryptedSecret?: StringFieldUpdateOperationsInput | string
+    isVerified?: BoolFieldUpdateOperationsInput | boolean
+    lastVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dailySendLimit?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type UserEmailConfigurationUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    fromName?: NullableStringFieldUpdateOperationsInput | string | null
+    fromEmail?: StringFieldUpdateOperationsInput | string
+    replyToEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    host?: StringFieldUpdateOperationsInput | string
+    port?: IntFieldUpdateOperationsInput | number
+    secure?: BoolFieldUpdateOperationsInput | boolean
+    username?: StringFieldUpdateOperationsInput | string
+    encryptedSecret?: StringFieldUpdateOperationsInput | string
+    isVerified?: BoolFieldUpdateOperationsInput | boolean
+    lastVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dailySendLimit?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type StringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[] | ListStringFieldRefInput<$PrismaModel>
@@ -10157,6 +11762,11 @@ export namespace Prisma {
     every?: DiscoveryCampaignWhereInput
     some?: DiscoveryCampaignWhereInput
     none?: DiscoveryCampaignWhereInput
+  }
+
+  export type UserEmailConfigurationNullableScalarRelationFilter = {
+    is?: UserEmailConfigurationWhereInput | null
+    isNot?: UserEmailConfigurationWhereInput | null
   }
 
   export type SortOrderInput = {
@@ -10787,6 +12397,70 @@ export namespace Prisma {
     _max?: NestedJsonNullableFilter<$PrismaModel>
   }
 
+  export type UserEmailConfigurationCountOrderByAggregateInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    fromName?: SortOrder
+    fromEmail?: SortOrder
+    replyToEmail?: SortOrder
+    host?: SortOrder
+    port?: SortOrder
+    secure?: SortOrder
+    username?: SortOrder
+    encryptedSecret?: SortOrder
+    isVerified?: SortOrder
+    lastVerifiedAt?: SortOrder
+    dailySendLimit?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type UserEmailConfigurationAvgOrderByAggregateInput = {
+    port?: SortOrder
+    dailySendLimit?: SortOrder
+  }
+
+  export type UserEmailConfigurationMaxOrderByAggregateInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    fromName?: SortOrder
+    fromEmail?: SortOrder
+    replyToEmail?: SortOrder
+    host?: SortOrder
+    port?: SortOrder
+    secure?: SortOrder
+    username?: SortOrder
+    encryptedSecret?: SortOrder
+    isVerified?: SortOrder
+    lastVerifiedAt?: SortOrder
+    dailySendLimit?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type UserEmailConfigurationMinOrderByAggregateInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    fromName?: SortOrder
+    fromEmail?: SortOrder
+    replyToEmail?: SortOrder
+    host?: SortOrder
+    port?: SortOrder
+    secure?: SortOrder
+    username?: SortOrder
+    encryptedSecret?: SortOrder
+    isVerified?: SortOrder
+    lastVerifiedAt?: SortOrder
+    dailySendLimit?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type UserEmailConfigurationSumOrderByAggregateInput = {
+    port?: SortOrder
+    dailySendLimit?: SortOrder
+  }
+
   export type OrganizationMemberCreateNestedManyWithoutUserInput = {
     create?: XOR<OrganizationMemberCreateWithoutUserInput, OrganizationMemberUncheckedCreateWithoutUserInput> | OrganizationMemberCreateWithoutUserInput[] | OrganizationMemberUncheckedCreateWithoutUserInput[]
     connectOrCreate?: OrganizationMemberCreateOrConnectWithoutUserInput | OrganizationMemberCreateOrConnectWithoutUserInput[]
@@ -10808,6 +12482,12 @@ export namespace Prisma {
     connect?: DiscoveryCampaignWhereUniqueInput | DiscoveryCampaignWhereUniqueInput[]
   }
 
+  export type UserEmailConfigurationCreateNestedOneWithoutUserInput = {
+    create?: XOR<UserEmailConfigurationCreateWithoutUserInput, UserEmailConfigurationUncheckedCreateWithoutUserInput>
+    connectOrCreate?: UserEmailConfigurationCreateOrConnectWithoutUserInput
+    connect?: UserEmailConfigurationWhereUniqueInput
+  }
+
   export type OrganizationMemberUncheckedCreateNestedManyWithoutUserInput = {
     create?: XOR<OrganizationMemberCreateWithoutUserInput, OrganizationMemberUncheckedCreateWithoutUserInput> | OrganizationMemberCreateWithoutUserInput[] | OrganizationMemberUncheckedCreateWithoutUserInput[]
     connectOrCreate?: OrganizationMemberCreateOrConnectWithoutUserInput | OrganizationMemberCreateOrConnectWithoutUserInput[]
@@ -10827,6 +12507,12 @@ export namespace Prisma {
     connectOrCreate?: DiscoveryCampaignCreateOrConnectWithoutCreatedByInput | DiscoveryCampaignCreateOrConnectWithoutCreatedByInput[]
     createMany?: DiscoveryCampaignCreateManyCreatedByInputEnvelope
     connect?: DiscoveryCampaignWhereUniqueInput | DiscoveryCampaignWhereUniqueInput[]
+  }
+
+  export type UserEmailConfigurationUncheckedCreateNestedOneWithoutUserInput = {
+    create?: XOR<UserEmailConfigurationCreateWithoutUserInput, UserEmailConfigurationUncheckedCreateWithoutUserInput>
+    connectOrCreate?: UserEmailConfigurationCreateOrConnectWithoutUserInput
+    connect?: UserEmailConfigurationWhereUniqueInput
   }
 
   export type StringFieldUpdateOperationsInput = {
@@ -10895,6 +12581,16 @@ export namespace Prisma {
     deleteMany?: DiscoveryCampaignScalarWhereInput | DiscoveryCampaignScalarWhereInput[]
   }
 
+  export type UserEmailConfigurationUpdateOneWithoutUserNestedInput = {
+    create?: XOR<UserEmailConfigurationCreateWithoutUserInput, UserEmailConfigurationUncheckedCreateWithoutUserInput>
+    connectOrCreate?: UserEmailConfigurationCreateOrConnectWithoutUserInput
+    upsert?: UserEmailConfigurationUpsertWithoutUserInput
+    disconnect?: UserEmailConfigurationWhereInput | boolean
+    delete?: UserEmailConfigurationWhereInput | boolean
+    connect?: UserEmailConfigurationWhereUniqueInput
+    update?: XOR<XOR<UserEmailConfigurationUpdateToOneWithWhereWithoutUserInput, UserEmailConfigurationUpdateWithoutUserInput>, UserEmailConfigurationUncheckedUpdateWithoutUserInput>
+  }
+
   export type OrganizationMemberUncheckedUpdateManyWithoutUserNestedInput = {
     create?: XOR<OrganizationMemberCreateWithoutUserInput, OrganizationMemberUncheckedCreateWithoutUserInput> | OrganizationMemberCreateWithoutUserInput[] | OrganizationMemberUncheckedCreateWithoutUserInput[]
     connectOrCreate?: OrganizationMemberCreateOrConnectWithoutUserInput | OrganizationMemberCreateOrConnectWithoutUserInput[]
@@ -10935,6 +12631,16 @@ export namespace Prisma {
     update?: DiscoveryCampaignUpdateWithWhereUniqueWithoutCreatedByInput | DiscoveryCampaignUpdateWithWhereUniqueWithoutCreatedByInput[]
     updateMany?: DiscoveryCampaignUpdateManyWithWhereWithoutCreatedByInput | DiscoveryCampaignUpdateManyWithWhereWithoutCreatedByInput[]
     deleteMany?: DiscoveryCampaignScalarWhereInput | DiscoveryCampaignScalarWhereInput[]
+  }
+
+  export type UserEmailConfigurationUncheckedUpdateOneWithoutUserNestedInput = {
+    create?: XOR<UserEmailConfigurationCreateWithoutUserInput, UserEmailConfigurationUncheckedCreateWithoutUserInput>
+    connectOrCreate?: UserEmailConfigurationCreateOrConnectWithoutUserInput
+    upsert?: UserEmailConfigurationUpsertWithoutUserInput
+    disconnect?: UserEmailConfigurationWhereInput | boolean
+    delete?: UserEmailConfigurationWhereInput | boolean
+    connect?: UserEmailConfigurationWhereUniqueInput
+    update?: XOR<XOR<UserEmailConfigurationUpdateToOneWithWhereWithoutUserInput, UserEmailConfigurationUpdateWithoutUserInput>, UserEmailConfigurationUncheckedUpdateWithoutUserInput>
   }
 
   export type OrganizationMemberCreateNestedManyWithoutOrganizationInput = {
@@ -11251,6 +12957,20 @@ export namespace Prisma {
     upsert?: DiscoveryCampaignUpsertWithoutDiscoveredListingsInput
     connect?: DiscoveryCampaignWhereUniqueInput
     update?: XOR<XOR<DiscoveryCampaignUpdateToOneWithWhereWithoutDiscoveredListingsInput, DiscoveryCampaignUpdateWithoutDiscoveredListingsInput>, DiscoveryCampaignUncheckedUpdateWithoutDiscoveredListingsInput>
+  }
+
+  export type UserCreateNestedOneWithoutEmailConfigurationInput = {
+    create?: XOR<UserCreateWithoutEmailConfigurationInput, UserUncheckedCreateWithoutEmailConfigurationInput>
+    connectOrCreate?: UserCreateOrConnectWithoutEmailConfigurationInput
+    connect?: UserWhereUniqueInput
+  }
+
+  export type UserUpdateOneRequiredWithoutEmailConfigurationNestedInput = {
+    create?: XOR<UserCreateWithoutEmailConfigurationInput, UserUncheckedCreateWithoutEmailConfigurationInput>
+    connectOrCreate?: UserCreateOrConnectWithoutEmailConfigurationInput
+    upsert?: UserUpsertWithoutEmailConfigurationInput
+    connect?: UserWhereUniqueInput
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutEmailConfigurationInput, UserUpdateWithoutEmailConfigurationInput>, UserUncheckedUpdateWithoutEmailConfigurationInput>
   }
 
   export type NestedStringFilter<$PrismaModel = never> = {
@@ -11714,6 +13434,45 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type UserEmailConfigurationCreateWithoutUserInput = {
+    id?: string
+    fromName?: string | null
+    fromEmail: string
+    replyToEmail?: string | null
+    host: string
+    port: number
+    secure?: boolean
+    username: string
+    encryptedSecret: string
+    isVerified?: boolean
+    lastVerifiedAt?: Date | string | null
+    dailySendLimit?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type UserEmailConfigurationUncheckedCreateWithoutUserInput = {
+    id?: string
+    fromName?: string | null
+    fromEmail: string
+    replyToEmail?: string | null
+    host: string
+    port: number
+    secure?: boolean
+    username: string
+    encryptedSecret: string
+    isVerified?: boolean
+    lastVerifiedAt?: Date | string | null
+    dailySendLimit?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type UserEmailConfigurationCreateOrConnectWithoutUserInput = {
+    where: UserEmailConfigurationWhereUniqueInput
+    create: XOR<UserEmailConfigurationCreateWithoutUserInput, UserEmailConfigurationUncheckedCreateWithoutUserInput>
+  }
+
   export type OrganizationMemberUpsertWithWhereUniqueWithoutUserInput = {
     where: OrganizationMemberWhereUniqueInput
     update: XOR<OrganizationMemberUpdateWithoutUserInput, OrganizationMemberUncheckedUpdateWithoutUserInput>
@@ -11807,6 +13566,51 @@ export namespace Prisma {
     status?: EnumCampaignStatusFilter<"DiscoveryCampaign"> | $Enums.CampaignStatus
     createdAt?: DateTimeFilter<"DiscoveryCampaign"> | Date | string
     updatedAt?: DateTimeFilter<"DiscoveryCampaign"> | Date | string
+  }
+
+  export type UserEmailConfigurationUpsertWithoutUserInput = {
+    update: XOR<UserEmailConfigurationUpdateWithoutUserInput, UserEmailConfigurationUncheckedUpdateWithoutUserInput>
+    create: XOR<UserEmailConfigurationCreateWithoutUserInput, UserEmailConfigurationUncheckedCreateWithoutUserInput>
+    where?: UserEmailConfigurationWhereInput
+  }
+
+  export type UserEmailConfigurationUpdateToOneWithWhereWithoutUserInput = {
+    where?: UserEmailConfigurationWhereInput
+    data: XOR<UserEmailConfigurationUpdateWithoutUserInput, UserEmailConfigurationUncheckedUpdateWithoutUserInput>
+  }
+
+  export type UserEmailConfigurationUpdateWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    fromName?: NullableStringFieldUpdateOperationsInput | string | null
+    fromEmail?: StringFieldUpdateOperationsInput | string
+    replyToEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    host?: StringFieldUpdateOperationsInput | string
+    port?: IntFieldUpdateOperationsInput | number
+    secure?: BoolFieldUpdateOperationsInput | boolean
+    username?: StringFieldUpdateOperationsInput | string
+    encryptedSecret?: StringFieldUpdateOperationsInput | string
+    isVerified?: BoolFieldUpdateOperationsInput | boolean
+    lastVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dailySendLimit?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type UserEmailConfigurationUncheckedUpdateWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    fromName?: NullableStringFieldUpdateOperationsInput | string | null
+    fromEmail?: StringFieldUpdateOperationsInput | string
+    replyToEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    host?: StringFieldUpdateOperationsInput | string
+    port?: IntFieldUpdateOperationsInput | number
+    secure?: BoolFieldUpdateOperationsInput | boolean
+    username?: StringFieldUpdateOperationsInput | string
+    encryptedSecret?: StringFieldUpdateOperationsInput | string
+    isVerified?: BoolFieldUpdateOperationsInput | boolean
+    lastVerifiedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dailySendLimit?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type OrganizationMemberCreateWithoutOrganizationInput = {
@@ -12042,6 +13846,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     refreshTokens?: RefreshTokenCreateNestedManyWithoutUserInput
     createdCampaigns?: DiscoveryCampaignCreateNestedManyWithoutCreatedByInput
+    emailConfiguration?: UserEmailConfigurationCreateNestedOneWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutMembershipsInput = {
@@ -12057,6 +13862,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     refreshTokens?: RefreshTokenUncheckedCreateNestedManyWithoutUserInput
     createdCampaigns?: DiscoveryCampaignUncheckedCreateNestedManyWithoutCreatedByInput
+    emailConfiguration?: UserEmailConfigurationUncheckedCreateNestedOneWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutMembershipsInput = {
@@ -12121,6 +13927,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     refreshTokens?: RefreshTokenUpdateManyWithoutUserNestedInput
     createdCampaigns?: DiscoveryCampaignUpdateManyWithoutCreatedByNestedInput
+    emailConfiguration?: UserEmailConfigurationUpdateOneWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutMembershipsInput = {
@@ -12136,6 +13943,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     refreshTokens?: RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
     createdCampaigns?: DiscoveryCampaignUncheckedUpdateManyWithoutCreatedByNestedInput
+    emailConfiguration?: UserEmailConfigurationUncheckedUpdateOneWithoutUserNestedInput
   }
 
   export type UserCreateWithoutRefreshTokensInput = {
@@ -12151,6 +13959,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     memberships?: OrganizationMemberCreateNestedManyWithoutUserInput
     createdCampaigns?: DiscoveryCampaignCreateNestedManyWithoutCreatedByInput
+    emailConfiguration?: UserEmailConfigurationCreateNestedOneWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutRefreshTokensInput = {
@@ -12166,6 +13975,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     memberships?: OrganizationMemberUncheckedCreateNestedManyWithoutUserInput
     createdCampaigns?: DiscoveryCampaignUncheckedCreateNestedManyWithoutCreatedByInput
+    emailConfiguration?: UserEmailConfigurationUncheckedCreateNestedOneWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutRefreshTokensInput = {
@@ -12197,6 +14007,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     memberships?: OrganizationMemberUpdateManyWithoutUserNestedInput
     createdCampaigns?: DiscoveryCampaignUpdateManyWithoutCreatedByNestedInput
+    emailConfiguration?: UserEmailConfigurationUpdateOneWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutRefreshTokensInput = {
@@ -12212,6 +14023,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     memberships?: OrganizationMemberUncheckedUpdateManyWithoutUserNestedInput
     createdCampaigns?: DiscoveryCampaignUncheckedUpdateManyWithoutCreatedByNestedInput
+    emailConfiguration?: UserEmailConfigurationUncheckedUpdateOneWithoutUserNestedInput
   }
 
   export type OrganizationCreateWithoutDiscoveryCampaignsInput = {
@@ -12254,6 +14066,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     memberships?: OrganizationMemberCreateNestedManyWithoutUserInput
     refreshTokens?: RefreshTokenCreateNestedManyWithoutUserInput
+    emailConfiguration?: UserEmailConfigurationCreateNestedOneWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutCreatedCampaignsInput = {
@@ -12269,6 +14082,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     memberships?: OrganizationMemberUncheckedCreateNestedManyWithoutUserInput
     refreshTokens?: RefreshTokenUncheckedCreateNestedManyWithoutUserInput
+    emailConfiguration?: UserEmailConfigurationUncheckedCreateNestedOneWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutCreatedCampaignsInput = {
@@ -12381,6 +14195,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     memberships?: OrganizationMemberUpdateManyWithoutUserNestedInput
     refreshTokens?: RefreshTokenUpdateManyWithoutUserNestedInput
+    emailConfiguration?: UserEmailConfigurationUpdateOneWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutCreatedCampaignsInput = {
@@ -12396,6 +14211,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     memberships?: OrganizationMemberUncheckedUpdateManyWithoutUserNestedInput
     refreshTokens?: RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
+    emailConfiguration?: UserEmailConfigurationUncheckedUpdateOneWithoutUserNestedInput
   }
 
   export type DiscoveredListingUpsertWithWhereUniqueWithoutCampaignInput = {
@@ -12560,6 +14376,86 @@ export namespace Prisma {
     status?: EnumCampaignStatusFieldUpdateOperationsInput | $Enums.CampaignStatus
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type UserCreateWithoutEmailConfigurationInput = {
+    id?: string
+    email: string
+    passwordHash: string
+    name?: string | null
+    avatarUrl?: string | null
+    role?: $Enums.UserRole
+    status?: $Enums.UserStatus
+    isEmailVerified?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    memberships?: OrganizationMemberCreateNestedManyWithoutUserInput
+    refreshTokens?: RefreshTokenCreateNestedManyWithoutUserInput
+    createdCampaigns?: DiscoveryCampaignCreateNestedManyWithoutCreatedByInput
+  }
+
+  export type UserUncheckedCreateWithoutEmailConfigurationInput = {
+    id?: string
+    email: string
+    passwordHash: string
+    name?: string | null
+    avatarUrl?: string | null
+    role?: $Enums.UserRole
+    status?: $Enums.UserStatus
+    isEmailVerified?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    memberships?: OrganizationMemberUncheckedCreateNestedManyWithoutUserInput
+    refreshTokens?: RefreshTokenUncheckedCreateNestedManyWithoutUserInput
+    createdCampaigns?: DiscoveryCampaignUncheckedCreateNestedManyWithoutCreatedByInput
+  }
+
+  export type UserCreateOrConnectWithoutEmailConfigurationInput = {
+    where: UserWhereUniqueInput
+    create: XOR<UserCreateWithoutEmailConfigurationInput, UserUncheckedCreateWithoutEmailConfigurationInput>
+  }
+
+  export type UserUpsertWithoutEmailConfigurationInput = {
+    update: XOR<UserUpdateWithoutEmailConfigurationInput, UserUncheckedUpdateWithoutEmailConfigurationInput>
+    create: XOR<UserCreateWithoutEmailConfigurationInput, UserUncheckedCreateWithoutEmailConfigurationInput>
+    where?: UserWhereInput
+  }
+
+  export type UserUpdateToOneWithWhereWithoutEmailConfigurationInput = {
+    where?: UserWhereInput
+    data: XOR<UserUpdateWithoutEmailConfigurationInput, UserUncheckedUpdateWithoutEmailConfigurationInput>
+  }
+
+  export type UserUpdateWithoutEmailConfigurationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    passwordHash?: StringFieldUpdateOperationsInput | string
+    name?: NullableStringFieldUpdateOperationsInput | string | null
+    avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    role?: EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+    status?: EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+    isEmailVerified?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    memberships?: OrganizationMemberUpdateManyWithoutUserNestedInput
+    refreshTokens?: RefreshTokenUpdateManyWithoutUserNestedInput
+    createdCampaigns?: DiscoveryCampaignUpdateManyWithoutCreatedByNestedInput
+  }
+
+  export type UserUncheckedUpdateWithoutEmailConfigurationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    passwordHash?: StringFieldUpdateOperationsInput | string
+    name?: NullableStringFieldUpdateOperationsInput | string | null
+    avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    role?: EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+    status?: EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+    isEmailVerified?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    memberships?: OrganizationMemberUncheckedUpdateManyWithoutUserNestedInput
+    refreshTokens?: RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
+    createdCampaigns?: DiscoveryCampaignUncheckedUpdateManyWithoutCreatedByNestedInput
   }
 
   export type OrganizationMemberCreateManyUserInput = {

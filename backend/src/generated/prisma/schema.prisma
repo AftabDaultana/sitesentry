@@ -63,9 +63,10 @@ model User {
   createdAt       DateTime   @default(now())
   updatedAt       DateTime   @updatedAt
 
-  memberships      OrganizationMember[]
-  refreshTokens    RefreshToken[]
-  createdCampaigns DiscoveryCampaign[]
+  memberships        OrganizationMember[]
+  refreshTokens      RefreshToken[]
+  createdCampaigns   DiscoveryCampaign[]
+  emailConfiguration UserEmailConfiguration?
 }
 
 model Organization {
@@ -161,4 +162,24 @@ model DiscoveredListing {
   @@index([organizationId])
   @@index([campaignId])
   @@index([organizationId, normalizedDomain])
+}
+
+model UserEmailConfiguration {
+  id              String    @id @default(uuid())
+  userId          String    @unique
+  fromName        String?
+  fromEmail       String
+  replyToEmail    String?
+  host            String
+  port            Int
+  secure          Boolean   @default(false)
+  username        String
+  encryptedSecret String
+  isVerified      Boolean   @default(false)
+  lastVerifiedAt  DateTime?
+  dailySendLimit  Int       @default(30)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
