@@ -630,7 +630,7 @@ export class LighthouseAuditService {
       );
     }
 
-    const uniqueIds = Array.from(new Set(listingIds.slice(1, 15)));
+    const uniqueIds = Array.from(new Set(listingIds.slice(0, 15)));
 
     const rows = await this.prisma.discoveredListing.findMany({
       where: {
