@@ -218,6 +218,23 @@ exports.Prisma.UserEmailConfigurationScalarFieldEnum = {
   updatedAt: 'updatedAt'
 };
 
+exports.Prisma.OutreachDraftScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  discoveredListingId: 'discoveredListingId',
+  recipientEmail: 'recipientEmail',
+  recipientName: 'recipientName',
+  subject: 'subject',
+  body: 'body',
+  auditSummary: 'auditSummary',
+  status: 'status',
+  sentAt: 'sentAt',
+  messageId: 'messageId',
+  errorMessage: 'errorMessage',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -282,6 +299,13 @@ exports.DiscoverySourceType = exports.$Enums.DiscoverySourceType = {
   BUSINESS_DIRECTORY: 'BUSINESS_DIRECTORY'
 };
 
+exports.OutreachDraftStatus = exports.$Enums.OutreachDraftStatus = {
+  DRAFT: 'DRAFT',
+  READY: 'READY',
+  SENT: 'SENT',
+  FAILED: 'FAILED'
+};
+
 exports.Prisma.ModelName = {
   User: 'User',
   Organization: 'Organization',
@@ -289,7 +313,8 @@ exports.Prisma.ModelName = {
   RefreshToken: 'RefreshToken',
   DiscoveryCampaign: 'DiscoveryCampaign',
   DiscoveredListing: 'DiscoveredListing',
-  UserEmailConfiguration: 'UserEmailConfiguration'
+  UserEmailConfiguration: 'UserEmailConfiguration',
+  OutreachDraft: 'OutreachDraft'
 };
 
 /**

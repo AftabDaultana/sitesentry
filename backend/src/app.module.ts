@@ -12,6 +12,7 @@ import { CloudinaryModule } from './cloudinary/cloudinary.module.js';
 import { OrganizationsModule } from './organizations/organizations.module.js';
 import { ListingsModule } from './listings/listings.module.js';
 import { UserEmailConfigurationModule } from './user-email-configuration/user-email-configuration.module.js';
+import { OutreachModule } from './outreach/outreach.module.js';
 
 @Module({
   imports: [
@@ -29,6 +30,7 @@ import { UserEmailConfigurationModule } from './user-email-configuration/user-em
     OrganizationsModule,
     ListingsModule,
     UserEmailConfigurationModule,
+    OutreachModule,
   ],
   controllers: [AppController],
   providers: [AppService],

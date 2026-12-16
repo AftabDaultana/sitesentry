@@ -48,6 +48,11 @@ export type DiscoveredListing = $Result.DefaultSelection<Prisma.$DiscoveredListi
  * 
  */
 export type UserEmailConfiguration = $Result.DefaultSelection<Prisma.$UserEmailConfigurationPayload>
+/**
+ * Model OutreachDraft
+ * 
+ */
+export type OutreachDraft = $Result.DefaultSelection<Prisma.$OutreachDraftPayload>
 
 /**
  * Enums
@@ -112,6 +117,16 @@ export const DiscoverySourceType: {
 
 export type DiscoverySourceType = (typeof DiscoverySourceType)[keyof typeof DiscoverySourceType]
 
+
+export const OutreachDraftStatus: {
+  DRAFT: 'DRAFT',
+  READY: 'READY',
+  SENT: 'SENT',
+  FAILED: 'FAILED'
+};
+
+export type OutreachDraftStatus = (typeof OutreachDraftStatus)[keyof typeof OutreachDraftStatus]
+
 }
 
 export type UserRole = $Enums.UserRole
@@ -141,6 +156,10 @@ export const CampaignStatus: typeof $Enums.CampaignStatus
 export type DiscoverySourceType = $Enums.DiscoverySourceType
 
 export const DiscoverySourceType: typeof $Enums.DiscoverySourceType
+
+export type OutreachDraftStatus = $Enums.OutreachDraftStatus
+
+export const OutreachDraftStatus: typeof $Enums.OutreachDraftStatus
 
 /**
  * ##  Prisma Client ʲˢ
@@ -332,6 +351,16 @@ export class PrismaClient<
     * ```
     */
   get userEmailConfiguration(): Prisma.UserEmailConfigurationDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.outreachDraft`: Exposes CRUD operations for the **OutreachDraft** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more OutreachDrafts
+    * const outreachDrafts = await prisma.outreachDraft.findMany()
+    * ```
+    */
+  get outreachDraft(): Prisma.OutreachDraftDelegate<ExtArgs, ClientOptions>;
 }
 
 export namespace Prisma {
@@ -785,7 +814,8 @@ export namespace Prisma {
     RefreshToken: 'RefreshToken',
     DiscoveryCampaign: 'DiscoveryCampaign',
     DiscoveredListing: 'DiscoveredListing',
-    UserEmailConfiguration: 'UserEmailConfiguration'
+    UserEmailConfiguration: 'UserEmailConfiguration',
+    OutreachDraft: 'OutreachDraft'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -801,7 +831,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "user" | "organization" | "organizationMember" | "refreshToken" | "discoveryCampaign" | "discoveredListing" | "userEmailConfiguration"
+      modelProps: "user" | "organization" | "organizationMember" | "refreshToken" | "discoveryCampaign" | "discoveredListing" | "userEmailConfiguration" | "outreachDraft"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -1323,6 +1353,80 @@ export namespace Prisma {
           }
         }
       }
+      OutreachDraft: {
+        payload: Prisma.$OutreachDraftPayload<ExtArgs>
+        fields: Prisma.OutreachDraftFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.OutreachDraftFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$OutreachDraftPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.OutreachDraftFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$OutreachDraftPayload>
+          }
+          findFirst: {
+            args: Prisma.OutreachDraftFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$OutreachDraftPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.OutreachDraftFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$OutreachDraftPayload>
+          }
+          findMany: {
+            args: Prisma.OutreachDraftFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$OutreachDraftPayload>[]
+          }
+          create: {
+            args: Prisma.OutreachDraftCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$OutreachDraftPayload>
+          }
+          createMany: {
+            args: Prisma.OutreachDraftCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.OutreachDraftCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$OutreachDraftPayload>[]
+          }
+          delete: {
+            args: Prisma.OutreachDraftDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$OutreachDraftPayload>
+          }
+          update: {
+            args: Prisma.OutreachDraftUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$OutreachDraftPayload>
+          }
+          deleteMany: {
+            args: Prisma.OutreachDraftDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.OutreachDraftUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.OutreachDraftUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$OutreachDraftPayload>[]
+          }
+          upsert: {
+            args: Prisma.OutreachDraftUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$OutreachDraftPayload>
+          }
+          aggregate: {
+            args: Prisma.OutreachDraftAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateOutreachDraft>
+          }
+          groupBy: {
+            args: Prisma.OutreachDraftGroupByArgs<ExtArgs>
+            result: $Utils.Optional<OutreachDraftGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.OutreachDraftCountArgs<ExtArgs>
+            result: $Utils.Optional<OutreachDraftCountAggregateOutputType> | number
+          }
+        }
+      }
     }
   } & {
     other: {
@@ -1453,6 +1557,7 @@ export namespace Prisma {
     discoveryCampaign?: DiscoveryCampaignOmit
     discoveredListing?: DiscoveredListingOmit
     userEmailConfiguration?: UserEmailConfigurationOmit
+    outreachDraft?: OutreachDraftOmit
   }
 
   /* Types for Logging */
@@ -1536,12 +1641,14 @@ export namespace Prisma {
     memberships: number
     refreshTokens: number
     createdCampaigns: number
+    outreachDrafts: number
   }
 
   export type UserCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     memberships?: boolean | UserCountOutputTypeCountMembershipsArgs
     refreshTokens?: boolean | UserCountOutputTypeCountRefreshTokensArgs
     createdCampaigns?: boolean | UserCountOutputTypeCountCreatedCampaignsArgs
+    outreachDrafts?: boolean | UserCountOutputTypeCountOutreachDraftsArgs
   }
 
   // Custom InputTypes
@@ -1574,6 +1681,13 @@ export namespace Prisma {
    */
   export type UserCountOutputTypeCountCreatedCampaignsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: DiscoveryCampaignWhereInput
+  }
+
+  /**
+   * UserCountOutputType without action
+   */
+  export type UserCountOutputTypeCountOutreachDraftsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: OutreachDraftWhereInput
   }
 
 
@@ -1654,6 +1768,37 @@ export namespace Prisma {
    */
   export type DiscoveryCampaignCountOutputTypeCountDiscoveredListingsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: DiscoveredListingWhereInput
+  }
+
+
+  /**
+   * Count Type DiscoveredListingCountOutputType
+   */
+
+  export type DiscoveredListingCountOutputType = {
+    outreachDrafts: number
+  }
+
+  export type DiscoveredListingCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    outreachDrafts?: boolean | DiscoveredListingCountOutputTypeCountOutreachDraftsArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * DiscoveredListingCountOutputType without action
+   */
+  export type DiscoveredListingCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DiscoveredListingCountOutputType
+     */
+    select?: DiscoveredListingCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * DiscoveredListingCountOutputType without action
+   */
+  export type DiscoveredListingCountOutputTypeCountOutreachDraftsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: OutreachDraftWhereInput
   }
 
 
@@ -1869,6 +2014,7 @@ export namespace Prisma {
     refreshTokens?: boolean | User$refreshTokensArgs<ExtArgs>
     createdCampaigns?: boolean | User$createdCampaignsArgs<ExtArgs>
     emailConfiguration?: boolean | User$emailConfigurationArgs<ExtArgs>
+    outreachDrafts?: boolean | User$outreachDraftsArgs<ExtArgs>
     _count?: boolean | UserCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["user"]>
 
@@ -1917,6 +2063,7 @@ export namespace Prisma {
     refreshTokens?: boolean | User$refreshTokensArgs<ExtArgs>
     createdCampaigns?: boolean | User$createdCampaignsArgs<ExtArgs>
     emailConfiguration?: boolean | User$emailConfigurationArgs<ExtArgs>
+    outreachDrafts?: boolean | User$outreachDraftsArgs<ExtArgs>
     _count?: boolean | UserCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type UserIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
@@ -1929,6 +2076,7 @@ export namespace Prisma {
       refreshTokens: Prisma.$RefreshTokenPayload<ExtArgs>[]
       createdCampaigns: Prisma.$DiscoveryCampaignPayload<ExtArgs>[]
       emailConfiguration: Prisma.$UserEmailConfigurationPayload<ExtArgs> | null
+      outreachDrafts: Prisma.$OutreachDraftPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -2339,6 +2487,7 @@ export namespace Prisma {
     refreshTokens<T extends User$refreshTokensArgs<ExtArgs> = {}>(args?: Subset<T, User$refreshTokensArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RefreshTokenPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     createdCampaigns<T extends User$createdCampaignsArgs<ExtArgs> = {}>(args?: Subset<T, User$createdCampaignsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DiscoveryCampaignPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     emailConfiguration<T extends User$emailConfigurationArgs<ExtArgs> = {}>(args?: Subset<T, User$emailConfigurationArgs<ExtArgs>>): Prisma__UserEmailConfigurationClient<$Result.GetResult<Prisma.$UserEmailConfigurationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    outreachDrafts<T extends User$outreachDraftsArgs<ExtArgs> = {}>(args?: Subset<T, User$outreachDraftsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$OutreachDraftPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2859,6 +3008,30 @@ export namespace Prisma {
      */
     include?: UserEmailConfigurationInclude<ExtArgs> | null
     where?: UserEmailConfigurationWhereInput
+  }
+
+  /**
+   * User.outreachDrafts
+   */
+  export type User$outreachDraftsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the OutreachDraft
+     */
+    select?: OutreachDraftSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the OutreachDraft
+     */
+    omit?: OutreachDraftOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OutreachDraftInclude<ExtArgs> | null
+    where?: OutreachDraftWhereInput
+    orderBy?: OutreachDraftOrderByWithRelationInput | OutreachDraftOrderByWithRelationInput[]
+    cursor?: OutreachDraftWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: OutreachDraftScalarFieldEnum | OutreachDraftScalarFieldEnum[]
   }
 
   /**
@@ -7794,6 +7967,8 @@ export namespace Prisma {
     updatedAt?: boolean
     organization?: boolean | OrganizationDefaultArgs<ExtArgs>
     campaign?: boolean | DiscoveryCampaignDefaultArgs<ExtArgs>
+    outreachDrafts?: boolean | DiscoveredListing$outreachDraftsArgs<ExtArgs>
+    _count?: boolean | DiscoveredListingCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["discoveredListing"]>
 
   export type DiscoveredListingSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -7864,6 +8039,8 @@ export namespace Prisma {
   export type DiscoveredListingInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     organization?: boolean | OrganizationDefaultArgs<ExtArgs>
     campaign?: boolean | DiscoveryCampaignDefaultArgs<ExtArgs>
+    outreachDrafts?: boolean | DiscoveredListing$outreachDraftsArgs<ExtArgs>
+    _count?: boolean | DiscoveredListingCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type DiscoveredListingIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     organization?: boolean | OrganizationDefaultArgs<ExtArgs>
@@ -7879,6 +8056,7 @@ export namespace Prisma {
     objects: {
       organization: Prisma.$OrganizationPayload<ExtArgs>
       campaign: Prisma.$DiscoveryCampaignPayload<ExtArgs>
+      outreachDrafts: Prisma.$OutreachDraftPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -8294,6 +8472,7 @@ export namespace Prisma {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     organization<T extends OrganizationDefaultArgs<ExtArgs> = {}>(args?: Subset<T, OrganizationDefaultArgs<ExtArgs>>): Prisma__OrganizationClient<$Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     campaign<T extends DiscoveryCampaignDefaultArgs<ExtArgs> = {}>(args?: Subset<T, DiscoveryCampaignDefaultArgs<ExtArgs>>): Prisma__DiscoveryCampaignClient<$Result.GetResult<Prisma.$DiscoveryCampaignPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    outreachDrafts<T extends DiscoveredListing$outreachDraftsArgs<ExtArgs> = {}>(args?: Subset<T, DiscoveredListing$outreachDraftsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$OutreachDraftPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -8738,6 +8917,30 @@ export namespace Prisma {
      * Limit how many DiscoveredListings to delete.
      */
     limit?: number
+  }
+
+  /**
+   * DiscoveredListing.outreachDrafts
+   */
+  export type DiscoveredListing$outreachDraftsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the OutreachDraft
+     */
+    select?: OutreachDraftSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the OutreachDraft
+     */
+    omit?: OutreachDraftOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OutreachDraftInclude<ExtArgs> | null
+    where?: OutreachDraftWhereInput
+    orderBy?: OutreachDraftOrderByWithRelationInput | OutreachDraftOrderByWithRelationInput[]
+    cursor?: OutreachDraftWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: OutreachDraftScalarFieldEnum | OutreachDraftScalarFieldEnum[]
   }
 
   /**
@@ -9991,6 +10194,1190 @@ export namespace Prisma {
 
 
   /**
+   * Model OutreachDraft
+   */
+
+  export type AggregateOutreachDraft = {
+    _count: OutreachDraftCountAggregateOutputType | null
+    _min: OutreachDraftMinAggregateOutputType | null
+    _max: OutreachDraftMaxAggregateOutputType | null
+  }
+
+  export type OutreachDraftMinAggregateOutputType = {
+    id: string | null
+    userId: string | null
+    discoveredListingId: string | null
+    recipientEmail: string | null
+    recipientName: string | null
+    subject: string | null
+    body: string | null
+    status: $Enums.OutreachDraftStatus | null
+    sentAt: Date | null
+    messageId: string | null
+    errorMessage: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type OutreachDraftMaxAggregateOutputType = {
+    id: string | null
+    userId: string | null
+    discoveredListingId: string | null
+    recipientEmail: string | null
+    recipientName: string | null
+    subject: string | null
+    body: string | null
+    status: $Enums.OutreachDraftStatus | null
+    sentAt: Date | null
+    messageId: string | null
+    errorMessage: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type OutreachDraftCountAggregateOutputType = {
+    id: number
+    userId: number
+    discoveredListingId: number
+    recipientEmail: number
+    recipientName: number
+    subject: number
+    body: number
+    auditSummary: number
+    status: number
+    sentAt: number
+    messageId: number
+    errorMessage: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type OutreachDraftMinAggregateInputType = {
+    id?: true
+    userId?: true
+    discoveredListingId?: true
+    recipientEmail?: true
+    recipientName?: true
+    subject?: true
+    body?: true
+    status?: true
+    sentAt?: true
+    messageId?: true
+    errorMessage?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type OutreachDraftMaxAggregateInputType = {
+    id?: true
+    userId?: true
+    discoveredListingId?: true
+    recipientEmail?: true
+    recipientName?: true
+    subject?: true
+    body?: true
+    status?: true
+    sentAt?: true
+    messageId?: true
+    errorMessage?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type OutreachDraftCountAggregateInputType = {
+    id?: true
+    userId?: true
+    discoveredListingId?: true
+    recipientEmail?: true
+    recipientName?: true
+    subject?: true
+    body?: true
+    auditSummary?: true
+    status?: true
+    sentAt?: true
+    messageId?: true
+    errorMessage?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type OutreachDraftAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which OutreachDraft to aggregate.
+     */
+    where?: OutreachDraftWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of OutreachDrafts to fetch.
+     */
+    orderBy?: OutreachDraftOrderByWithRelationInput | OutreachDraftOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: OutreachDraftWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` OutreachDrafts from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` OutreachDrafts.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned OutreachDrafts
+    **/
+    _count?: true | OutreachDraftCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: OutreachDraftMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: OutreachDraftMaxAggregateInputType
+  }
+
+  export type GetOutreachDraftAggregateType<T extends OutreachDraftAggregateArgs> = {
+        [P in keyof T & keyof AggregateOutreachDraft]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateOutreachDraft[P]>
+      : GetScalarType<T[P], AggregateOutreachDraft[P]>
+  }
+
+
+
+
+  export type OutreachDraftGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: OutreachDraftWhereInput
+    orderBy?: OutreachDraftOrderByWithAggregationInput | OutreachDraftOrderByWithAggregationInput[]
+    by: OutreachDraftScalarFieldEnum[] | OutreachDraftScalarFieldEnum
+    having?: OutreachDraftScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: OutreachDraftCountAggregateInputType | true
+    _min?: OutreachDraftMinAggregateInputType
+    _max?: OutreachDraftMaxAggregateInputType
+  }
+
+  export type OutreachDraftGroupByOutputType = {
+    id: string
+    userId: string
+    discoveredListingId: string
+    recipientEmail: string
+    recipientName: string | null
+    subject: string
+    body: string
+    auditSummary: JsonValue | null
+    status: $Enums.OutreachDraftStatus
+    sentAt: Date | null
+    messageId: string | null
+    errorMessage: string | null
+    createdAt: Date
+    updatedAt: Date
+    _count: OutreachDraftCountAggregateOutputType | null
+    _min: OutreachDraftMinAggregateOutputType | null
+    _max: OutreachDraftMaxAggregateOutputType | null
+  }
+
+  type GetOutreachDraftGroupByPayload<T extends OutreachDraftGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<OutreachDraftGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof OutreachDraftGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], OutreachDraftGroupByOutputType[P]>
+            : GetScalarType<T[P], OutreachDraftGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type OutreachDraftSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    userId?: boolean
+    discoveredListingId?: boolean
+    recipientEmail?: boolean
+    recipientName?: boolean
+    subject?: boolean
+    body?: boolean
+    auditSummary?: boolean
+    status?: boolean
+    sentAt?: boolean
+    messageId?: boolean
+    errorMessage?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
+    discoveredListing?: boolean | DiscoveredListingDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["outreachDraft"]>
+
+  export type OutreachDraftSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    userId?: boolean
+    discoveredListingId?: boolean
+    recipientEmail?: boolean
+    recipientName?: boolean
+    subject?: boolean
+    body?: boolean
+    auditSummary?: boolean
+    status?: boolean
+    sentAt?: boolean
+    messageId?: boolean
+    errorMessage?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
+    discoveredListing?: boolean | DiscoveredListingDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["outreachDraft"]>
+
+  export type OutreachDraftSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    userId?: boolean
+    discoveredListingId?: boolean
+    recipientEmail?: boolean
+    recipientName?: boolean
+    subject?: boolean
+    body?: boolean
+    auditSummary?: boolean
+    status?: boolean
+    sentAt?: boolean
+    messageId?: boolean
+    errorMessage?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    user?: boolean | UserDefaultArgs<ExtArgs>
+    discoveredListing?: boolean | DiscoveredListingDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["outreachDraft"]>
+
+  export type OutreachDraftSelectScalar = {
+    id?: boolean
+    userId?: boolean
+    discoveredListingId?: boolean
+    recipientEmail?: boolean
+    recipientName?: boolean
+    subject?: boolean
+    body?: boolean
+    auditSummary?: boolean
+    status?: boolean
+    sentAt?: boolean
+    messageId?: boolean
+    errorMessage?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type OutreachDraftOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "discoveredListingId" | "recipientEmail" | "recipientName" | "subject" | "body" | "auditSummary" | "status" | "sentAt" | "messageId" | "errorMessage" | "createdAt" | "updatedAt", ExtArgs["result"]["outreachDraft"]>
+  export type OutreachDraftInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | UserDefaultArgs<ExtArgs>
+    discoveredListing?: boolean | DiscoveredListingDefaultArgs<ExtArgs>
+  }
+  export type OutreachDraftIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | UserDefaultArgs<ExtArgs>
+    discoveredListing?: boolean | DiscoveredListingDefaultArgs<ExtArgs>
+  }
+  export type OutreachDraftIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | UserDefaultArgs<ExtArgs>
+    discoveredListing?: boolean | DiscoveredListingDefaultArgs<ExtArgs>
+  }
+
+  export type $OutreachDraftPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "OutreachDraft"
+    objects: {
+      user: Prisma.$UserPayload<ExtArgs>
+      discoveredListing: Prisma.$DiscoveredListingPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      userId: string
+      discoveredListingId: string
+      recipientEmail: string
+      recipientName: string | null
+      subject: string
+      body: string
+      auditSummary: Prisma.JsonValue | null
+      status: $Enums.OutreachDraftStatus
+      sentAt: Date | null
+      messageId: string | null
+      errorMessage: string | null
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["outreachDraft"]>
+    composites: {}
+  }
+
+  type OutreachDraftGetPayload<S extends boolean | null | undefined | OutreachDraftDefaultArgs> = $Result.GetResult<Prisma.$OutreachDraftPayload, S>
+
+  type OutreachDraftCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<OutreachDraftFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: OutreachDraftCountAggregateInputType | true
+    }
+
+  export interface OutreachDraftDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['OutreachDraft'], meta: { name: 'OutreachDraft' } }
+    /**
+     * Find zero or one OutreachDraft that matches the filter.
+     * @param {OutreachDraftFindUniqueArgs} args - Arguments to find a OutreachDraft
+     * @example
+     * // Get one OutreachDraft
+     * const outreachDraft = await prisma.outreachDraft.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends OutreachDraftFindUniqueArgs>(args: SelectSubset<T, OutreachDraftFindUniqueArgs<ExtArgs>>): Prisma__OutreachDraftClient<$Result.GetResult<Prisma.$OutreachDraftPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one OutreachDraft that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {OutreachDraftFindUniqueOrThrowArgs} args - Arguments to find a OutreachDraft
+     * @example
+     * // Get one OutreachDraft
+     * const outreachDraft = await prisma.outreachDraft.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends OutreachDraftFindUniqueOrThrowArgs>(args: SelectSubset<T, OutreachDraftFindUniqueOrThrowArgs<ExtArgs>>): Prisma__OutreachDraftClient<$Result.GetResult<Prisma.$OutreachDraftPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first OutreachDraft that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {OutreachDraftFindFirstArgs} args - Arguments to find a OutreachDraft
+     * @example
+     * // Get one OutreachDraft
+     * const outreachDraft = await prisma.outreachDraft.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends OutreachDraftFindFirstArgs>(args?: SelectSubset<T, OutreachDraftFindFirstArgs<ExtArgs>>): Prisma__OutreachDraftClient<$Result.GetResult<Prisma.$OutreachDraftPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first OutreachDraft that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {OutreachDraftFindFirstOrThrowArgs} args - Arguments to find a OutreachDraft
+     * @example
+     * // Get one OutreachDraft
+     * const outreachDraft = await prisma.outreachDraft.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends OutreachDraftFindFirstOrThrowArgs>(args?: SelectSubset<T, OutreachDraftFindFirstOrThrowArgs<ExtArgs>>): Prisma__OutreachDraftClient<$Result.GetResult<Prisma.$OutreachDraftPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more OutreachDrafts that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {OutreachDraftFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all OutreachDrafts
+     * const outreachDrafts = await prisma.outreachDraft.findMany()
+     * 
+     * // Get first 10 OutreachDrafts
+     * const outreachDrafts = await prisma.outreachDraft.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const outreachDraftWithIdOnly = await prisma.outreachDraft.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends OutreachDraftFindManyArgs>(args?: SelectSubset<T, OutreachDraftFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$OutreachDraftPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a OutreachDraft.
+     * @param {OutreachDraftCreateArgs} args - Arguments to create a OutreachDraft.
+     * @example
+     * // Create one OutreachDraft
+     * const OutreachDraft = await prisma.outreachDraft.create({
+     *   data: {
+     *     // ... data to create a OutreachDraft
+     *   }
+     * })
+     * 
+     */
+    create<T extends OutreachDraftCreateArgs>(args: SelectSubset<T, OutreachDraftCreateArgs<ExtArgs>>): Prisma__OutreachDraftClient<$Result.GetResult<Prisma.$OutreachDraftPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many OutreachDrafts.
+     * @param {OutreachDraftCreateManyArgs} args - Arguments to create many OutreachDrafts.
+     * @example
+     * // Create many OutreachDrafts
+     * const outreachDraft = await prisma.outreachDraft.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends OutreachDraftCreateManyArgs>(args?: SelectSubset<T, OutreachDraftCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many OutreachDrafts and returns the data saved in the database.
+     * @param {OutreachDraftCreateManyAndReturnArgs} args - Arguments to create many OutreachDrafts.
+     * @example
+     * // Create many OutreachDrafts
+     * const outreachDraft = await prisma.outreachDraft.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many OutreachDrafts and only return the `id`
+     * const outreachDraftWithIdOnly = await prisma.outreachDraft.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends OutreachDraftCreateManyAndReturnArgs>(args?: SelectSubset<T, OutreachDraftCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$OutreachDraftPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a OutreachDraft.
+     * @param {OutreachDraftDeleteArgs} args - Arguments to delete one OutreachDraft.
+     * @example
+     * // Delete one OutreachDraft
+     * const OutreachDraft = await prisma.outreachDraft.delete({
+     *   where: {
+     *     // ... filter to delete one OutreachDraft
+     *   }
+     * })
+     * 
+     */
+    delete<T extends OutreachDraftDeleteArgs>(args: SelectSubset<T, OutreachDraftDeleteArgs<ExtArgs>>): Prisma__OutreachDraftClient<$Result.GetResult<Prisma.$OutreachDraftPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one OutreachDraft.
+     * @param {OutreachDraftUpdateArgs} args - Arguments to update one OutreachDraft.
+     * @example
+     * // Update one OutreachDraft
+     * const outreachDraft = await prisma.outreachDraft.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends OutreachDraftUpdateArgs>(args: SelectSubset<T, OutreachDraftUpdateArgs<ExtArgs>>): Prisma__OutreachDraftClient<$Result.GetResult<Prisma.$OutreachDraftPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more OutreachDrafts.
+     * @param {OutreachDraftDeleteManyArgs} args - Arguments to filter OutreachDrafts to delete.
+     * @example
+     * // Delete a few OutreachDrafts
+     * const { count } = await prisma.outreachDraft.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends OutreachDraftDeleteManyArgs>(args?: SelectSubset<T, OutreachDraftDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more OutreachDrafts.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {OutreachDraftUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many OutreachDrafts
+     * const outreachDraft = await prisma.outreachDraft.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends OutreachDraftUpdateManyArgs>(args: SelectSubset<T, OutreachDraftUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more OutreachDrafts and returns the data updated in the database.
+     * @param {OutreachDraftUpdateManyAndReturnArgs} args - Arguments to update many OutreachDrafts.
+     * @example
+     * // Update many OutreachDrafts
+     * const outreachDraft = await prisma.outreachDraft.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more OutreachDrafts and only return the `id`
+     * const outreachDraftWithIdOnly = await prisma.outreachDraft.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends OutreachDraftUpdateManyAndReturnArgs>(args: SelectSubset<T, OutreachDraftUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$OutreachDraftPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one OutreachDraft.
+     * @param {OutreachDraftUpsertArgs} args - Arguments to update or create a OutreachDraft.
+     * @example
+     * // Update or create a OutreachDraft
+     * const outreachDraft = await prisma.outreachDraft.upsert({
+     *   create: {
+     *     // ... data to create a OutreachDraft
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the OutreachDraft we want to update
+     *   }
+     * })
+     */
+    upsert<T extends OutreachDraftUpsertArgs>(args: SelectSubset<T, OutreachDraftUpsertArgs<ExtArgs>>): Prisma__OutreachDraftClient<$Result.GetResult<Prisma.$OutreachDraftPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of OutreachDrafts.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {OutreachDraftCountArgs} args - Arguments to filter OutreachDrafts to count.
+     * @example
+     * // Count the number of OutreachDrafts
+     * const count = await prisma.outreachDraft.count({
+     *   where: {
+     *     // ... the filter for the OutreachDrafts we want to count
+     *   }
+     * })
+    **/
+    count<T extends OutreachDraftCountArgs>(
+      args?: Subset<T, OutreachDraftCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], OutreachDraftCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a OutreachDraft.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {OutreachDraftAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends OutreachDraftAggregateArgs>(args: Subset<T, OutreachDraftAggregateArgs>): Prisma.PrismaPromise<GetOutreachDraftAggregateType<T>>
+
+    /**
+     * Group by OutreachDraft.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {OutreachDraftGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends OutreachDraftGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: OutreachDraftGroupByArgs['orderBy'] }
+        : { orderBy?: OutreachDraftGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, OutreachDraftGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetOutreachDraftGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the OutreachDraft model
+   */
+  readonly fields: OutreachDraftFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for OutreachDraft.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__OutreachDraftClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    user<T extends UserDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserDefaultArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    discoveredListing<T extends DiscoveredListingDefaultArgs<ExtArgs> = {}>(args?: Subset<T, DiscoveredListingDefaultArgs<ExtArgs>>): Prisma__DiscoveredListingClient<$Result.GetResult<Prisma.$DiscoveredListingPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the OutreachDraft model
+   */
+  interface OutreachDraftFieldRefs {
+    readonly id: FieldRef<"OutreachDraft", 'String'>
+    readonly userId: FieldRef<"OutreachDraft", 'String'>
+    readonly discoveredListingId: FieldRef<"OutreachDraft", 'String'>
+    readonly recipientEmail: FieldRef<"OutreachDraft", 'String'>
+    readonly recipientName: FieldRef<"OutreachDraft", 'String'>
+    readonly subject: FieldRef<"OutreachDraft", 'String'>
+    readonly body: FieldRef<"OutreachDraft", 'String'>
+    readonly auditSummary: FieldRef<"OutreachDraft", 'Json'>
+    readonly status: FieldRef<"OutreachDraft", 'OutreachDraftStatus'>
+    readonly sentAt: FieldRef<"OutreachDraft", 'DateTime'>
+    readonly messageId: FieldRef<"OutreachDraft", 'String'>
+    readonly errorMessage: FieldRef<"OutreachDraft", 'String'>
+    readonly createdAt: FieldRef<"OutreachDraft", 'DateTime'>
+    readonly updatedAt: FieldRef<"OutreachDraft", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * OutreachDraft findUnique
+   */
+  export type OutreachDraftFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the OutreachDraft
+     */
+    select?: OutreachDraftSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the OutreachDraft
+     */
+    omit?: OutreachDraftOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OutreachDraftInclude<ExtArgs> | null
+    /**
+     * Filter, which OutreachDraft to fetch.
+     */
+    where: OutreachDraftWhereUniqueInput
+  }
+
+  /**
+   * OutreachDraft findUniqueOrThrow
+   */
+  export type OutreachDraftFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the OutreachDraft
+     */
+    select?: OutreachDraftSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the OutreachDraft
+     */
+    omit?: OutreachDraftOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OutreachDraftInclude<ExtArgs> | null
+    /**
+     * Filter, which OutreachDraft to fetch.
+     */
+    where: OutreachDraftWhereUniqueInput
+  }
+
+  /**
+   * OutreachDraft findFirst
+   */
+  export type OutreachDraftFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the OutreachDraft
+     */
+    select?: OutreachDraftSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the OutreachDraft
+     */
+    omit?: OutreachDraftOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OutreachDraftInclude<ExtArgs> | null
+    /**
+     * Filter, which OutreachDraft to fetch.
+     */
+    where?: OutreachDraftWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of OutreachDrafts to fetch.
+     */
+    orderBy?: OutreachDraftOrderByWithRelationInput | OutreachDraftOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for OutreachDrafts.
+     */
+    cursor?: OutreachDraftWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` OutreachDrafts from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` OutreachDrafts.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of OutreachDrafts.
+     */
+    distinct?: OutreachDraftScalarFieldEnum | OutreachDraftScalarFieldEnum[]
+  }
+
+  /**
+   * OutreachDraft findFirstOrThrow
+   */
+  export type OutreachDraftFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the OutreachDraft
+     */
+    select?: OutreachDraftSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the OutreachDraft
+     */
+    omit?: OutreachDraftOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OutreachDraftInclude<ExtArgs> | null
+    /**
+     * Filter, which OutreachDraft to fetch.
+     */
+    where?: OutreachDraftWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of OutreachDrafts to fetch.
+     */
+    orderBy?: OutreachDraftOrderByWithRelationInput | OutreachDraftOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for OutreachDrafts.
+     */
+    cursor?: OutreachDraftWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` OutreachDrafts from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` OutreachDrafts.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of OutreachDrafts.
+     */
+    distinct?: OutreachDraftScalarFieldEnum | OutreachDraftScalarFieldEnum[]
+  }
+
+  /**
+   * OutreachDraft findMany
+   */
+  export type OutreachDraftFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the OutreachDraft
+     */
+    select?: OutreachDraftSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the OutreachDraft
+     */
+    omit?: OutreachDraftOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OutreachDraftInclude<ExtArgs> | null
+    /**
+     * Filter, which OutreachDrafts to fetch.
+     */
+    where?: OutreachDraftWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of OutreachDrafts to fetch.
+     */
+    orderBy?: OutreachDraftOrderByWithRelationInput | OutreachDraftOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing OutreachDrafts.
+     */
+    cursor?: OutreachDraftWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` OutreachDrafts from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` OutreachDrafts.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of OutreachDrafts.
+     */
+    distinct?: OutreachDraftScalarFieldEnum | OutreachDraftScalarFieldEnum[]
+  }
+
+  /**
+   * OutreachDraft create
+   */
+  export type OutreachDraftCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the OutreachDraft
+     */
+    select?: OutreachDraftSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the OutreachDraft
+     */
+    omit?: OutreachDraftOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OutreachDraftInclude<ExtArgs> | null
+    /**
+     * The data needed to create a OutreachDraft.
+     */
+    data: XOR<OutreachDraftCreateInput, OutreachDraftUncheckedCreateInput>
+  }
+
+  /**
+   * OutreachDraft createMany
+   */
+  export type OutreachDraftCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many OutreachDrafts.
+     */
+    data: OutreachDraftCreateManyInput | OutreachDraftCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * OutreachDraft createManyAndReturn
+   */
+  export type OutreachDraftCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the OutreachDraft
+     */
+    select?: OutreachDraftSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the OutreachDraft
+     */
+    omit?: OutreachDraftOmit<ExtArgs> | null
+    /**
+     * The data used to create many OutreachDrafts.
+     */
+    data: OutreachDraftCreateManyInput | OutreachDraftCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OutreachDraftIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * OutreachDraft update
+   */
+  export type OutreachDraftUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the OutreachDraft
+     */
+    select?: OutreachDraftSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the OutreachDraft
+     */
+    omit?: OutreachDraftOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OutreachDraftInclude<ExtArgs> | null
+    /**
+     * The data needed to update a OutreachDraft.
+     */
+    data: XOR<OutreachDraftUpdateInput, OutreachDraftUncheckedUpdateInput>
+    /**
+     * Choose, which OutreachDraft to update.
+     */
+    where: OutreachDraftWhereUniqueInput
+  }
+
+  /**
+   * OutreachDraft updateMany
+   */
+  export type OutreachDraftUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update OutreachDrafts.
+     */
+    data: XOR<OutreachDraftUpdateManyMutationInput, OutreachDraftUncheckedUpdateManyInput>
+    /**
+     * Filter which OutreachDrafts to update
+     */
+    where?: OutreachDraftWhereInput
+    /**
+     * Limit how many OutreachDrafts to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * OutreachDraft updateManyAndReturn
+   */
+  export type OutreachDraftUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the OutreachDraft
+     */
+    select?: OutreachDraftSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the OutreachDraft
+     */
+    omit?: OutreachDraftOmit<ExtArgs> | null
+    /**
+     * The data used to update OutreachDrafts.
+     */
+    data: XOR<OutreachDraftUpdateManyMutationInput, OutreachDraftUncheckedUpdateManyInput>
+    /**
+     * Filter which OutreachDrafts to update
+     */
+    where?: OutreachDraftWhereInput
+    /**
+     * Limit how many OutreachDrafts to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OutreachDraftIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * OutreachDraft upsert
+   */
+  export type OutreachDraftUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the OutreachDraft
+     */
+    select?: OutreachDraftSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the OutreachDraft
+     */
+    omit?: OutreachDraftOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OutreachDraftInclude<ExtArgs> | null
+    /**
+     * The filter to search for the OutreachDraft to update in case it exists.
+     */
+    where: OutreachDraftWhereUniqueInput
+    /**
+     * In case the OutreachDraft found by the `where` argument doesn't exist, create a new OutreachDraft with this data.
+     */
+    create: XOR<OutreachDraftCreateInput, OutreachDraftUncheckedCreateInput>
+    /**
+     * In case the OutreachDraft was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<OutreachDraftUpdateInput, OutreachDraftUncheckedUpdateInput>
+  }
+
+  /**
+   * OutreachDraft delete
+   */
+  export type OutreachDraftDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the OutreachDraft
+     */
+    select?: OutreachDraftSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the OutreachDraft
+     */
+    omit?: OutreachDraftOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OutreachDraftInclude<ExtArgs> | null
+    /**
+     * Filter which OutreachDraft to delete.
+     */
+    where: OutreachDraftWhereUniqueInput
+  }
+
+  /**
+   * OutreachDraft deleteMany
+   */
+  export type OutreachDraftDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which OutreachDrafts to delete
+     */
+    where?: OutreachDraftWhereInput
+    /**
+     * Limit how many OutreachDrafts to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * OutreachDraft without action
+   */
+  export type OutreachDraftDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the OutreachDraft
+     */
+    select?: OutreachDraftSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the OutreachDraft
+     */
+    omit?: OutreachDraftOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: OutreachDraftInclude<ExtArgs> | null
+  }
+
+
+  /**
    * Enums
    */
 
@@ -10121,6 +11508,26 @@ export namespace Prisma {
   };
 
   export type UserEmailConfigurationScalarFieldEnum = (typeof UserEmailConfigurationScalarFieldEnum)[keyof typeof UserEmailConfigurationScalarFieldEnum]
+
+
+  export const OutreachDraftScalarFieldEnum: {
+    id: 'id',
+    userId: 'userId',
+    discoveredListingId: 'discoveredListingId',
+    recipientEmail: 'recipientEmail',
+    recipientName: 'recipientName',
+    subject: 'subject',
+    body: 'body',
+    auditSummary: 'auditSummary',
+    status: 'status',
+    sentAt: 'sentAt',
+    messageId: 'messageId',
+    errorMessage: 'errorMessage',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type OutreachDraftScalarFieldEnum = (typeof OutreachDraftScalarFieldEnum)[keyof typeof OutreachDraftScalarFieldEnum]
 
 
   export const SortOrder: {
@@ -10342,6 +11749,20 @@ export namespace Prisma {
    */
   export type EnumQueryModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'QueryMode'>
     
+
+
+  /**
+   * Reference to a field of type 'OutreachDraftStatus'
+   */
+  export type EnumOutreachDraftStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'OutreachDraftStatus'>
+    
+
+
+  /**
+   * Reference to a field of type 'OutreachDraftStatus[]'
+   */
+  export type ListEnumOutreachDraftStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'OutreachDraftStatus[]'>
+    
   /**
    * Deep Input Types
    */
@@ -10365,6 +11786,7 @@ export namespace Prisma {
     refreshTokens?: RefreshTokenListRelationFilter
     createdCampaigns?: DiscoveryCampaignListRelationFilter
     emailConfiguration?: XOR<UserEmailConfigurationNullableScalarRelationFilter, UserEmailConfigurationWhereInput> | null
+    outreachDrafts?: OutreachDraftListRelationFilter
   }
 
   export type UserOrderByWithRelationInput = {
@@ -10382,6 +11804,7 @@ export namespace Prisma {
     refreshTokens?: RefreshTokenOrderByRelationAggregateInput
     createdCampaigns?: DiscoveryCampaignOrderByRelationAggregateInput
     emailConfiguration?: UserEmailConfigurationOrderByWithRelationInput
+    outreachDrafts?: OutreachDraftOrderByRelationAggregateInput
   }
 
   export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -10402,6 +11825,7 @@ export namespace Prisma {
     refreshTokens?: RefreshTokenListRelationFilter
     createdCampaigns?: DiscoveryCampaignListRelationFilter
     emailConfiguration?: XOR<UserEmailConfigurationNullableScalarRelationFilter, UserEmailConfigurationWhereInput> | null
+    outreachDrafts?: OutreachDraftListRelationFilter
   }, "id" | "email">
 
   export type UserOrderByWithAggregationInput = {
@@ -10772,6 +12196,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFilter<"DiscoveredListing"> | Date | string
     organization?: XOR<OrganizationScalarRelationFilter, OrganizationWhereInput>
     campaign?: XOR<DiscoveryCampaignScalarRelationFilter, DiscoveryCampaignWhereInput>
+    outreachDrafts?: OutreachDraftListRelationFilter
   }
 
   export type DiscoveredListingOrderByWithRelationInput = {
@@ -10794,6 +12219,7 @@ export namespace Prisma {
     updatedAt?: SortOrder
     organization?: OrganizationOrderByWithRelationInput
     campaign?: DiscoveryCampaignOrderByWithRelationInput
+    outreachDrafts?: OutreachDraftOrderByRelationAggregateInput
   }
 
   export type DiscoveredListingWhereUniqueInput = Prisma.AtLeast<{
@@ -10819,6 +12245,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFilter<"DiscoveredListing"> | Date | string
     organization?: XOR<OrganizationScalarRelationFilter, OrganizationWhereInput>
     campaign?: XOR<DiscoveryCampaignScalarRelationFilter, DiscoveryCampaignWhereInput>
+    outreachDrafts?: OutreachDraftListRelationFilter
   }, "id">
 
   export type DiscoveredListingOrderByWithAggregationInput = {
@@ -10976,6 +12403,110 @@ export namespace Prisma {
     updatedAt?: DateTimeWithAggregatesFilter<"UserEmailConfiguration"> | Date | string
   }
 
+  export type OutreachDraftWhereInput = {
+    AND?: OutreachDraftWhereInput | OutreachDraftWhereInput[]
+    OR?: OutreachDraftWhereInput[]
+    NOT?: OutreachDraftWhereInput | OutreachDraftWhereInput[]
+    id?: StringFilter<"OutreachDraft"> | string
+    userId?: StringFilter<"OutreachDraft"> | string
+    discoveredListingId?: StringFilter<"OutreachDraft"> | string
+    recipientEmail?: StringFilter<"OutreachDraft"> | string
+    recipientName?: StringNullableFilter<"OutreachDraft"> | string | null
+    subject?: StringFilter<"OutreachDraft"> | string
+    body?: StringFilter<"OutreachDraft"> | string
+    auditSummary?: JsonNullableFilter<"OutreachDraft">
+    status?: EnumOutreachDraftStatusFilter<"OutreachDraft"> | $Enums.OutreachDraftStatus
+    sentAt?: DateTimeNullableFilter<"OutreachDraft"> | Date | string | null
+    messageId?: StringNullableFilter<"OutreachDraft"> | string | null
+    errorMessage?: StringNullableFilter<"OutreachDraft"> | string | null
+    createdAt?: DateTimeFilter<"OutreachDraft"> | Date | string
+    updatedAt?: DateTimeFilter<"OutreachDraft"> | Date | string
+    user?: XOR<UserScalarRelationFilter, UserWhereInput>
+    discoveredListing?: XOR<DiscoveredListingScalarRelationFilter, DiscoveredListingWhereInput>
+  }
+
+  export type OutreachDraftOrderByWithRelationInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    discoveredListingId?: SortOrder
+    recipientEmail?: SortOrder
+    recipientName?: SortOrderInput | SortOrder
+    subject?: SortOrder
+    body?: SortOrder
+    auditSummary?: SortOrderInput | SortOrder
+    status?: SortOrder
+    sentAt?: SortOrderInput | SortOrder
+    messageId?: SortOrderInput | SortOrder
+    errorMessage?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    user?: UserOrderByWithRelationInput
+    discoveredListing?: DiscoveredListingOrderByWithRelationInput
+  }
+
+  export type OutreachDraftWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    userId_discoveredListingId?: OutreachDraftUserIdDiscoveredListingIdCompoundUniqueInput
+    AND?: OutreachDraftWhereInput | OutreachDraftWhereInput[]
+    OR?: OutreachDraftWhereInput[]
+    NOT?: OutreachDraftWhereInput | OutreachDraftWhereInput[]
+    userId?: StringFilter<"OutreachDraft"> | string
+    discoveredListingId?: StringFilter<"OutreachDraft"> | string
+    recipientEmail?: StringFilter<"OutreachDraft"> | string
+    recipientName?: StringNullableFilter<"OutreachDraft"> | string | null
+    subject?: StringFilter<"OutreachDraft"> | string
+    body?: StringFilter<"OutreachDraft"> | string
+    auditSummary?: JsonNullableFilter<"OutreachDraft">
+    status?: EnumOutreachDraftStatusFilter<"OutreachDraft"> | $Enums.OutreachDraftStatus
+    sentAt?: DateTimeNullableFilter<"OutreachDraft"> | Date | string | null
+    messageId?: StringNullableFilter<"OutreachDraft"> | string | null
+    errorMessage?: StringNullableFilter<"OutreachDraft"> | string | null
+    createdAt?: DateTimeFilter<"OutreachDraft"> | Date | string
+    updatedAt?: DateTimeFilter<"OutreachDraft"> | Date | string
+    user?: XOR<UserScalarRelationFilter, UserWhereInput>
+    discoveredListing?: XOR<DiscoveredListingScalarRelationFilter, DiscoveredListingWhereInput>
+  }, "id" | "userId_discoveredListingId">
+
+  export type OutreachDraftOrderByWithAggregationInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    discoveredListingId?: SortOrder
+    recipientEmail?: SortOrder
+    recipientName?: SortOrderInput | SortOrder
+    subject?: SortOrder
+    body?: SortOrder
+    auditSummary?: SortOrderInput | SortOrder
+    status?: SortOrder
+    sentAt?: SortOrderInput | SortOrder
+    messageId?: SortOrderInput | SortOrder
+    errorMessage?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: OutreachDraftCountOrderByAggregateInput
+    _max?: OutreachDraftMaxOrderByAggregateInput
+    _min?: OutreachDraftMinOrderByAggregateInput
+  }
+
+  export type OutreachDraftScalarWhereWithAggregatesInput = {
+    AND?: OutreachDraftScalarWhereWithAggregatesInput | OutreachDraftScalarWhereWithAggregatesInput[]
+    OR?: OutreachDraftScalarWhereWithAggregatesInput[]
+    NOT?: OutreachDraftScalarWhereWithAggregatesInput | OutreachDraftScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"OutreachDraft"> | string
+    userId?: StringWithAggregatesFilter<"OutreachDraft"> | string
+    discoveredListingId?: StringWithAggregatesFilter<"OutreachDraft"> | string
+    recipientEmail?: StringWithAggregatesFilter<"OutreachDraft"> | string
+    recipientName?: StringNullableWithAggregatesFilter<"OutreachDraft"> | string | null
+    subject?: StringWithAggregatesFilter<"OutreachDraft"> | string
+    body?: StringWithAggregatesFilter<"OutreachDraft"> | string
+    auditSummary?: JsonNullableWithAggregatesFilter<"OutreachDraft">
+    status?: EnumOutreachDraftStatusWithAggregatesFilter<"OutreachDraft"> | $Enums.OutreachDraftStatus
+    sentAt?: DateTimeNullableWithAggregatesFilter<"OutreachDraft"> | Date | string | null
+    messageId?: StringNullableWithAggregatesFilter<"OutreachDraft"> | string | null
+    errorMessage?: StringNullableWithAggregatesFilter<"OutreachDraft"> | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"OutreachDraft"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"OutreachDraft"> | Date | string
+  }
+
   export type UserCreateInput = {
     id?: string
     email: string
@@ -10991,6 +12522,7 @@ export namespace Prisma {
     refreshTokens?: RefreshTokenCreateNestedManyWithoutUserInput
     createdCampaigns?: DiscoveryCampaignCreateNestedManyWithoutCreatedByInput
     emailConfiguration?: UserEmailConfigurationCreateNestedOneWithoutUserInput
+    outreachDrafts?: OutreachDraftCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateInput = {
@@ -11008,6 +12540,7 @@ export namespace Prisma {
     refreshTokens?: RefreshTokenUncheckedCreateNestedManyWithoutUserInput
     createdCampaigns?: DiscoveryCampaignUncheckedCreateNestedManyWithoutCreatedByInput
     emailConfiguration?: UserEmailConfigurationUncheckedCreateNestedOneWithoutUserInput
+    outreachDrafts?: OutreachDraftUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserUpdateInput = {
@@ -11025,6 +12558,7 @@ export namespace Prisma {
     refreshTokens?: RefreshTokenUpdateManyWithoutUserNestedInput
     createdCampaigns?: DiscoveryCampaignUpdateManyWithoutCreatedByNestedInput
     emailConfiguration?: UserEmailConfigurationUpdateOneWithoutUserNestedInput
+    outreachDrafts?: OutreachDraftUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateInput = {
@@ -11042,6 +12576,7 @@ export namespace Prisma {
     refreshTokens?: RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
     createdCampaigns?: DiscoveryCampaignUncheckedUpdateManyWithoutCreatedByNestedInput
     emailConfiguration?: UserEmailConfigurationUncheckedUpdateOneWithoutUserNestedInput
+    outreachDrafts?: OutreachDraftUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type UserCreateManyInput = {
@@ -11441,6 +12976,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     organization: OrganizationCreateNestedOneWithoutDiscoveredListingsInput
     campaign: DiscoveryCampaignCreateNestedOneWithoutDiscoveredListingsInput
+    outreachDrafts?: OutreachDraftCreateNestedManyWithoutDiscoveredListingInput
   }
 
   export type DiscoveredListingUncheckedCreateInput = {
@@ -11461,6 +12997,7 @@ export namespace Prisma {
     rawPayload?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
+    outreachDrafts?: OutreachDraftUncheckedCreateNestedManyWithoutDiscoveredListingInput
   }
 
   export type DiscoveredListingUpdateInput = {
@@ -11481,6 +13018,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     organization?: OrganizationUpdateOneRequiredWithoutDiscoveredListingsNestedInput
     campaign?: DiscoveryCampaignUpdateOneRequiredWithoutDiscoveredListingsNestedInput
+    outreachDrafts?: OutreachDraftUpdateManyWithoutDiscoveredListingNestedInput
   }
 
   export type DiscoveredListingUncheckedUpdateInput = {
@@ -11501,6 +13039,7 @@ export namespace Prisma {
     rawPayload?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    outreachDrafts?: OutreachDraftUncheckedUpdateManyWithoutDiscoveredListingNestedInput
   }
 
   export type DiscoveredListingCreateManyInput = {
@@ -11686,6 +13225,123 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type OutreachDraftCreateInput = {
+    id?: string
+    recipientEmail: string
+    recipientName?: string | null
+    subject: string
+    body: string
+    auditSummary?: NullableJsonNullValueInput | InputJsonValue
+    status?: $Enums.OutreachDraftStatus
+    sentAt?: Date | string | null
+    messageId?: string | null
+    errorMessage?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    user: UserCreateNestedOneWithoutOutreachDraftsInput
+    discoveredListing: DiscoveredListingCreateNestedOneWithoutOutreachDraftsInput
+  }
+
+  export type OutreachDraftUncheckedCreateInput = {
+    id?: string
+    userId: string
+    discoveredListingId: string
+    recipientEmail: string
+    recipientName?: string | null
+    subject: string
+    body: string
+    auditSummary?: NullableJsonNullValueInput | InputJsonValue
+    status?: $Enums.OutreachDraftStatus
+    sentAt?: Date | string | null
+    messageId?: string | null
+    errorMessage?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type OutreachDraftUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    recipientEmail?: StringFieldUpdateOperationsInput | string
+    recipientName?: NullableStringFieldUpdateOperationsInput | string | null
+    subject?: StringFieldUpdateOperationsInput | string
+    body?: StringFieldUpdateOperationsInput | string
+    auditSummary?: NullableJsonNullValueInput | InputJsonValue
+    status?: EnumOutreachDraftStatusFieldUpdateOperationsInput | $Enums.OutreachDraftStatus
+    sentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    messageId?: NullableStringFieldUpdateOperationsInput | string | null
+    errorMessage?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    user?: UserUpdateOneRequiredWithoutOutreachDraftsNestedInput
+    discoveredListing?: DiscoveredListingUpdateOneRequiredWithoutOutreachDraftsNestedInput
+  }
+
+  export type OutreachDraftUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    discoveredListingId?: StringFieldUpdateOperationsInput | string
+    recipientEmail?: StringFieldUpdateOperationsInput | string
+    recipientName?: NullableStringFieldUpdateOperationsInput | string | null
+    subject?: StringFieldUpdateOperationsInput | string
+    body?: StringFieldUpdateOperationsInput | string
+    auditSummary?: NullableJsonNullValueInput | InputJsonValue
+    status?: EnumOutreachDraftStatusFieldUpdateOperationsInput | $Enums.OutreachDraftStatus
+    sentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    messageId?: NullableStringFieldUpdateOperationsInput | string | null
+    errorMessage?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type OutreachDraftCreateManyInput = {
+    id?: string
+    userId: string
+    discoveredListingId: string
+    recipientEmail: string
+    recipientName?: string | null
+    subject: string
+    body: string
+    auditSummary?: NullableJsonNullValueInput | InputJsonValue
+    status?: $Enums.OutreachDraftStatus
+    sentAt?: Date | string | null
+    messageId?: string | null
+    errorMessage?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type OutreachDraftUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    recipientEmail?: StringFieldUpdateOperationsInput | string
+    recipientName?: NullableStringFieldUpdateOperationsInput | string | null
+    subject?: StringFieldUpdateOperationsInput | string
+    body?: StringFieldUpdateOperationsInput | string
+    auditSummary?: NullableJsonNullValueInput | InputJsonValue
+    status?: EnumOutreachDraftStatusFieldUpdateOperationsInput | $Enums.OutreachDraftStatus
+    sentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    messageId?: NullableStringFieldUpdateOperationsInput | string | null
+    errorMessage?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type OutreachDraftUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    discoveredListingId?: StringFieldUpdateOperationsInput | string
+    recipientEmail?: StringFieldUpdateOperationsInput | string
+    recipientName?: NullableStringFieldUpdateOperationsInput | string | null
+    subject?: StringFieldUpdateOperationsInput | string
+    body?: StringFieldUpdateOperationsInput | string
+    auditSummary?: NullableJsonNullValueInput | InputJsonValue
+    status?: EnumOutreachDraftStatusFieldUpdateOperationsInput | $Enums.OutreachDraftStatus
+    sentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    messageId?: NullableStringFieldUpdateOperationsInput | string | null
+    errorMessage?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type StringFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[] | ListStringFieldRefInput<$PrismaModel>
@@ -11769,6 +13425,12 @@ export namespace Prisma {
     isNot?: UserEmailConfigurationWhereInput | null
   }
 
+  export type OutreachDraftListRelationFilter = {
+    every?: OutreachDraftWhereInput
+    some?: OutreachDraftWhereInput
+    none?: OutreachDraftWhereInput
+  }
+
   export type SortOrderInput = {
     sort: SortOrder
     nulls?: NullsOrder
@@ -11783,6 +13445,10 @@ export namespace Prisma {
   }
 
   export type DiscoveryCampaignOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type OutreachDraftOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -12461,6 +14127,82 @@ export namespace Prisma {
     dailySendLimit?: SortOrder
   }
 
+  export type EnumOutreachDraftStatusFilter<$PrismaModel = never> = {
+    equals?: $Enums.OutreachDraftStatus | EnumOutreachDraftStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.OutreachDraftStatus[] | ListEnumOutreachDraftStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.OutreachDraftStatus[] | ListEnumOutreachDraftStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumOutreachDraftStatusFilter<$PrismaModel> | $Enums.OutreachDraftStatus
+  }
+
+  export type DiscoveredListingScalarRelationFilter = {
+    is?: DiscoveredListingWhereInput
+    isNot?: DiscoveredListingWhereInput
+  }
+
+  export type OutreachDraftUserIdDiscoveredListingIdCompoundUniqueInput = {
+    userId: string
+    discoveredListingId: string
+  }
+
+  export type OutreachDraftCountOrderByAggregateInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    discoveredListingId?: SortOrder
+    recipientEmail?: SortOrder
+    recipientName?: SortOrder
+    subject?: SortOrder
+    body?: SortOrder
+    auditSummary?: SortOrder
+    status?: SortOrder
+    sentAt?: SortOrder
+    messageId?: SortOrder
+    errorMessage?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type OutreachDraftMaxOrderByAggregateInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    discoveredListingId?: SortOrder
+    recipientEmail?: SortOrder
+    recipientName?: SortOrder
+    subject?: SortOrder
+    body?: SortOrder
+    status?: SortOrder
+    sentAt?: SortOrder
+    messageId?: SortOrder
+    errorMessage?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type OutreachDraftMinOrderByAggregateInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    discoveredListingId?: SortOrder
+    recipientEmail?: SortOrder
+    recipientName?: SortOrder
+    subject?: SortOrder
+    body?: SortOrder
+    status?: SortOrder
+    sentAt?: SortOrder
+    messageId?: SortOrder
+    errorMessage?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type EnumOutreachDraftStatusWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.OutreachDraftStatus | EnumOutreachDraftStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.OutreachDraftStatus[] | ListEnumOutreachDraftStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.OutreachDraftStatus[] | ListEnumOutreachDraftStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumOutreachDraftStatusWithAggregatesFilter<$PrismaModel> | $Enums.OutreachDraftStatus
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumOutreachDraftStatusFilter<$PrismaModel>
+    _max?: NestedEnumOutreachDraftStatusFilter<$PrismaModel>
+  }
+
   export type OrganizationMemberCreateNestedManyWithoutUserInput = {
     create?: XOR<OrganizationMemberCreateWithoutUserInput, OrganizationMemberUncheckedCreateWithoutUserInput> | OrganizationMemberCreateWithoutUserInput[] | OrganizationMemberUncheckedCreateWithoutUserInput[]
     connectOrCreate?: OrganizationMemberCreateOrConnectWithoutUserInput | OrganizationMemberCreateOrConnectWithoutUserInput[]
@@ -12488,6 +14230,13 @@ export namespace Prisma {
     connect?: UserEmailConfigurationWhereUniqueInput
   }
 
+  export type OutreachDraftCreateNestedManyWithoutUserInput = {
+    create?: XOR<OutreachDraftCreateWithoutUserInput, OutreachDraftUncheckedCreateWithoutUserInput> | OutreachDraftCreateWithoutUserInput[] | OutreachDraftUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: OutreachDraftCreateOrConnectWithoutUserInput | OutreachDraftCreateOrConnectWithoutUserInput[]
+    createMany?: OutreachDraftCreateManyUserInputEnvelope
+    connect?: OutreachDraftWhereUniqueInput | OutreachDraftWhereUniqueInput[]
+  }
+
   export type OrganizationMemberUncheckedCreateNestedManyWithoutUserInput = {
     create?: XOR<OrganizationMemberCreateWithoutUserInput, OrganizationMemberUncheckedCreateWithoutUserInput> | OrganizationMemberCreateWithoutUserInput[] | OrganizationMemberUncheckedCreateWithoutUserInput[]
     connectOrCreate?: OrganizationMemberCreateOrConnectWithoutUserInput | OrganizationMemberCreateOrConnectWithoutUserInput[]
@@ -12513,6 +14262,13 @@ export namespace Prisma {
     create?: XOR<UserEmailConfigurationCreateWithoutUserInput, UserEmailConfigurationUncheckedCreateWithoutUserInput>
     connectOrCreate?: UserEmailConfigurationCreateOrConnectWithoutUserInput
     connect?: UserEmailConfigurationWhereUniqueInput
+  }
+
+  export type OutreachDraftUncheckedCreateNestedManyWithoutUserInput = {
+    create?: XOR<OutreachDraftCreateWithoutUserInput, OutreachDraftUncheckedCreateWithoutUserInput> | OutreachDraftCreateWithoutUserInput[] | OutreachDraftUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: OutreachDraftCreateOrConnectWithoutUserInput | OutreachDraftCreateOrConnectWithoutUserInput[]
+    createMany?: OutreachDraftCreateManyUserInputEnvelope
+    connect?: OutreachDraftWhereUniqueInput | OutreachDraftWhereUniqueInput[]
   }
 
   export type StringFieldUpdateOperationsInput = {
@@ -12591,6 +14347,20 @@ export namespace Prisma {
     update?: XOR<XOR<UserEmailConfigurationUpdateToOneWithWhereWithoutUserInput, UserEmailConfigurationUpdateWithoutUserInput>, UserEmailConfigurationUncheckedUpdateWithoutUserInput>
   }
 
+  export type OutreachDraftUpdateManyWithoutUserNestedInput = {
+    create?: XOR<OutreachDraftCreateWithoutUserInput, OutreachDraftUncheckedCreateWithoutUserInput> | OutreachDraftCreateWithoutUserInput[] | OutreachDraftUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: OutreachDraftCreateOrConnectWithoutUserInput | OutreachDraftCreateOrConnectWithoutUserInput[]
+    upsert?: OutreachDraftUpsertWithWhereUniqueWithoutUserInput | OutreachDraftUpsertWithWhereUniqueWithoutUserInput[]
+    createMany?: OutreachDraftCreateManyUserInputEnvelope
+    set?: OutreachDraftWhereUniqueInput | OutreachDraftWhereUniqueInput[]
+    disconnect?: OutreachDraftWhereUniqueInput | OutreachDraftWhereUniqueInput[]
+    delete?: OutreachDraftWhereUniqueInput | OutreachDraftWhereUniqueInput[]
+    connect?: OutreachDraftWhereUniqueInput | OutreachDraftWhereUniqueInput[]
+    update?: OutreachDraftUpdateWithWhereUniqueWithoutUserInput | OutreachDraftUpdateWithWhereUniqueWithoutUserInput[]
+    updateMany?: OutreachDraftUpdateManyWithWhereWithoutUserInput | OutreachDraftUpdateManyWithWhereWithoutUserInput[]
+    deleteMany?: OutreachDraftScalarWhereInput | OutreachDraftScalarWhereInput[]
+  }
+
   export type OrganizationMemberUncheckedUpdateManyWithoutUserNestedInput = {
     create?: XOR<OrganizationMemberCreateWithoutUserInput, OrganizationMemberUncheckedCreateWithoutUserInput> | OrganizationMemberCreateWithoutUserInput[] | OrganizationMemberUncheckedCreateWithoutUserInput[]
     connectOrCreate?: OrganizationMemberCreateOrConnectWithoutUserInput | OrganizationMemberCreateOrConnectWithoutUserInput[]
@@ -12641,6 +14411,20 @@ export namespace Prisma {
     delete?: UserEmailConfigurationWhereInput | boolean
     connect?: UserEmailConfigurationWhereUniqueInput
     update?: XOR<XOR<UserEmailConfigurationUpdateToOneWithWhereWithoutUserInput, UserEmailConfigurationUpdateWithoutUserInput>, UserEmailConfigurationUncheckedUpdateWithoutUserInput>
+  }
+
+  export type OutreachDraftUncheckedUpdateManyWithoutUserNestedInput = {
+    create?: XOR<OutreachDraftCreateWithoutUserInput, OutreachDraftUncheckedCreateWithoutUserInput> | OutreachDraftCreateWithoutUserInput[] | OutreachDraftUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: OutreachDraftCreateOrConnectWithoutUserInput | OutreachDraftCreateOrConnectWithoutUserInput[]
+    upsert?: OutreachDraftUpsertWithWhereUniqueWithoutUserInput | OutreachDraftUpsertWithWhereUniqueWithoutUserInput[]
+    createMany?: OutreachDraftCreateManyUserInputEnvelope
+    set?: OutreachDraftWhereUniqueInput | OutreachDraftWhereUniqueInput[]
+    disconnect?: OutreachDraftWhereUniqueInput | OutreachDraftWhereUniqueInput[]
+    delete?: OutreachDraftWhereUniqueInput | OutreachDraftWhereUniqueInput[]
+    connect?: OutreachDraftWhereUniqueInput | OutreachDraftWhereUniqueInput[]
+    update?: OutreachDraftUpdateWithWhereUniqueWithoutUserInput | OutreachDraftUpdateWithWhereUniqueWithoutUserInput[]
+    updateMany?: OutreachDraftUpdateManyWithWhereWithoutUserInput | OutreachDraftUpdateManyWithWhereWithoutUserInput[]
+    deleteMany?: OutreachDraftScalarWhereInput | OutreachDraftScalarWhereInput[]
   }
 
   export type OrganizationMemberCreateNestedManyWithoutOrganizationInput = {
@@ -12923,6 +14707,20 @@ export namespace Prisma {
     connect?: DiscoveryCampaignWhereUniqueInput
   }
 
+  export type OutreachDraftCreateNestedManyWithoutDiscoveredListingInput = {
+    create?: XOR<OutreachDraftCreateWithoutDiscoveredListingInput, OutreachDraftUncheckedCreateWithoutDiscoveredListingInput> | OutreachDraftCreateWithoutDiscoveredListingInput[] | OutreachDraftUncheckedCreateWithoutDiscoveredListingInput[]
+    connectOrCreate?: OutreachDraftCreateOrConnectWithoutDiscoveredListingInput | OutreachDraftCreateOrConnectWithoutDiscoveredListingInput[]
+    createMany?: OutreachDraftCreateManyDiscoveredListingInputEnvelope
+    connect?: OutreachDraftWhereUniqueInput | OutreachDraftWhereUniqueInput[]
+  }
+
+  export type OutreachDraftUncheckedCreateNestedManyWithoutDiscoveredListingInput = {
+    create?: XOR<OutreachDraftCreateWithoutDiscoveredListingInput, OutreachDraftUncheckedCreateWithoutDiscoveredListingInput> | OutreachDraftCreateWithoutDiscoveredListingInput[] | OutreachDraftUncheckedCreateWithoutDiscoveredListingInput[]
+    connectOrCreate?: OutreachDraftCreateOrConnectWithoutDiscoveredListingInput | OutreachDraftCreateOrConnectWithoutDiscoveredListingInput[]
+    createMany?: OutreachDraftCreateManyDiscoveredListingInputEnvelope
+    connect?: OutreachDraftWhereUniqueInput | OutreachDraftWhereUniqueInput[]
+  }
+
   export type EnumDiscoverySourceTypeFieldUpdateOperationsInput = {
     set?: $Enums.DiscoverySourceType
   }
@@ -12959,6 +14757,34 @@ export namespace Prisma {
     update?: XOR<XOR<DiscoveryCampaignUpdateToOneWithWhereWithoutDiscoveredListingsInput, DiscoveryCampaignUpdateWithoutDiscoveredListingsInput>, DiscoveryCampaignUncheckedUpdateWithoutDiscoveredListingsInput>
   }
 
+  export type OutreachDraftUpdateManyWithoutDiscoveredListingNestedInput = {
+    create?: XOR<OutreachDraftCreateWithoutDiscoveredListingInput, OutreachDraftUncheckedCreateWithoutDiscoveredListingInput> | OutreachDraftCreateWithoutDiscoveredListingInput[] | OutreachDraftUncheckedCreateWithoutDiscoveredListingInput[]
+    connectOrCreate?: OutreachDraftCreateOrConnectWithoutDiscoveredListingInput | OutreachDraftCreateOrConnectWithoutDiscoveredListingInput[]
+    upsert?: OutreachDraftUpsertWithWhereUniqueWithoutDiscoveredListingInput | OutreachDraftUpsertWithWhereUniqueWithoutDiscoveredListingInput[]
+    createMany?: OutreachDraftCreateManyDiscoveredListingInputEnvelope
+    set?: OutreachDraftWhereUniqueInput | OutreachDraftWhereUniqueInput[]
+    disconnect?: OutreachDraftWhereUniqueInput | OutreachDraftWhereUniqueInput[]
+    delete?: OutreachDraftWhereUniqueInput | OutreachDraftWhereUniqueInput[]
+    connect?: OutreachDraftWhereUniqueInput | OutreachDraftWhereUniqueInput[]
+    update?: OutreachDraftUpdateWithWhereUniqueWithoutDiscoveredListingInput | OutreachDraftUpdateWithWhereUniqueWithoutDiscoveredListingInput[]
+    updateMany?: OutreachDraftUpdateManyWithWhereWithoutDiscoveredListingInput | OutreachDraftUpdateManyWithWhereWithoutDiscoveredListingInput[]
+    deleteMany?: OutreachDraftScalarWhereInput | OutreachDraftScalarWhereInput[]
+  }
+
+  export type OutreachDraftUncheckedUpdateManyWithoutDiscoveredListingNestedInput = {
+    create?: XOR<OutreachDraftCreateWithoutDiscoveredListingInput, OutreachDraftUncheckedCreateWithoutDiscoveredListingInput> | OutreachDraftCreateWithoutDiscoveredListingInput[] | OutreachDraftUncheckedCreateWithoutDiscoveredListingInput[]
+    connectOrCreate?: OutreachDraftCreateOrConnectWithoutDiscoveredListingInput | OutreachDraftCreateOrConnectWithoutDiscoveredListingInput[]
+    upsert?: OutreachDraftUpsertWithWhereUniqueWithoutDiscoveredListingInput | OutreachDraftUpsertWithWhereUniqueWithoutDiscoveredListingInput[]
+    createMany?: OutreachDraftCreateManyDiscoveredListingInputEnvelope
+    set?: OutreachDraftWhereUniqueInput | OutreachDraftWhereUniqueInput[]
+    disconnect?: OutreachDraftWhereUniqueInput | OutreachDraftWhereUniqueInput[]
+    delete?: OutreachDraftWhereUniqueInput | OutreachDraftWhereUniqueInput[]
+    connect?: OutreachDraftWhereUniqueInput | OutreachDraftWhereUniqueInput[]
+    update?: OutreachDraftUpdateWithWhereUniqueWithoutDiscoveredListingInput | OutreachDraftUpdateWithWhereUniqueWithoutDiscoveredListingInput[]
+    updateMany?: OutreachDraftUpdateManyWithWhereWithoutDiscoveredListingInput | OutreachDraftUpdateManyWithWhereWithoutDiscoveredListingInput[]
+    deleteMany?: OutreachDraftScalarWhereInput | OutreachDraftScalarWhereInput[]
+  }
+
   export type UserCreateNestedOneWithoutEmailConfigurationInput = {
     create?: XOR<UserCreateWithoutEmailConfigurationInput, UserUncheckedCreateWithoutEmailConfigurationInput>
     connectOrCreate?: UserCreateOrConnectWithoutEmailConfigurationInput
@@ -12971,6 +14797,38 @@ export namespace Prisma {
     upsert?: UserUpsertWithoutEmailConfigurationInput
     connect?: UserWhereUniqueInput
     update?: XOR<XOR<UserUpdateToOneWithWhereWithoutEmailConfigurationInput, UserUpdateWithoutEmailConfigurationInput>, UserUncheckedUpdateWithoutEmailConfigurationInput>
+  }
+
+  export type UserCreateNestedOneWithoutOutreachDraftsInput = {
+    create?: XOR<UserCreateWithoutOutreachDraftsInput, UserUncheckedCreateWithoutOutreachDraftsInput>
+    connectOrCreate?: UserCreateOrConnectWithoutOutreachDraftsInput
+    connect?: UserWhereUniqueInput
+  }
+
+  export type DiscoveredListingCreateNestedOneWithoutOutreachDraftsInput = {
+    create?: XOR<DiscoveredListingCreateWithoutOutreachDraftsInput, DiscoveredListingUncheckedCreateWithoutOutreachDraftsInput>
+    connectOrCreate?: DiscoveredListingCreateOrConnectWithoutOutreachDraftsInput
+    connect?: DiscoveredListingWhereUniqueInput
+  }
+
+  export type EnumOutreachDraftStatusFieldUpdateOperationsInput = {
+    set?: $Enums.OutreachDraftStatus
+  }
+
+  export type UserUpdateOneRequiredWithoutOutreachDraftsNestedInput = {
+    create?: XOR<UserCreateWithoutOutreachDraftsInput, UserUncheckedCreateWithoutOutreachDraftsInput>
+    connectOrCreate?: UserCreateOrConnectWithoutOutreachDraftsInput
+    upsert?: UserUpsertWithoutOutreachDraftsInput
+    connect?: UserWhereUniqueInput
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutOutreachDraftsInput, UserUpdateWithoutOutreachDraftsInput>, UserUncheckedUpdateWithoutOutreachDraftsInput>
+  }
+
+  export type DiscoveredListingUpdateOneRequiredWithoutOutreachDraftsNestedInput = {
+    create?: XOR<DiscoveredListingCreateWithoutOutreachDraftsInput, DiscoveredListingUncheckedCreateWithoutOutreachDraftsInput>
+    connectOrCreate?: DiscoveredListingCreateOrConnectWithoutOutreachDraftsInput
+    upsert?: DiscoveredListingUpsertWithoutOutreachDraftsInput
+    connect?: DiscoveredListingWhereUniqueInput
+    update?: XOR<XOR<DiscoveredListingUpdateToOneWithWhereWithoutOutreachDraftsInput, DiscoveredListingUpdateWithoutOutreachDraftsInput>, DiscoveredListingUncheckedUpdateWithoutOutreachDraftsInput>
   }
 
   export type NestedStringFilter<$PrismaModel = never> = {
@@ -13332,6 +15190,23 @@ export namespace Prisma {
     not?: InputJsonValue | JsonFieldRefInput<$PrismaModel> | JsonNullValueFilter
   }
 
+  export type NestedEnumOutreachDraftStatusFilter<$PrismaModel = never> = {
+    equals?: $Enums.OutreachDraftStatus | EnumOutreachDraftStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.OutreachDraftStatus[] | ListEnumOutreachDraftStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.OutreachDraftStatus[] | ListEnumOutreachDraftStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumOutreachDraftStatusFilter<$PrismaModel> | $Enums.OutreachDraftStatus
+  }
+
+  export type NestedEnumOutreachDraftStatusWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.OutreachDraftStatus | EnumOutreachDraftStatusFieldRefInput<$PrismaModel>
+    in?: $Enums.OutreachDraftStatus[] | ListEnumOutreachDraftStatusFieldRefInput<$PrismaModel>
+    notIn?: $Enums.OutreachDraftStatus[] | ListEnumOutreachDraftStatusFieldRefInput<$PrismaModel>
+    not?: NestedEnumOutreachDraftStatusWithAggregatesFilter<$PrismaModel> | $Enums.OutreachDraftStatus
+    _count?: NestedIntFilter<$PrismaModel>
+    _min?: NestedEnumOutreachDraftStatusFilter<$PrismaModel>
+    _max?: NestedEnumOutreachDraftStatusFilter<$PrismaModel>
+  }
+
   export type OrganizationMemberCreateWithoutUserInput = {
     id?: string
     role?: $Enums.OrganizationRole
@@ -13471,6 +15346,48 @@ export namespace Prisma {
   export type UserEmailConfigurationCreateOrConnectWithoutUserInput = {
     where: UserEmailConfigurationWhereUniqueInput
     create: XOR<UserEmailConfigurationCreateWithoutUserInput, UserEmailConfigurationUncheckedCreateWithoutUserInput>
+  }
+
+  export type OutreachDraftCreateWithoutUserInput = {
+    id?: string
+    recipientEmail: string
+    recipientName?: string | null
+    subject: string
+    body: string
+    auditSummary?: NullableJsonNullValueInput | InputJsonValue
+    status?: $Enums.OutreachDraftStatus
+    sentAt?: Date | string | null
+    messageId?: string | null
+    errorMessage?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    discoveredListing: DiscoveredListingCreateNestedOneWithoutOutreachDraftsInput
+  }
+
+  export type OutreachDraftUncheckedCreateWithoutUserInput = {
+    id?: string
+    discoveredListingId: string
+    recipientEmail: string
+    recipientName?: string | null
+    subject: string
+    body: string
+    auditSummary?: NullableJsonNullValueInput | InputJsonValue
+    status?: $Enums.OutreachDraftStatus
+    sentAt?: Date | string | null
+    messageId?: string | null
+    errorMessage?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type OutreachDraftCreateOrConnectWithoutUserInput = {
+    where: OutreachDraftWhereUniqueInput
+    create: XOR<OutreachDraftCreateWithoutUserInput, OutreachDraftUncheckedCreateWithoutUserInput>
+  }
+
+  export type OutreachDraftCreateManyUserInputEnvelope = {
+    data: OutreachDraftCreateManyUserInput | OutreachDraftCreateManyUserInput[]
+    skipDuplicates?: boolean
   }
 
   export type OrganizationMemberUpsertWithWhereUniqueWithoutUserInput = {
@@ -13613,6 +15530,42 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type OutreachDraftUpsertWithWhereUniqueWithoutUserInput = {
+    where: OutreachDraftWhereUniqueInput
+    update: XOR<OutreachDraftUpdateWithoutUserInput, OutreachDraftUncheckedUpdateWithoutUserInput>
+    create: XOR<OutreachDraftCreateWithoutUserInput, OutreachDraftUncheckedCreateWithoutUserInput>
+  }
+
+  export type OutreachDraftUpdateWithWhereUniqueWithoutUserInput = {
+    where: OutreachDraftWhereUniqueInput
+    data: XOR<OutreachDraftUpdateWithoutUserInput, OutreachDraftUncheckedUpdateWithoutUserInput>
+  }
+
+  export type OutreachDraftUpdateManyWithWhereWithoutUserInput = {
+    where: OutreachDraftScalarWhereInput
+    data: XOR<OutreachDraftUpdateManyMutationInput, OutreachDraftUncheckedUpdateManyWithoutUserInput>
+  }
+
+  export type OutreachDraftScalarWhereInput = {
+    AND?: OutreachDraftScalarWhereInput | OutreachDraftScalarWhereInput[]
+    OR?: OutreachDraftScalarWhereInput[]
+    NOT?: OutreachDraftScalarWhereInput | OutreachDraftScalarWhereInput[]
+    id?: StringFilter<"OutreachDraft"> | string
+    userId?: StringFilter<"OutreachDraft"> | string
+    discoveredListingId?: StringFilter<"OutreachDraft"> | string
+    recipientEmail?: StringFilter<"OutreachDraft"> | string
+    recipientName?: StringNullableFilter<"OutreachDraft"> | string | null
+    subject?: StringFilter<"OutreachDraft"> | string
+    body?: StringFilter<"OutreachDraft"> | string
+    auditSummary?: JsonNullableFilter<"OutreachDraft">
+    status?: EnumOutreachDraftStatusFilter<"OutreachDraft"> | $Enums.OutreachDraftStatus
+    sentAt?: DateTimeNullableFilter<"OutreachDraft"> | Date | string | null
+    messageId?: StringNullableFilter<"OutreachDraft"> | string | null
+    errorMessage?: StringNullableFilter<"OutreachDraft"> | string | null
+    createdAt?: DateTimeFilter<"OutreachDraft"> | Date | string
+    updatedAt?: DateTimeFilter<"OutreachDraft"> | Date | string
+  }
+
   export type OrganizationMemberCreateWithoutOrganizationInput = {
     id?: string
     role?: $Enums.OrganizationRole
@@ -13704,6 +15657,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     campaign: DiscoveryCampaignCreateNestedOneWithoutDiscoveredListingsInput
+    outreachDrafts?: OutreachDraftCreateNestedManyWithoutDiscoveredListingInput
   }
 
   export type DiscoveredListingUncheckedCreateWithoutOrganizationInput = {
@@ -13723,6 +15677,7 @@ export namespace Prisma {
     rawPayload?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
+    outreachDrafts?: OutreachDraftUncheckedCreateNestedManyWithoutDiscoveredListingInput
   }
 
   export type DiscoveredListingCreateOrConnectWithoutOrganizationInput = {
@@ -13847,6 +15802,7 @@ export namespace Prisma {
     refreshTokens?: RefreshTokenCreateNestedManyWithoutUserInput
     createdCampaigns?: DiscoveryCampaignCreateNestedManyWithoutCreatedByInput
     emailConfiguration?: UserEmailConfigurationCreateNestedOneWithoutUserInput
+    outreachDrafts?: OutreachDraftCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutMembershipsInput = {
@@ -13863,6 +15819,7 @@ export namespace Prisma {
     refreshTokens?: RefreshTokenUncheckedCreateNestedManyWithoutUserInput
     createdCampaigns?: DiscoveryCampaignUncheckedCreateNestedManyWithoutCreatedByInput
     emailConfiguration?: UserEmailConfigurationUncheckedCreateNestedOneWithoutUserInput
+    outreachDrafts?: OutreachDraftUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutMembershipsInput = {
@@ -13928,6 +15885,7 @@ export namespace Prisma {
     refreshTokens?: RefreshTokenUpdateManyWithoutUserNestedInput
     createdCampaigns?: DiscoveryCampaignUpdateManyWithoutCreatedByNestedInput
     emailConfiguration?: UserEmailConfigurationUpdateOneWithoutUserNestedInput
+    outreachDrafts?: OutreachDraftUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutMembershipsInput = {
@@ -13944,6 +15902,7 @@ export namespace Prisma {
     refreshTokens?: RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
     createdCampaigns?: DiscoveryCampaignUncheckedUpdateManyWithoutCreatedByNestedInput
     emailConfiguration?: UserEmailConfigurationUncheckedUpdateOneWithoutUserNestedInput
+    outreachDrafts?: OutreachDraftUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type UserCreateWithoutRefreshTokensInput = {
@@ -13960,6 +15919,7 @@ export namespace Prisma {
     memberships?: OrganizationMemberCreateNestedManyWithoutUserInput
     createdCampaigns?: DiscoveryCampaignCreateNestedManyWithoutCreatedByInput
     emailConfiguration?: UserEmailConfigurationCreateNestedOneWithoutUserInput
+    outreachDrafts?: OutreachDraftCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutRefreshTokensInput = {
@@ -13976,6 +15936,7 @@ export namespace Prisma {
     memberships?: OrganizationMemberUncheckedCreateNestedManyWithoutUserInput
     createdCampaigns?: DiscoveryCampaignUncheckedCreateNestedManyWithoutCreatedByInput
     emailConfiguration?: UserEmailConfigurationUncheckedCreateNestedOneWithoutUserInput
+    outreachDrafts?: OutreachDraftUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutRefreshTokensInput = {
@@ -14008,6 +15969,7 @@ export namespace Prisma {
     memberships?: OrganizationMemberUpdateManyWithoutUserNestedInput
     createdCampaigns?: DiscoveryCampaignUpdateManyWithoutCreatedByNestedInput
     emailConfiguration?: UserEmailConfigurationUpdateOneWithoutUserNestedInput
+    outreachDrafts?: OutreachDraftUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutRefreshTokensInput = {
@@ -14024,6 +15986,7 @@ export namespace Prisma {
     memberships?: OrganizationMemberUncheckedUpdateManyWithoutUserNestedInput
     createdCampaigns?: DiscoveryCampaignUncheckedUpdateManyWithoutCreatedByNestedInput
     emailConfiguration?: UserEmailConfigurationUncheckedUpdateOneWithoutUserNestedInput
+    outreachDrafts?: OutreachDraftUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type OrganizationCreateWithoutDiscoveryCampaignsInput = {
@@ -14067,6 +16030,7 @@ export namespace Prisma {
     memberships?: OrganizationMemberCreateNestedManyWithoutUserInput
     refreshTokens?: RefreshTokenCreateNestedManyWithoutUserInput
     emailConfiguration?: UserEmailConfigurationCreateNestedOneWithoutUserInput
+    outreachDrafts?: OutreachDraftCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutCreatedCampaignsInput = {
@@ -14083,6 +16047,7 @@ export namespace Prisma {
     memberships?: OrganizationMemberUncheckedCreateNestedManyWithoutUserInput
     refreshTokens?: RefreshTokenUncheckedCreateNestedManyWithoutUserInput
     emailConfiguration?: UserEmailConfigurationUncheckedCreateNestedOneWithoutUserInput
+    outreachDrafts?: OutreachDraftUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutCreatedCampaignsInput = {
@@ -14107,6 +16072,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     organization: OrganizationCreateNestedOneWithoutDiscoveredListingsInput
+    outreachDrafts?: OutreachDraftCreateNestedManyWithoutDiscoveredListingInput
   }
 
   export type DiscoveredListingUncheckedCreateWithoutCampaignInput = {
@@ -14126,6 +16092,7 @@ export namespace Prisma {
     rawPayload?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     updatedAt?: Date | string
+    outreachDrafts?: OutreachDraftUncheckedCreateNestedManyWithoutDiscoveredListingInput
   }
 
   export type DiscoveredListingCreateOrConnectWithoutCampaignInput = {
@@ -14196,6 +16163,7 @@ export namespace Prisma {
     memberships?: OrganizationMemberUpdateManyWithoutUserNestedInput
     refreshTokens?: RefreshTokenUpdateManyWithoutUserNestedInput
     emailConfiguration?: UserEmailConfigurationUpdateOneWithoutUserNestedInput
+    outreachDrafts?: OutreachDraftUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutCreatedCampaignsInput = {
@@ -14212,6 +16180,7 @@ export namespace Prisma {
     memberships?: OrganizationMemberUncheckedUpdateManyWithoutUserNestedInput
     refreshTokens?: RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
     emailConfiguration?: UserEmailConfigurationUncheckedUpdateOneWithoutUserNestedInput
+    outreachDrafts?: OutreachDraftUncheckedUpdateManyWithoutUserNestedInput
   }
 
   export type DiscoveredListingUpsertWithWhereUniqueWithoutCampaignInput = {
@@ -14298,6 +16267,48 @@ export namespace Prisma {
     create: XOR<DiscoveryCampaignCreateWithoutDiscoveredListingsInput, DiscoveryCampaignUncheckedCreateWithoutDiscoveredListingsInput>
   }
 
+  export type OutreachDraftCreateWithoutDiscoveredListingInput = {
+    id?: string
+    recipientEmail: string
+    recipientName?: string | null
+    subject: string
+    body: string
+    auditSummary?: NullableJsonNullValueInput | InputJsonValue
+    status?: $Enums.OutreachDraftStatus
+    sentAt?: Date | string | null
+    messageId?: string | null
+    errorMessage?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    user: UserCreateNestedOneWithoutOutreachDraftsInput
+  }
+
+  export type OutreachDraftUncheckedCreateWithoutDiscoveredListingInput = {
+    id?: string
+    userId: string
+    recipientEmail: string
+    recipientName?: string | null
+    subject: string
+    body: string
+    auditSummary?: NullableJsonNullValueInput | InputJsonValue
+    status?: $Enums.OutreachDraftStatus
+    sentAt?: Date | string | null
+    messageId?: string | null
+    errorMessage?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type OutreachDraftCreateOrConnectWithoutDiscoveredListingInput = {
+    where: OutreachDraftWhereUniqueInput
+    create: XOR<OutreachDraftCreateWithoutDiscoveredListingInput, OutreachDraftUncheckedCreateWithoutDiscoveredListingInput>
+  }
+
+  export type OutreachDraftCreateManyDiscoveredListingInputEnvelope = {
+    data: OutreachDraftCreateManyDiscoveredListingInput | OutreachDraftCreateManyDiscoveredListingInput[]
+    skipDuplicates?: boolean
+  }
+
   export type OrganizationUpsertWithoutDiscoveredListingsInput = {
     update: XOR<OrganizationUpdateWithoutDiscoveredListingsInput, OrganizationUncheckedUpdateWithoutDiscoveredListingsInput>
     create: XOR<OrganizationCreateWithoutDiscoveredListingsInput, OrganizationUncheckedCreateWithoutDiscoveredListingsInput>
@@ -14378,6 +16389,22 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type OutreachDraftUpsertWithWhereUniqueWithoutDiscoveredListingInput = {
+    where: OutreachDraftWhereUniqueInput
+    update: XOR<OutreachDraftUpdateWithoutDiscoveredListingInput, OutreachDraftUncheckedUpdateWithoutDiscoveredListingInput>
+    create: XOR<OutreachDraftCreateWithoutDiscoveredListingInput, OutreachDraftUncheckedCreateWithoutDiscoveredListingInput>
+  }
+
+  export type OutreachDraftUpdateWithWhereUniqueWithoutDiscoveredListingInput = {
+    where: OutreachDraftWhereUniqueInput
+    data: XOR<OutreachDraftUpdateWithoutDiscoveredListingInput, OutreachDraftUncheckedUpdateWithoutDiscoveredListingInput>
+  }
+
+  export type OutreachDraftUpdateManyWithWhereWithoutDiscoveredListingInput = {
+    where: OutreachDraftScalarWhereInput
+    data: XOR<OutreachDraftUpdateManyMutationInput, OutreachDraftUncheckedUpdateManyWithoutDiscoveredListingInput>
+  }
+
   export type UserCreateWithoutEmailConfigurationInput = {
     id?: string
     email: string
@@ -14392,6 +16419,7 @@ export namespace Prisma {
     memberships?: OrganizationMemberCreateNestedManyWithoutUserInput
     refreshTokens?: RefreshTokenCreateNestedManyWithoutUserInput
     createdCampaigns?: DiscoveryCampaignCreateNestedManyWithoutCreatedByInput
+    outreachDrafts?: OutreachDraftCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutEmailConfigurationInput = {
@@ -14408,6 +16436,7 @@ export namespace Prisma {
     memberships?: OrganizationMemberUncheckedCreateNestedManyWithoutUserInput
     refreshTokens?: RefreshTokenUncheckedCreateNestedManyWithoutUserInput
     createdCampaigns?: DiscoveryCampaignUncheckedCreateNestedManyWithoutCreatedByInput
+    outreachDrafts?: OutreachDraftUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutEmailConfigurationInput = {
@@ -14440,6 +16469,7 @@ export namespace Prisma {
     memberships?: OrganizationMemberUpdateManyWithoutUserNestedInput
     refreshTokens?: RefreshTokenUpdateManyWithoutUserNestedInput
     createdCampaigns?: DiscoveryCampaignUpdateManyWithoutCreatedByNestedInput
+    outreachDrafts?: OutreachDraftUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutEmailConfigurationInput = {
@@ -14456,6 +16486,187 @@ export namespace Prisma {
     memberships?: OrganizationMemberUncheckedUpdateManyWithoutUserNestedInput
     refreshTokens?: RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
     createdCampaigns?: DiscoveryCampaignUncheckedUpdateManyWithoutCreatedByNestedInput
+    outreachDrafts?: OutreachDraftUncheckedUpdateManyWithoutUserNestedInput
+  }
+
+  export type UserCreateWithoutOutreachDraftsInput = {
+    id?: string
+    email: string
+    passwordHash: string
+    name?: string | null
+    avatarUrl?: string | null
+    role?: $Enums.UserRole
+    status?: $Enums.UserStatus
+    isEmailVerified?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    memberships?: OrganizationMemberCreateNestedManyWithoutUserInput
+    refreshTokens?: RefreshTokenCreateNestedManyWithoutUserInput
+    createdCampaigns?: DiscoveryCampaignCreateNestedManyWithoutCreatedByInput
+    emailConfiguration?: UserEmailConfigurationCreateNestedOneWithoutUserInput
+  }
+
+  export type UserUncheckedCreateWithoutOutreachDraftsInput = {
+    id?: string
+    email: string
+    passwordHash: string
+    name?: string | null
+    avatarUrl?: string | null
+    role?: $Enums.UserRole
+    status?: $Enums.UserStatus
+    isEmailVerified?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    memberships?: OrganizationMemberUncheckedCreateNestedManyWithoutUserInput
+    refreshTokens?: RefreshTokenUncheckedCreateNestedManyWithoutUserInput
+    createdCampaigns?: DiscoveryCampaignUncheckedCreateNestedManyWithoutCreatedByInput
+    emailConfiguration?: UserEmailConfigurationUncheckedCreateNestedOneWithoutUserInput
+  }
+
+  export type UserCreateOrConnectWithoutOutreachDraftsInput = {
+    where: UserWhereUniqueInput
+    create: XOR<UserCreateWithoutOutreachDraftsInput, UserUncheckedCreateWithoutOutreachDraftsInput>
+  }
+
+  export type DiscoveredListingCreateWithoutOutreachDraftsInput = {
+    id?: string
+    businessName: string
+    websiteUrl?: string | null
+    normalizedDomain?: string | null
+    sourceType?: $Enums.DiscoverySourceType
+    sourceName?: string | null
+    directoryUrl?: string | null
+    email?: string | null
+    phone?: string | null
+    address?: string | null
+    rating?: number | null
+    reviewCount?: number | null
+    rawPayload?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    organization: OrganizationCreateNestedOneWithoutDiscoveredListingsInput
+    campaign: DiscoveryCampaignCreateNestedOneWithoutDiscoveredListingsInput
+  }
+
+  export type DiscoveredListingUncheckedCreateWithoutOutreachDraftsInput = {
+    id?: string
+    organizationId: string
+    campaignId: string
+    businessName: string
+    websiteUrl?: string | null
+    normalizedDomain?: string | null
+    sourceType?: $Enums.DiscoverySourceType
+    sourceName?: string | null
+    directoryUrl?: string | null
+    email?: string | null
+    phone?: string | null
+    address?: string | null
+    rating?: number | null
+    reviewCount?: number | null
+    rawPayload?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type DiscoveredListingCreateOrConnectWithoutOutreachDraftsInput = {
+    where: DiscoveredListingWhereUniqueInput
+    create: XOR<DiscoveredListingCreateWithoutOutreachDraftsInput, DiscoveredListingUncheckedCreateWithoutOutreachDraftsInput>
+  }
+
+  export type UserUpsertWithoutOutreachDraftsInput = {
+    update: XOR<UserUpdateWithoutOutreachDraftsInput, UserUncheckedUpdateWithoutOutreachDraftsInput>
+    create: XOR<UserCreateWithoutOutreachDraftsInput, UserUncheckedCreateWithoutOutreachDraftsInput>
+    where?: UserWhereInput
+  }
+
+  export type UserUpdateToOneWithWhereWithoutOutreachDraftsInput = {
+    where?: UserWhereInput
+    data: XOR<UserUpdateWithoutOutreachDraftsInput, UserUncheckedUpdateWithoutOutreachDraftsInput>
+  }
+
+  export type UserUpdateWithoutOutreachDraftsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    passwordHash?: StringFieldUpdateOperationsInput | string
+    name?: NullableStringFieldUpdateOperationsInput | string | null
+    avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    role?: EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+    status?: EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+    isEmailVerified?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    memberships?: OrganizationMemberUpdateManyWithoutUserNestedInput
+    refreshTokens?: RefreshTokenUpdateManyWithoutUserNestedInput
+    createdCampaigns?: DiscoveryCampaignUpdateManyWithoutCreatedByNestedInput
+    emailConfiguration?: UserEmailConfigurationUpdateOneWithoutUserNestedInput
+  }
+
+  export type UserUncheckedUpdateWithoutOutreachDraftsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    passwordHash?: StringFieldUpdateOperationsInput | string
+    name?: NullableStringFieldUpdateOperationsInput | string | null
+    avatarUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    role?: EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+    status?: EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+    isEmailVerified?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    memberships?: OrganizationMemberUncheckedUpdateManyWithoutUserNestedInput
+    refreshTokens?: RefreshTokenUncheckedUpdateManyWithoutUserNestedInput
+    createdCampaigns?: DiscoveryCampaignUncheckedUpdateManyWithoutCreatedByNestedInput
+    emailConfiguration?: UserEmailConfigurationUncheckedUpdateOneWithoutUserNestedInput
+  }
+
+  export type DiscoveredListingUpsertWithoutOutreachDraftsInput = {
+    update: XOR<DiscoveredListingUpdateWithoutOutreachDraftsInput, DiscoveredListingUncheckedUpdateWithoutOutreachDraftsInput>
+    create: XOR<DiscoveredListingCreateWithoutOutreachDraftsInput, DiscoveredListingUncheckedCreateWithoutOutreachDraftsInput>
+    where?: DiscoveredListingWhereInput
+  }
+
+  export type DiscoveredListingUpdateToOneWithWhereWithoutOutreachDraftsInput = {
+    where?: DiscoveredListingWhereInput
+    data: XOR<DiscoveredListingUpdateWithoutOutreachDraftsInput, DiscoveredListingUncheckedUpdateWithoutOutreachDraftsInput>
+  }
+
+  export type DiscoveredListingUpdateWithoutOutreachDraftsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    businessName?: StringFieldUpdateOperationsInput | string
+    websiteUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    normalizedDomain?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceType?: EnumDiscoverySourceTypeFieldUpdateOperationsInput | $Enums.DiscoverySourceType
+    sourceName?: NullableStringFieldUpdateOperationsInput | string | null
+    directoryUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    rating?: NullableFloatFieldUpdateOperationsInput | number | null
+    reviewCount?: NullableIntFieldUpdateOperationsInput | number | null
+    rawPayload?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    organization?: OrganizationUpdateOneRequiredWithoutDiscoveredListingsNestedInput
+    campaign?: DiscoveryCampaignUpdateOneRequiredWithoutDiscoveredListingsNestedInput
+  }
+
+  export type DiscoveredListingUncheckedUpdateWithoutOutreachDraftsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    organizationId?: StringFieldUpdateOperationsInput | string
+    campaignId?: StringFieldUpdateOperationsInput | string
+    businessName?: StringFieldUpdateOperationsInput | string
+    websiteUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    normalizedDomain?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceType?: EnumDiscoverySourceTypeFieldUpdateOperationsInput | $Enums.DiscoverySourceType
+    sourceName?: NullableStringFieldUpdateOperationsInput | string | null
+    directoryUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    address?: NullableStringFieldUpdateOperationsInput | string | null
+    rating?: NullableFloatFieldUpdateOperationsInput | number | null
+    reviewCount?: NullableIntFieldUpdateOperationsInput | number | null
+    rawPayload?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type OrganizationMemberCreateManyUserInput = {
@@ -14489,6 +16700,22 @@ export namespace Prisma {
     startedAt?: Date | string | null
     completedAt?: Date | string | null
     status?: $Enums.CampaignStatus
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type OutreachDraftCreateManyUserInput = {
+    id?: string
+    discoveredListingId: string
+    recipientEmail: string
+    recipientName?: string | null
+    subject: string
+    body: string
+    auditSummary?: NullableJsonNullValueInput | InputJsonValue
+    status?: $Enums.OutreachDraftStatus
+    sentAt?: Date | string | null
+    messageId?: string | null
+    errorMessage?: string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -14596,6 +16823,54 @@ export namespace Prisma {
     startedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     status?: EnumCampaignStatusFieldUpdateOperationsInput | $Enums.CampaignStatus
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type OutreachDraftUpdateWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    recipientEmail?: StringFieldUpdateOperationsInput | string
+    recipientName?: NullableStringFieldUpdateOperationsInput | string | null
+    subject?: StringFieldUpdateOperationsInput | string
+    body?: StringFieldUpdateOperationsInput | string
+    auditSummary?: NullableJsonNullValueInput | InputJsonValue
+    status?: EnumOutreachDraftStatusFieldUpdateOperationsInput | $Enums.OutreachDraftStatus
+    sentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    messageId?: NullableStringFieldUpdateOperationsInput | string | null
+    errorMessage?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    discoveredListing?: DiscoveredListingUpdateOneRequiredWithoutOutreachDraftsNestedInput
+  }
+
+  export type OutreachDraftUncheckedUpdateWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    discoveredListingId?: StringFieldUpdateOperationsInput | string
+    recipientEmail?: StringFieldUpdateOperationsInput | string
+    recipientName?: NullableStringFieldUpdateOperationsInput | string | null
+    subject?: StringFieldUpdateOperationsInput | string
+    body?: StringFieldUpdateOperationsInput | string
+    auditSummary?: NullableJsonNullValueInput | InputJsonValue
+    status?: EnumOutreachDraftStatusFieldUpdateOperationsInput | $Enums.OutreachDraftStatus
+    sentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    messageId?: NullableStringFieldUpdateOperationsInput | string | null
+    errorMessage?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type OutreachDraftUncheckedUpdateManyWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    discoveredListingId?: StringFieldUpdateOperationsInput | string
+    recipientEmail?: StringFieldUpdateOperationsInput | string
+    recipientName?: NullableStringFieldUpdateOperationsInput | string | null
+    subject?: StringFieldUpdateOperationsInput | string
+    body?: StringFieldUpdateOperationsInput | string
+    auditSummary?: NullableJsonNullValueInput | InputJsonValue
+    status?: EnumOutreachDraftStatusFieldUpdateOperationsInput | $Enums.OutreachDraftStatus
+    sentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    messageId?: NullableStringFieldUpdateOperationsInput | string | null
+    errorMessage?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -14742,6 +17017,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     campaign?: DiscoveryCampaignUpdateOneRequiredWithoutDiscoveredListingsNestedInput
+    outreachDrafts?: OutreachDraftUpdateManyWithoutDiscoveredListingNestedInput
   }
 
   export type DiscoveredListingUncheckedUpdateWithoutOrganizationInput = {
@@ -14761,6 +17037,7 @@ export namespace Prisma {
     rawPayload?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    outreachDrafts?: OutreachDraftUncheckedUpdateManyWithoutDiscoveredListingNestedInput
   }
 
   export type DiscoveredListingUncheckedUpdateManyWithoutOrganizationInput = {
@@ -14818,6 +17095,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     organization?: OrganizationUpdateOneRequiredWithoutDiscoveredListingsNestedInput
+    outreachDrafts?: OutreachDraftUpdateManyWithoutDiscoveredListingNestedInput
   }
 
   export type DiscoveredListingUncheckedUpdateWithoutCampaignInput = {
@@ -14837,6 +17115,7 @@ export namespace Prisma {
     rawPayload?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    outreachDrafts?: OutreachDraftUncheckedUpdateManyWithoutDiscoveredListingNestedInput
   }
 
   export type DiscoveredListingUncheckedUpdateManyWithoutCampaignInput = {
@@ -14854,6 +17133,70 @@ export namespace Prisma {
     rating?: NullableFloatFieldUpdateOperationsInput | number | null
     reviewCount?: NullableIntFieldUpdateOperationsInput | number | null
     rawPayload?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type OutreachDraftCreateManyDiscoveredListingInput = {
+    id?: string
+    userId: string
+    recipientEmail: string
+    recipientName?: string | null
+    subject: string
+    body: string
+    auditSummary?: NullableJsonNullValueInput | InputJsonValue
+    status?: $Enums.OutreachDraftStatus
+    sentAt?: Date | string | null
+    messageId?: string | null
+    errorMessage?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type OutreachDraftUpdateWithoutDiscoveredListingInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    recipientEmail?: StringFieldUpdateOperationsInput | string
+    recipientName?: NullableStringFieldUpdateOperationsInput | string | null
+    subject?: StringFieldUpdateOperationsInput | string
+    body?: StringFieldUpdateOperationsInput | string
+    auditSummary?: NullableJsonNullValueInput | InputJsonValue
+    status?: EnumOutreachDraftStatusFieldUpdateOperationsInput | $Enums.OutreachDraftStatus
+    sentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    messageId?: NullableStringFieldUpdateOperationsInput | string | null
+    errorMessage?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    user?: UserUpdateOneRequiredWithoutOutreachDraftsNestedInput
+  }
+
+  export type OutreachDraftUncheckedUpdateWithoutDiscoveredListingInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    recipientEmail?: StringFieldUpdateOperationsInput | string
+    recipientName?: NullableStringFieldUpdateOperationsInput | string | null
+    subject?: StringFieldUpdateOperationsInput | string
+    body?: StringFieldUpdateOperationsInput | string
+    auditSummary?: NullableJsonNullValueInput | InputJsonValue
+    status?: EnumOutreachDraftStatusFieldUpdateOperationsInput | $Enums.OutreachDraftStatus
+    sentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    messageId?: NullableStringFieldUpdateOperationsInput | string | null
+    errorMessage?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type OutreachDraftUncheckedUpdateManyWithoutDiscoveredListingInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    recipientEmail?: StringFieldUpdateOperationsInput | string
+    recipientName?: NullableStringFieldUpdateOperationsInput | string | null
+    subject?: StringFieldUpdateOperationsInput | string
+    body?: StringFieldUpdateOperationsInput | string
+    auditSummary?: NullableJsonNullValueInput | InputJsonValue
+    status?: EnumOutreachDraftStatusFieldUpdateOperationsInput | $Enums.OutreachDraftStatus
+    sentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    messageId?: NullableStringFieldUpdateOperationsInput | string | null
+    errorMessage?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
