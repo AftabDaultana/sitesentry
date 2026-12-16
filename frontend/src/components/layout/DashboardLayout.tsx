@@ -8,7 +8,8 @@ import { organizationService } from "@/services/organization.service";
 import type { MyMembershipResponse } from "@/types/organization";
 import { LogoutButton } from "../ui/LogoutButton";
 import { MouseGradient } from "../ui/MouseGradient";
-import { Menu, X } from "lucide-react";
+import { SmtpSettingsModal } from "../outreach/SmtpSettingsModal";
+import { Mail, Menu, X } from "lucide-react";
 import { Button } from "../ui/Button";
 
 interface NavItem {
@@ -65,6 +66,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
   const router = useRouter();
   const { user } = useAuth();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [smtpModalOpen, setSmtpModalOpen] = useState(false);
   const [membershipState, setMembershipState] = useState<MembershipState>(null);
 
   useEffect(() => {
@@ -218,6 +220,20 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
                 </Link>
               );
             })}
+
+            <div className="pt-2 mt-2 border-t border-zinc-800/80">
+              <button
+                type="button"
+                onClick={() => {
+                  setSidebarOpen(false);
+                  setSmtpModalOpen(true);
+                }}
+                className="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg text-sm font-medium text-zinc-400 hover:bg-zinc-900 hover:text-zinc-100 transition-colors text-left"
+              >
+                <Mail className="w-4 h-4 shrink-0 text-zinc-400" />
+                <span>SMTP Settings</span>
+              </button>
+            </div>
           </nav>
         </div>
 
@@ -299,6 +315,11 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
           {redirectTarget || isCheckingRestrictedRoute ? null : children}
         </main>
       </div>
+
+      <SmtpSettingsModal
+        isOpen={smtpModalOpen}
+        onClose={() => setSmtpModalOpen(false)}
+      />
     </div>
   );
 }

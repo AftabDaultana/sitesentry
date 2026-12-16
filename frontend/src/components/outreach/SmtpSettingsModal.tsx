@@ -1,0 +1,516 @@
+"use client";
+
+import React, { useEffect, useState } from "react";
+import {
+  AlertTriangle,
+  CheckCircle2,
+  Loader2,
+  Mail,
+  ShieldCheck,
+  Trash2,
+  X,
+} from "lucide-react";
+import { Button } from "@/components/ui/Button";
+import { userEmailConfigService } from "@/services/outreach.service";
+import type { UserEmailConfiguration } from "@/types/outreach";
+import { extractAxiosError } from "@/utils/api-error";
+
+interface SmtpSettingsModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  onSaved?: (config: UserEmailConfiguration | null) => void;
+}
+
+export function SmtpSettingsModal({
+  isOpen,
+  onClose,
+  onSaved,
+}: SmtpSettingsModalProps) {
+  const [config, setConfig] = useState<UserEmailConfiguration | null>(null);
+  const [loading, setLoading] = useState<boolean>(false);
+  const [saving, setSaving] = useState<boolean>(false);
+  const [verifying, setVerifying] = useState<boolean>(false);
+  const [deleting, setDeleting] = useState<boolean>(false);
+
+  const [fromName, setFromName] = useState("");
+  const [fromEmail, setFromEmail] = useState("");
+  const [replyToEmail, setReplyToEmail] = useState("");
+  const [host, setHost] = useState("");
+  const [secure, setSecure] = useState(false);
+  const [username, setUsername] = useState("");
+  const [secret, setSecret] = useState("");
+  const [dailySendLimit, setDailySendLimit] = useState("30");
+
+  const [feedback, setFeedback] = useState<{
+    type: "success" | "error";
+    message: string;
+  } | null>(null);
+
+  const resolvedPort = secure ? 465 : 587;
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    let mounted = true;
+    setLoading(true);
+    setFeedback(null);
+
+    void (async () => {
+      try {
+        const existing = await userEmailConfigService.getMine();
+        if (!mounted) return;
+        setConfig(existing);
+        if (existing) {
+          setFromName(existing.fromName ?? "");
+          setFromEmail(existing.fromEmail);
+          setReplyToEmail(existing.replyToEmail ?? "");
+          setHost(existing.host);
+          setSecure(
+            existing.port === 465
+              ? true
+              : existing.port === 587
+                ? false
+                : existing.secure,
+          );
+          setUsername(existing.username);
+          setSecret("");
+          setDailySendLimit(String(existing.dailySendLimit));
+        } else {
+          setFromName("");
+          setFromEmail("");
+          setReplyToEmail("");
+          setHost("");
+          setSecure(false);
+          setUsername("");
+          setSecret("");
+          setDailySendLimit("30");
+        }
+      } catch (error) {
+        if (mounted) {
+          setFeedback({
+            type: "error",
+            message: extractAxiosError(
+              error,
+              "Failed to load SMTP configuration.",
+            ),
+          });
+        }
+      } finally {
+        if (mounted) setLoading(false);
+      }
+    })();
+
+    return () => {
+      mounted = false;
+    };
+  }, [isOpen]);
+
+  if (!isOpen) return null;
+
+  const isBusy = loading || saving || verifying || deleting;
+
+  const handleSave = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setFeedback(null);
+
+    const parsedLimit = Number(dailySendLimit);
+
+    if (!config && !secret.trim()) {
+      setFeedback({
+        type: "error",
+        message: "SMTP password or app password is required.",
+      });
+      return;
+    }
+
+    setSaving(true);
+    try {
+      const saved = await userEmailConfigService.upsertMine({
+        ...(fromName.trim() ? { fromName: fromName.trim() } : {}),
+        fromEmail: fromEmail.trim(),
+        ...(replyToEmail.trim() ? { replyToEmail: replyToEmail.trim() } : {}),
+        host: host.trim(),
+        port: resolvedPort,
+        secure,
+        username: username.trim(),
+        ...(secret.trim() ? { secret: secret.trim() } : {}),
+        ...(Number.isInteger(parsedLimit) && parsedLimit >= 1
+          ? { dailySendLimit: parsedLimit }
+          : {}),
+      });
+
+      setConfig(saved);
+      setSecret("");
+      onSaved?.(saved);
+      setFeedback({
+        type: "success",
+        message: saved.isVerified
+          ? "SMTP settings saved."
+          : "SMTP settings saved. Click Verify Connection to test credentials.",
+      });
+    } catch (error) {
+      setFeedback({
+        type: "error",
+        message: extractAxiosError(error, "Failed to save SMTP settings."),
+      });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleVerify = async () => {
+    setFeedback(null);
+    setVerifying(true);
+    try {
+      const res = await userEmailConfigService.verifyMine();
+      setConfig((prev) =>
+        prev
+          ? {
+              ...prev,
+              isVerified: res.verified,
+              lastVerifiedAt: res.verifiedAt,
+            }
+          : prev,
+      );
+      setFeedback({
+        type: res.verified ? "success" : "error",
+        message: res.message,
+      });
+    } catch (error) {
+      setFeedback({
+        type: "error",
+        message: extractAxiosError(error, "SMTP verification failed."),
+      });
+    } finally {
+      setVerifying(false);
+    }
+  };
+
+  const handleDelete = async () => {
+    setFeedback(null);
+    setDeleting(true);
+    try {
+      await userEmailConfigService.removeMine();
+      setConfig(null);
+      setFromName("");
+      setFromEmail("");
+      setReplyToEmail("");
+      setHost("");
+      setSecure(false);
+      setUsername("");
+      setSecret("");
+      setDailySendLimit("30");
+      onSaved?.(null);
+      setFeedback({
+        type: "success",
+        message: "SMTP configuration removed.",
+      });
+    } catch (error) {
+      setFeedback({
+        type: "error",
+        message: extractAxiosError(error, "Failed to remove SMTP settings."),
+      });
+    } finally {
+      setDeleting(false);
+    }
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-xs p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="smtp-modal-title"
+    >
+      <div className="w-full max-w-2xl bg-[#0d0d0d] border border-zinc-700 rounded-xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+        {/* Modal Header */}
+        <div className="px-6 py-4 border-b border-zinc-800 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <Mail className="w-5 h-5 text-zinc-300" />
+            <div>
+              <h2
+                id="smtp-modal-title"
+                className="text-base font-semibold text-white"
+              >
+                SMTP Email Configuration
+              </h2>
+              <p className="text-xs text-zinc-400">
+                Configure your outbound mail server to send outreach pitches.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2.5">
+            {config && (
+              <span
+                className={`inline-flex items-center gap-1 text-[11px] font-medium px-2.5 py-1 rounded-full border ${
+                  config.isVerified
+                    ? "bg-emerald-950/60 text-emerald-300 border-emerald-700/60"
+                    : "bg-amber-950/60 text-amber-300 border-amber-700/60"
+                }`}
+              >
+                {config.isVerified ? (
+                  <>
+                    <CheckCircle2 className="w-3 h-3" />
+                    Verified
+                  </>
+                ) : (
+                  <>
+                    <AlertTriangle className="w-3 h-3" />
+                    Unverified
+                  </>
+                )}
+              </span>
+            )}
+
+            <button
+              type="button"
+              onClick={onClose}
+              disabled={isBusy}
+              aria-label="Close SMTP settings modal"
+              className="text-zinc-400 hover:text-white p-1 rounded-lg hover:bg-zinc-900 transition-colors"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+
+        {/* Modal Body */}
+        <div className="p-6 overflow-y-auto space-y-5">
+          {feedback && (
+            <div
+              className={`text-xs rounded-lg px-3.5 py-2.5 border ${
+                feedback.type === "success"
+                  ? "bg-emerald-950/40 border-emerald-800/70 text-emerald-300"
+                  : "bg-red-950/40 border-red-800/70 text-red-300"
+              }`}
+            >
+              {feedback.message}
+            </div>
+          )}
+
+          {loading ? (
+            <div className="py-10 flex items-center justify-center gap-2 text-sm text-zinc-400">
+              <Loader2 className="w-4 h-4 animate-spin" />
+              Loading SMTP configuration...
+            </div>
+          ) : (
+            <form
+              id="smtp-settings-form"
+              onSubmit={handleSave}
+              className="space-y-4"
+            >
+              {/* Sender Identity */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label className="block text-xs font-medium text-zinc-300 mb-1.5">
+                    From Name
+                  </label>
+                  <input
+                    type="text"
+                    value={fromName}
+                    onChange={(e) => setFromName(e.target.value)}
+                    placeholder="Alex from SiteSentry"
+                    className="w-full h-9.5 bg-zinc-950 border border-zinc-700 focus:border-zinc-500 focus:outline-none rounded-lg px-3 text-sm text-white placeholder:text-zinc-500"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-zinc-300 mb-1.5">
+                    From Email <span className="text-red-400">*</span>
+                  </label>
+                  <input
+                    type="email"
+                    required
+                    value={fromEmail}
+                    onChange={(e) => setFromEmail(e.target.value)}
+                    placeholder="outreach@yourdomain.com"
+                    className="w-full h-9.5 bg-zinc-950 border border-zinc-700 focus:border-zinc-500 focus:outline-none rounded-lg px-3 text-sm text-white placeholder:text-zinc-500"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label className="block text-xs font-medium text-zinc-300 mb-1.5">
+                    Reply-To Email
+                  </label>
+                  <input
+                    type="email"
+                    value={replyToEmail}
+                    onChange={(e) => setReplyToEmail(e.target.value)}
+                    placeholder="hello@yourdomain.com"
+                    className="w-full h-9.5 bg-zinc-950 border border-zinc-700 focus:border-zinc-500 focus:outline-none rounded-lg px-3 text-sm text-white placeholder:text-zinc-500"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-zinc-300 mb-1.5">
+                    Daily Send Limit
+                  </label>
+                  <input
+                    type="number"
+                    min={1}
+                    max={500}
+                    value={dailySendLimit}
+                    onChange={(e) => setDailySendLimit(e.target.value)}
+                    className="w-full h-9.5 bg-zinc-950 border border-zinc-700 focus:border-zinc-500 focus:outline-none rounded-lg px-3 text-sm text-white placeholder:text-zinc-500"
+                  />
+                </div>
+              </div>
+
+              {/* SMTP Server */}
+              <div className="grid grid-cols-1 sm:grid-cols-12 gap-3.5 pt-1">
+                <div className="sm:col-span-7">
+                  <label className="block text-xs font-medium text-zinc-300 mb-1.5">
+                    SMTP Host <span className="text-red-400">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={host}
+                    onChange={(e) => setHost(e.target.value)}
+                    placeholder="smtp.hostinger.com"
+                    className="w-full h-9.5 bg-zinc-950 border border-zinc-700 focus:border-zinc-500 focus:outline-none rounded-lg px-3 text-sm text-white placeholder:text-zinc-500"
+                  />
+                </div>
+
+                <div className="sm:col-span-5">
+                  <label className="block text-xs font-medium text-zinc-300 mb-1.5">
+                    Security / Port
+                  </label>
+                  <label className="w-full h-9.5 bg-zinc-950 border border-zinc-700 rounded-lg px-3 flex items-center justify-between gap-2 text-xs text-zinc-300 cursor-pointer select-none">
+                    <span className="flex items-center gap-2">
+                      <input
+                        type="checkbox"
+                        checked={secure}
+                        onChange={(e) => setSecure(e.target.checked)}
+                        className="rounded border-zinc-700 bg-zinc-900"
+                      />
+                      <span>SSL/TLS</span>
+                    </span>
+                    <span className="text-zinc-400 font-mono">
+                      Port {resolvedPort}
+                    </span>
+                  </label>
+                </div>
+              </div>
+
+              {/* Credentials */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label className="block text-xs font-medium text-zinc-300 mb-1.5">
+                    SMTP Username <span className="text-red-400">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={username}
+                    onChange={(e) => setUsername(e.target.value)}
+                    placeholder="outreach@yourdomain.com"
+                    className="w-full h-9.5 bg-zinc-950 border border-zinc-700 focus:border-zinc-500 focus:outline-none rounded-lg px-3 text-sm text-white placeholder:text-zinc-500"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-zinc-300 mb-1.5">
+                    {config?.hasSecret
+                      ? "New Password / App Password (optional)"
+                      : "Password / App Password"}{" "}
+                    {!config?.hasSecret && (
+                      <span className="text-red-400">*</span>
+                    )}
+                  </label>
+                  <input
+                    type="password"
+                    required={!config?.hasSecret}
+                    value={secret}
+                    onChange={(e) => setSecret(e.target.value)}
+                    placeholder={
+                      config?.hasSecret
+                        ? "•••••••••••••••• (leave blank to keep)"
+                        : "Enter SMTP password"
+                    }
+                    className="w-full h-9.5 bg-zinc-950 border border-zinc-700 focus:border-zinc-500 focus:outline-none rounded-lg px-3 text-sm text-white placeholder:text-zinc-500"
+                  />
+                </div>
+              </div>
+            </form>
+          )}
+        </div>
+
+        {/* Modal Footer */}
+        <div className="px-6 py-4 border-t border-zinc-800 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            {config && (
+              <>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  disabled={isBusy}
+                  onClick={() => void handleVerify()}
+                  className="w-auto! whitespace-nowrap px-4"
+                >
+                  {verifying ? (
+                    <>
+                      <Loader2 className="w-4 h-4 mr-1.5 animate-spin" />
+                      Verifying...
+                    </>
+                  ) : (
+                    <>
+                      <ShieldCheck className="w-4 h-4 mr-1.5" />
+                      Verify Connection
+                    </>
+                  )}
+                </Button>
+
+                <Button
+                  type="button"
+                  variant="secondary"
+                  disabled={isBusy}
+                  onClick={() => void handleDelete()}
+                  title="Remove saved SMTP configuration"
+                  className="w-auto! px-3 shrink-0"
+                >
+                  {deleting ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <Trash2 className="w-4 h-4 text-red-400" />
+                  )}
+                </Button>
+              </>
+            )}
+          </div>
+
+          <div className="flex items-center gap-2.5 ml-auto">
+            <Button
+              type="button"
+              variant="secondary"
+              disabled={isBusy}
+              onClick={onClose}
+              className="w-auto! whitespace-nowrap px-4"
+            >
+              Close
+            </Button>
+            <Button
+              type="submit"
+              form="smtp-settings-form"
+              variant="primary"
+              disabled={isBusy}
+              className="w-auto! whitespace-nowrap px-5"
+            >
+              {saving ? (
+                <>
+                  <Loader2 className="w-4 h-4 mr-1.5 animate-spin" />
+                  Saving...
+                </>
+              ) : (
+                "Save SMTP Settings"
+              )}
+            </Button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
