@@ -2,11 +2,11 @@ import {
   BadRequestException,
   ForbiddenException,
   Injectable,
+  InternalServerErrorException,
   Logger,
   NotFoundException,
 } from '@nestjs/common';
-import * as chromeLauncher from 'chrome-launcher';
-import lighthouse from 'lighthouse';
+import { ConfigService } from '@nestjs/config';
 import {
   OrganizationMembershipStatus,
   Prisma,
@@ -103,6 +103,43 @@ export interface BatchPageAuditResponse {
   results: BatchPageAuditItemResult[];
 }
 
+interface PsiCategory {
+  score?: number | null;
+}
+
+interface PsiAuditMetric {
+  numericValue?: number | null;
+}
+
+interface PsiApiResponse {
+  lighthouseResult?: {
+    finalUrl?: string;
+    runtimeError?: {
+      code?: string;
+      message?: string;
+    };
+    categories?: {
+      performance?: PsiCategory;
+      accessibility?: PsiCategory;
+      'best-practices'?: PsiCategory;
+      seo?: PsiCategory;
+    };
+    audits?: {
+      'first-contentful-paint'?: PsiAuditMetric;
+      'largest-contentful-paint'?: PsiAuditMetric;
+      'cumulative-layout-shift'?: PsiAuditMetric;
+      'total-blocking-time'?: PsiAuditMetric;
+    };
+  };
+  error?: {
+    code?: number;
+    message?: string;
+  };
+}
+
+const PSI_RUN_PAGESPEED_URL =
+  'https://www.googleapis.com/pagespeedonline/v5/runPagespeed';
+
 const DEFAULT_SHORTLIST_THRESHOLDS: ShortlistThresholds = {
   seoMax: 85,
   performanceMax: 75,
@@ -113,11 +150,16 @@ const DEFAULT_SHORTLIST_THRESHOLDS: ShortlistThresholds = {
 @Injectable()
 export class LighthouseAuditService {
   private readonly logger = new Logger(LighthouseAuditService.name);
+  private readonly psiApiKey: string;
 
   constructor(
     private readonly prisma: PrismaService,
     private readonly listingService: ListingsService,
-  ) {}
+    private readonly configService: ConfigService,
+  ) {
+    this.psiApiKey =
+      this.configService.get<string>('PSI_API_KEY')?.trim() ?? '';
+  }
 
   private evaluateShortlist(
     summary: LighthouseAuditSummary,
@@ -187,7 +229,7 @@ export class LighthouseAuditService {
     }
 
     const targetUrl = listing.websiteUrl;
-    const summary = await this.executeLighthouse(targetUrl);
+    const summary = await this.executePsiAudit(targetUrl);
     const shortlist = this.evaluateShortlist(summary);
 
     const existingPayload =
@@ -211,108 +253,131 @@ export class LighthouseAuditService {
     return { lighthouse: summary, shortlist };
   }
 
-  private async executeLighthouse(
-    url: string,
-  ): Promise<LighthouseAuditSummary> {
-    let chrome: chromeLauncher.LaunchedChrome | undefined;
+  private async executePsiAudit(url: string): Promise<LighthouseAuditSummary> {
+    if (!this.psiApiKey) {
+      throw new InternalServerErrorException(
+        'PSI_API_KEY is not configured in environment variables',
+      );
+    }
+
     const auditedAt = new Date().toISOString();
 
+    const emptySummary = (
+      error: string,
+      finalUrl: string | null = url,
+    ): LighthouseAuditSummary => ({
+      auditedAt,
+      finalUrl,
+      performanceScore: null,
+      accessibilityScore: null,
+      bestPracticesScore: null,
+      seoScore: null,
+      firstContentfulPaintMs: null,
+      largestContentfulPaintMs: null,
+      cumulativeLayoutShift: null,
+      totalBlockingTimeMs: null,
+      error,
+    });
+
     try {
-      chrome = await chromeLauncher.launch({
-        chromePath: process.env.CHROME_PATH || undefined,
-        chromeFlags: [
-          '--headless=new',
-          '--no-sandbox',
-          '--disable-setuid-sandbox',
-          '--disable-dev-shm-usage',
-          '--disable-gpu',
-        ],
+      const params = new URLSearchParams({
+        url,
+        strategy: 'mobile',
+        key: this.psiApiKey,
       });
 
-      const runnerResult = await lighthouse(url, {
-        port: chrome.port,
-        output: 'json',
-        logLevel: 'error',
-        onlyCategories: [
-          'performance',
-          'accessibility',
-          'best-practices',
-          'seo',
-        ],
-      });
+      for (const category of [
+        'performance',
+        'accessibility',
+        'best-practices',
+        'seo',
+      ]) {
+        params.append('category', category);
+      }
 
-      const lhr = runnerResult?.lhr;
+      const response = await fetch(
+        `${PSI_RUN_PAGESPEED_URL}?${params.toString()}`,
+        {
+          signal: AbortSignal.timeout(300_000),
+        },
+      );
+
+      const rawText = await response.text();
+      let payload: PsiApiResponse | null = null;
+
+      try {
+        payload = JSON.parse(rawText) as PsiApiResponse;
+      } catch {
+        const snippet = rawText
+          .replace(/<[^>]+>/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim()
+          .slice(0, 180);
+        const message = `PSI returned non-JSON response (HTTP ${response.status})${
+          snippet ? `: ${snippet}` : ''
+        }`;
+        this.logger.warn(`PSI non-JSON response for ${url}: ${message}`);
+        return emptySummary(message);
+      }
+
+      if (!response.ok || payload.error) {
+        const apiMessage =
+          payload.error?.message || `HTTP ${response.status} (Server Error)`;
+        const message = `PSI audit failed: ${apiMessage}`;
+        this.logger.warn(`PSI audit failed for ${url}: ${message}`);
+        return emptySummary(message);
+      }
+
+      const lhr = payload.lighthouseResult;
       if (!lhr) {
-        return {
-          auditedAt,
-          finalUrl: url,
-          performanceScore: null,
-          accessibilityScore: null,
-          bestPracticesScore: null,
-          seoScore: null,
-          firstContentfulPaintMs: null,
-          largestContentfulPaintMs: null,
-          cumulativeLayoutShift: null,
-          totalBlockingTimeMs: null,
-          error: 'Lighthouse returned no report',
-        };
+        return emptySummary('PageSpeed Insights returned no lighthouseResult');
+      }
+
+      if (lhr.runtimeError?.message) {
+        this.logger.warn(
+          `PSI runtime error for ${url}: ${lhr.runtimeError.message}`,
+        );
+        return emptySummary(lhr.runtimeError.message, lhr.finalUrl ?? url);
       }
 
       const toScore = (val?: number | null) =>
-        typeof val === 'number' ? Math.round(val * 100) : null;
+        typeof val === 'number' && !Number.isNaN(val)
+          ? Math.round(val * 100)
+          : null;
+
+      const toRoundedMs = (val?: number | null) =>
+        typeof val === 'number' && !Number.isNaN(val) ? Math.round(val) : null;
+
+      const clsRaw = lhr.audits?.['cumulative-layout-shift']?.numericValue;
 
       return {
         auditedAt,
-        finalUrl: lhr.finalDisplayedUrl ?? lhr.finalUrl ?? url,
-        performanceScore: toScore(lhr.categories.performance?.score),
-        accessibilityScore: toScore(lhr.categories.accessibility?.score),
-        bestPracticesScore: toScore(lhr.categories['best-practices']?.score),
-        seoScore: toScore(lhr.categories.seo?.score),
-        firstContentfulPaintMs:
-          typeof lhr.audits['first-contentful-paint']?.numericValue === 'number'
-            ? Math.round(lhr.audits['first-contentful-paint'].numericValue)
-            : null,
-        largestContentfulPaintMs:
-          typeof lhr.audits['largest-contentful-paint']?.numericValue ===
-          'number'
-            ? Math.round(lhr.audits['largest-contentful-paint'].numericValue)
-            : null,
+        finalUrl: lhr.finalUrl ?? url,
+        performanceScore: toScore(lhr.categories?.performance?.score),
+        accessibilityScore: toScore(lhr.categories?.accessibility?.score),
+        bestPracticesScore: toScore(lhr.categories?.['best-practices']?.score),
+        seoScore: toScore(lhr.categories?.seo?.score),
+        firstContentfulPaintMs: toRoundedMs(
+          lhr.audits?.['first-contentful-paint']?.numericValue,
+        ),
+        largestContentfulPaintMs: toRoundedMs(
+          lhr.audits?.['largest-contentful-paint']?.numericValue,
+        ),
         cumulativeLayoutShift:
-          typeof lhr.audits['cumulative-layout-shift']?.numericValue ===
-          'number'
-            ? Number(
-                lhr.audits['cumulative-layout-shift'].numericValue.toFixed(3),
-              )
+          typeof clsRaw === 'number' && !Number.isNaN(clsRaw)
+            ? Number(clsRaw.toFixed(3))
             : null,
-        totalBlockingTimeMs:
-          typeof lhr.audits['total-blocking-time']?.numericValue === 'number'
-            ? Math.round(lhr.audits['total-blocking-time'].numericValue)
-            : null,
+        totalBlockingTimeMs: toRoundedMs(
+          lhr.audits?.['total-blocking-time']?.numericValue,
+        ),
       };
     } catch (error) {
       const msg =
-        error instanceof Error ? error.message : 'Lighthouse audit failed';
-      this.logger.warn(`Lighthouse failed for ${url}: ${msg}`);
-
-      return {
-        auditedAt,
-        finalUrl: url,
-        performanceScore: null,
-        accessibilityScore: null,
-        bestPracticesScore: null,
-        seoScore: null,
-        firstContentfulPaintMs: null,
-        largestContentfulPaintMs: null,
-        cumulativeLayoutShift: null,
-        totalBlockingTimeMs: null,
-        error: msg,
-      };
-    } finally {
-      if (chrome) {
-        try {
-          await chrome.kill();
-        } catch {}
-      }
+        error instanceof Error
+          ? error.message
+          : 'PageSpeed Insights audit failed';
+      this.logger.warn(`PSI audit failed for ${url}: ${msg}`);
+      return emptySummary(msg);
     }
   }
 
