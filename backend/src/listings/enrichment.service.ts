@@ -156,15 +156,18 @@ export class EnrichmentService {
   }): Promise<EnrichmentSummary> {
     const scraped = await this.scrapeWebsite(listing.websiteUrl!);
 
+    const currentEmail = listing.email?.trim().toLowerCase() || null;
+    const currentPhone = listing.phone?.trim() || null;
+
+    const finalEmail = currentEmail ?? scraped.email;
+    const finalPhone = currentPhone ?? scraped.phone;
+
     const existingPayload =
       listing.rawPayload &&
       typeof listing.rawPayload === 'object' &&
       !Array.isArray(listing.rawPayload)
         ? (listing.rawPayload as Prisma.InputJsonObject)
         : {};
-
-    const finalEmail = listing.email ?? scraped.email;
-    const finalPhone = listing.phone ?? scraped.phone;
 
     const enrichedSummary: EnrichmentSummary = {
       ...scraped,

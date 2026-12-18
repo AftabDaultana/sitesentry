@@ -34,6 +34,7 @@ export interface AuditShortlistResult {
 export interface LighthouseAuditSummary {
   auditedAt: string;
   finalUrl: string | null;
+  source?: 'api' | 'manual';
   performanceScore: number | null;
   accessibilityScore: number | null;
   bestPracticesScore: number | null;
@@ -43,6 +44,18 @@ export interface LighthouseAuditSummary {
   cumulativeLayoutShift: number | null;
   totalBlockingTimeMs: number | null;
   error?: string;
+}
+
+export interface ManualPsiInjectionInput {
+  finalUrl?: string | null;
+  performanceScore?: number | null;
+  accessibilityScore?: number | null;
+  bestPracticesScore?: number | null;
+  seoScore?: number | null;
+  firstContentfulPaintMs?: number | null;
+  largestContentfulPaintMs?: number | null;
+  cumulativeLayoutShift?: number | null;
+  totalBlockingTimeMs?: number | null;
 }
 
 export interface BatchAuditResult {
@@ -161,6 +174,27 @@ export class LighthouseAuditService {
       this.configService.get<string>('PSI_API_KEY')?.trim() ?? '';
   }
 
+  private clampScore(value?: number | null): number | null {
+    if (typeof value !== 'number' || Number.isNaN(value)) {
+      return null;
+    }
+    return Math.max(0, Math.min(100, Math.round(value)));
+  }
+
+  private normalizeMetricMs(value?: number | null): number | null {
+    if (typeof value !== 'number' || Number.isNaN(value)) {
+      return null;
+    }
+    return Math.max(0, Math.round(value));
+  }
+
+  private normalizeCls(value?: number | null): number | null {
+    if (typeof value !== 'number' || Number.isNaN(value)) {
+      return null;
+    }
+    return Number(Math.max(0, value).toFixed(3));
+  }
+
   private evaluateShortlist(
     summary: LighthouseAuditSummary,
     thresholds: ShortlistThresholds = DEFAULT_SHORTLIST_THRESHOLDS,
@@ -214,6 +248,33 @@ export class LighthouseAuditService {
     };
   }
 
+  private async persistAuditResult(
+    listing: {
+      id: string;
+      rawPayload: Prisma.JsonValue;
+    },
+    summary: LighthouseAuditSummary,
+    shortlist: AuditShortlistResult,
+  ): Promise<void> {
+    const existingPayload =
+      listing.rawPayload &&
+      typeof listing.rawPayload === 'object' &&
+      !Array.isArray(listing.rawPayload)
+        ? (listing.rawPayload as Prisma.InputJsonObject)
+        : {};
+
+    await this.prisma.discoveredListing.update({
+      where: { id: listing.id },
+      data: {
+        rawPayload: {
+          ...existingPayload,
+          lighthouse: summary as unknown as Prisma.InputJsonValue,
+          shortlist: shortlist as unknown as Prisma.InputJsonValue,
+        } satisfies Prisma.InputJsonObject,
+      },
+    });
+  }
+
   private async runAndPersistAudit(listing: {
     id: string;
     websiteUrl: string | null;
@@ -232,25 +293,59 @@ export class LighthouseAuditService {
     const summary = await this.executePsiAudit(targetUrl);
     const shortlist = this.evaluateShortlist(summary);
 
-    const existingPayload =
-      listing.rawPayload &&
-      typeof listing.rawPayload === 'object' &&
-      !Array.isArray(listing.rawPayload)
-        ? (listing.rawPayload as Prisma.InputJsonObject)
-        : {};
-
-    await this.prisma.discoveredListing.update({
-      where: { id: listing.id },
-      data: {
-        rawPayload: {
-          ...existingPayload,
-          lighthouse: summary as unknown as Prisma.InputJsonValue,
-          shortlist: shortlist as unknown as Prisma.InputJsonValue,
-        } satisfies Prisma.InputJsonObject,
-      },
-    });
+    await this.persistAuditResult(listing, summary, shortlist);
 
     return { lighthouse: summary, shortlist };
+  }
+
+  async injectManualPsiAudit(
+    userId: string,
+    listingId: string,
+    input: ManualPsiInjectionInput,
+  ): Promise<SingleAuditResult> {
+    const listing = await this.listingService.findOne(userId, listingId);
+
+    const hasAnyScore = [
+      input.performanceScore,
+      input.accessibilityScore,
+      input.bestPracticesScore,
+      input.seoScore,
+    ].some((val) => typeof val === 'number' && !Number.isNaN(val));
+
+    if (!hasAnyScore) {
+      throw new BadRequestException(
+        'Provide at least one Lighthouse category score (performance, accessibility, bestPractices, or seo).',
+      );
+    }
+
+    const summary: LighthouseAuditSummary = {
+      auditedAt: new Date().toISOString(),
+      finalUrl: input.finalUrl?.trim() || listing.websiteUrl || null,
+      source: 'manual',
+      performanceScore: this.clampScore(input.performanceScore),
+      accessibilityScore: this.clampScore(input.accessibilityScore),
+      bestPracticesScore: this.clampScore(input.bestPracticesScore),
+      seoScore: this.clampScore(input.seoScore),
+      firstContentfulPaintMs: this.normalizeMetricMs(
+        input.firstContentfulPaintMs,
+      ),
+      largestContentfulPaintMs: this.normalizeMetricMs(
+        input.largestContentfulPaintMs,
+      ),
+      cumulativeLayoutShift: this.normalizeCls(input.cumulativeLayoutShift),
+      totalBlockingTimeMs: this.normalizeMetricMs(input.totalBlockingTimeMs),
+    };
+
+    const shortlist = this.evaluateShortlist(summary);
+    await this.persistAuditResult(listing, summary, shortlist);
+
+    const updated = await this.listingService.findOne(userId, listingId);
+
+    return {
+      listing: updated,
+      lighthouse: summary,
+      shortlist,
+    };
   }
 
   private async executePsiAudit(url: string): Promise<LighthouseAuditSummary> {
@@ -268,6 +363,7 @@ export class LighthouseAuditService {
     ): LighthouseAuditSummary => ({
       auditedAt,
       finalUrl,
+      source: 'api',
       performanceScore: null,
       accessibilityScore: null,
       bestPracticesScore: null,
@@ -353,6 +449,7 @@ export class LighthouseAuditService {
       return {
         auditedAt,
         finalUrl: lhr.finalUrl ?? url,
+        source: 'api',
         performanceScore: toScore(lhr.categories?.performance?.score),
         accessibilityScore: toScore(lhr.categories?.accessibility?.score),
         bestPracticesScore: toScore(lhr.categories?.['best-practices']?.score),

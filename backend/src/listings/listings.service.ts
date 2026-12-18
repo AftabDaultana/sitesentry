@@ -5,6 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import {
+  DiscoverySourceType,
   OrganizationMembershipStatus,
   Prisma,
 } from '../generated/prisma/index.js';
@@ -12,6 +13,7 @@ import { PrismaService } from '../prisma/prisma.service.js';
 import { QueryListingsDto } from './dto/query-listings.dto.js';
 import { UpdateListingDto } from './dto/update-listing.dto.js';
 import { PlaywrightAuditService } from './playwright-audit.service.js';
+import { CreateListingDto } from './dto/create-listing.dto.js';
 
 @Injectable()
 export class ListingsService {
@@ -96,6 +98,53 @@ export class ListingsService {
       enrichment,
       playwrightSnapshot,
     };
+  }
+
+  async create(userId: string, dto: CreateListingDto) {
+    const organizationId = await this.getActiveOrganizationId(userId);
+
+    const campaign = await this.prisma.discoveryCampaign.findFirst({
+      where: {
+        id: dto.campaignId,
+        organizationId,
+      },
+      select: { id: true },
+    });
+
+    if (!campaign) {
+      throw new NotFoundException('Discovery campaign not found');
+    }
+
+    const trimmedUrl = dto.websiteUrl?.trim() || null;
+    const websiteUrl = trimmedUrl
+      ? /^https?:\/\//i.test(trimmedUrl)
+        ? trimmedUrl
+        : `https://${trimmedUrl}`
+      : null;
+
+    return this.prisma.discoveredListing.create({
+      data: {
+        organizationId,
+        campaignId: campaign.id,
+        sourceType: DiscoverySourceType.MANUAL,
+        businessName: dto.businessName.trim(),
+        websiteUrl,
+        normalizedDomain: websiteUrl ? this.normalizeDomain(websiteUrl) : null,
+        email: dto.email?.trim().toLowerCase() || null,
+        phone: dto.phone?.trim() || null,
+        address: dto.address?.trim() || null,
+      },
+      include: {
+        campaign: {
+          select: {
+            id: true,
+            name: true,
+            location: true,
+            niche: true,
+          },
+        },
+      },
+    });
   }
 
   async findAll(userId: string, query: QueryListingsDto) {
@@ -258,7 +307,7 @@ export class ListingsService {
         ? { businessName: dto.businessName.trim() }
         : {}),
       ...(dto.email !== undefined
-        ? { email: dto.email ? dto.email.trim() : null }
+        ? { email: dto.email ? dto.email.trim().toLowerCase() : null }
         : {}),
       ...(dto.phone !== undefined
         ? { phone: dto.phone ? dto.phone.trim() : null }

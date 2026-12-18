@@ -3,9 +3,12 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { ImapFlow } from 'imapflow';
+import { simpleParser } from 'mailparser';
 import { OutreachDraftStatus, Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { EmailTransporterService } from '../user-email-configuration/email-transporter.service.js';
+import { decryptSmtpSecret } from '../common/utils/smtp-crypto.util.js';
 import { GenerateOutreachDraftsDto } from './dto/generate-outreach-drafts.dto.js';
 import { UpdateOutreachDraftDto } from './dto/update-outreach-draft.dto.js';
 import { OutreachAiService } from './outreach-ai.service.js';
@@ -34,28 +37,75 @@ export class OutreachService {
     return null;
   }
 
-  async generateDrafts(userId: string, dto: GenerateOutreachDraftsDto) {
-    const listings = await this.prisma.discoveredListing.findMany({
-      where: {
-        id: { in: dto.listingIds },
-      },
-      select: {
-        id: true,
-        businessName: true,
-        websiteUrl: true,
-        normalizedDomain: true,
-        sourceName: true,
-        email: true,
-        rating: true,
-        reviewCount: true,
-        rawPayload: true,
-      },
-    });
+  private normalizeMessageId(id?: string | null): string | null {
+    if (!id) return null;
+    const trimmed = id.trim();
+    return trimmed ? trimmed.replace(/^<|>$/g, '') : null;
+  }
 
-    const user = await this.prisma.user.findUnique({
-      where: { id: userId },
-      select: { name: true },
-    });
+  private async getSentTodayCount(userId: string): Promise<number> {
+    const startOfDayUtc = new Date();
+    startOfDayUtc.setUTCHours(0, 0, 0, 0);
+
+    const [draftsSentToday, followUpsSentToday] = await Promise.all([
+      this.prisma.outreachDraft.count({
+        where: {
+          userId,
+          status: {
+            in: [OutreachDraftStatus.SENT, OutreachDraftStatus.REPLIED],
+          },
+          sentAt: { gte: startOfDayUtc },
+        },
+      }),
+      this.prisma.outreachFollowUp.count({
+        where: {
+          outreachDraft: { userId },
+          status: OutreachDraftStatus.SENT,
+          sentAt: { gte: startOfDayUtc },
+        },
+      }),
+    ]);
+
+    return draftsSentToday + followUpsSentToday;
+  }
+
+  async generateDrafts(userId: string, dto: GenerateOutreachDraftsDto) {
+    const [listings, existingSentDrafts, user] = await Promise.all([
+      this.prisma.discoveredListing.findMany({
+        where: {
+          id: { in: dto.listingIds },
+        },
+        select: {
+          id: true,
+          businessName: true,
+          websiteUrl: true,
+          normalizedDomain: true,
+          sourceName: true,
+          email: true,
+          rating: true,
+          reviewCount: true,
+          rawPayload: true,
+        },
+      }),
+      this.prisma.outreachDraft.findMany({
+        where: {
+          userId,
+          discoveredListingId: { in: dto.listingIds },
+          status: {
+            in: [OutreachDraftStatus.SENT, OutreachDraftStatus.REPLIED],
+          },
+        },
+        select: { discoveredListingId: true },
+      }),
+      this.prisma.user.findUnique({
+        where: { id: userId },
+        select: { name: true },
+      }),
+    ]);
+
+    const alreadySentListingIds = new Set(
+      existingSentDrafts.map((d) => d.discoveredListingId),
+    );
 
     const drafts = [];
     const errors: Array<{ listingId: string; reason: string }> = [];
@@ -64,6 +114,14 @@ export class OutreachService {
       const listing = listings.find((item) => item.id === listingId);
       if (!listing) {
         errors.push({ listingId, reason: 'Listing not found.' });
+        continue;
+      }
+
+      if (alreadySentListingIds.has(listing.id)) {
+        errors.push({
+          listingId,
+          reason: `Outreach email has already been sent for "${listing.businessName}". Use follow-up instead.`,
+        });
         continue;
       }
 
@@ -157,6 +215,12 @@ export class OutreachService {
             normalizedDomain: true,
           },
         },
+        _count: {
+          select: {
+            followUps: true,
+            replies: true,
+          },
+        },
       },
     });
   }
@@ -172,6 +236,12 @@ export class OutreachService {
             websiteUrl: true,
             normalizedDomain: true,
           },
+        },
+        followUps: {
+          orderBy: { stepNumber: 'asc' },
+        },
+        replies: {
+          orderBy: { receivedAt: 'asc' },
         },
       },
     });
@@ -192,7 +262,10 @@ export class OutreachService {
       throw new NotFoundException('Outreach draft not found.');
     }
 
-    if (existing.status === OutreachDraftStatus.SENT) {
+    if (
+      existing.status === OutreachDraftStatus.SENT ||
+      existing.status === OutreachDraftStatus.REPLIED
+    ) {
       throw new BadRequestException('Sent outreach drafts cannot be edited.');
     }
 
@@ -215,11 +288,18 @@ export class OutreachService {
   async removeDraft(userId: string, id: string) {
     const existing = await this.prisma.outreachDraft.findFirst({
       where: { id, userId },
-      select: { id: true },
+      select: { id: true, status: true },
     });
 
     if (!existing) {
       throw new NotFoundException('Outreach draft not found.');
+    }
+
+    if (
+      existing.status === OutreachDraftStatus.SENT ||
+      existing.status === OutreachDraftStatus.REPLIED
+    ) {
+      throw new BadRequestException('Sent outreach drafts cannot be deleted.');
     }
 
     await this.prisma.outreachDraft.delete({ where: { id } });
@@ -239,7 +319,9 @@ export class OutreachService {
     }
 
     const sendableDrafts = drafts.filter(
-      (d) => d.status !== OutreachDraftStatus.SENT,
+      (d) =>
+        d.status !== OutreachDraftStatus.SENT &&
+        d.status !== OutreachDraftStatus.REPLIED,
     );
     if (sendableDrafts.length === 0) {
       throw new BadRequestException(
@@ -247,16 +329,7 @@ export class OutreachService {
       );
     }
 
-    const startOfDayUtc = new Date();
-    startOfDayUtc.setUTCHours(0, 0, 0, 0);
-
-    const sentTodayCount = await this.prisma.outreachDraft.count({
-      where: {
-        userId,
-        status: OutreachDraftStatus.SENT,
-        sentAt: { gte: startOfDayUtc },
-      },
-    });
+    const sentTodayCount = await this.getSentTodayCount(userId);
 
     const results: Array<{
       draftId: string;
@@ -334,5 +407,372 @@ export class OutreachService {
       ).length,
       results,
     };
+  }
+
+  async listFollowUps(userId: string, draftId: string) {
+    const draft = await this.prisma.outreachDraft.findFirst({
+      where: { id: draftId, userId },
+      select: { id: true },
+    });
+
+    if (!draft) {
+      throw new NotFoundException('Outreach draft not found.');
+    }
+
+    return this.prisma.outreachFollowUp.findMany({
+      where: { outreachDraftId: draftId },
+      orderBy: { stepNumber: 'asc' },
+    });
+  }
+
+  async generateFollowUp(userId: string, draftId: string) {
+    const [draft, user] = await Promise.all([
+      this.prisma.outreachDraft.findFirst({
+        where: { id: draftId, userId },
+        include: {
+          discoveredListing: {
+            select: { businessName: true },
+          },
+          followUps: {
+            orderBy: { stepNumber: 'desc' },
+            take: 1,
+          },
+          _count: {
+            select: { replies: true },
+          },
+        },
+      }),
+      this.prisma.user.findUnique({
+        where: { id: userId },
+        select: { name: true },
+      }),
+    ]);
+
+    if (!draft) {
+      throw new NotFoundException('Outreach draft not found.');
+    }
+
+    if (
+      draft.status === OutreachDraftStatus.REPLIED ||
+      draft._count.replies > 0
+    ) {
+      throw new BadRequestException(
+        'Cannot generate a follow-up for a lead that has already replied.',
+      );
+    }
+
+    if (draft.status !== OutreachDraftStatus.SENT) {
+      throw new BadRequestException(
+        'Follow-ups can only be generated for SENT outreach drafts.',
+      );
+    }
+
+    const nextStepNumber = (draft.followUps[0]?.stepNumber ?? 0) + 1;
+    const generated = await this.outreachAiService.generateFollowUpForDraft({
+      businessName: draft.recipientName || draft.discoveredListing.businessName,
+      originalSubject: draft.subject,
+      originalBody: draft.body,
+      auditSummary: draft.auditSummary,
+      stepNumber: nextStepNumber,
+      senderName: user?.name,
+    });
+
+    return this.prisma.outreachFollowUp.create({
+      data: {
+        outreachDraftId: draft.id,
+        stepNumber: nextStepNumber,
+        subject: generated.subject,
+        body: generated.body,
+        status: OutreachDraftStatus.DRAFT,
+      },
+    });
+  }
+
+  async sendFollowUps(userId: string, followUpIds: string[]) {
+    const followUps = await this.prisma.outreachFollowUp.findMany({
+      where: {
+        id: { in: followUpIds },
+        outreachDraft: { userId },
+      },
+      include: {
+        outreachDraft: {
+          include: {
+            _count: { select: { replies: true } },
+          },
+        },
+      },
+    });
+
+    if (followUps.length === 0) {
+      throw new NotFoundException('No matching follow-up drafts found.');
+    }
+
+    const sendableFollowUps = followUps.filter(
+      (f) =>
+        f.status !== OutreachDraftStatus.SENT &&
+        f.outreachDraft.status === OutreachDraftStatus.SENT &&
+        f.outreachDraft._count.replies === 0,
+    );
+
+    if (sendableFollowUps.length === 0) {
+      throw new BadRequestException(
+        'Selected follow-ups are already sent or their lead has already replied.',
+      );
+    }
+
+    const sentTodayCount = await this.getSentTodayCount(userId);
+
+    const results: Array<{
+      followUpId: string;
+      status: OutreachDraftStatus;
+      messageId?: string;
+      errorMessage?: string;
+    }> = [];
+
+    await this.emailTransporterService.withTransporter(
+      userId,
+      async (sender) => {
+        if (sentTodayCount + sendableFollowUps.length > sender.dailySendLimit) {
+          throw new BadRequestException(
+            `Daily send limit (${sender.dailySendLimit}) exceeded. Sent today: ${sentTodayCount}, requested: ${sendableFollowUps.length}.`,
+          );
+        }
+
+        const fromHeader = sender.fromName
+          ? `"${sender.fromName.replace(/"/g, '')}" <${sender.fromEmail}>`
+          : sender.fromEmail;
+
+        for (const followUp of sendableFollowUps) {
+          try {
+            const info = await sender.transporter.sendMail({
+              from: fromHeader,
+              to: followUp.outreachDraft.recipientEmail,
+              ...(sender.replyToEmail ? { replyTo: sender.replyToEmail } : {}),
+              subject: followUp.subject,
+              text: followUp.body,
+              ...(followUp.outreachDraft.messageId
+                ? {
+                    inReplyTo: followUp.outreachDraft.messageId,
+                    references: followUp.outreachDraft.messageId,
+                  }
+                : {}),
+            });
+
+            await this.prisma.outreachFollowUp.update({
+              where: { id: followUp.id },
+              data: {
+                status: OutreachDraftStatus.SENT,
+                sentAt: new Date(),
+                messageId: info.messageId ?? null,
+                errorMessage: null,
+              },
+            });
+
+            results.push({
+              followUpId: followUp.id,
+              status: OutreachDraftStatus.SENT,
+              messageId: info.messageId,
+            });
+          } catch (err) {
+            const message =
+              err instanceof Error ? err.message : 'SMTP send failed.';
+
+            await this.prisma.outreachFollowUp.update({
+              where: { id: followUp.id },
+              data: {
+                status: OutreachDraftStatus.FAILED,
+                errorMessage: message,
+              },
+            });
+
+            results.push({
+              followUpId: followUp.id,
+              status: OutreachDraftStatus.FAILED,
+              errorMessage: message,
+            });
+          }
+        }
+      },
+    );
+
+    return {
+      sentCount: results.filter((r) => r.status === OutreachDraftStatus.SENT)
+        .length,
+      failedCount: results.filter(
+        (r) => r.status === OutreachDraftStatus.FAILED,
+      ).length,
+      results,
+    };
+  }
+
+  async syncReplies(userId: string) {
+    const config = await this.prisma.userEmailConfiguration.findUnique({
+      where: { userId },
+    });
+
+    if (!config || !config.imapHost || !config.imapPort) {
+      throw new BadRequestException(
+        'IMAP is not configured. Please add imapHost and imapPort in your email configuration.',
+      );
+    }
+
+    const trackedDrafts = await this.prisma.outreachDraft.findMany({
+      where: {
+        userId,
+        status: {
+          in: [OutreachDraftStatus.SENT, OutreachDraftStatus.REPLIED],
+        },
+      },
+      select: {
+        id: true,
+        recipientEmail: true,
+        messageId: true,
+        repliedAt: true,
+        followUps: {
+          select: { messageId: true },
+        },
+      },
+    });
+
+    if (trackedDrafts.length === 0) {
+      return { syncedCount: 0, matchedDraftIds: [] };
+    }
+
+    const draftByMessageId = new Map<string, string>();
+    const draftByRecipientEmail = new Map<string, string>();
+
+    for (const draft of trackedDrafts) {
+      const mainId = this.normalizeMessageId(draft.messageId);
+      if (mainId) draftByMessageId.set(mainId, draft.id);
+      for (const followUp of draft.followUps) {
+        const fId = this.normalizeMessageId(followUp.messageId);
+        if (fId) draftByMessageId.set(fId, draft.id);
+      }
+      draftByRecipientEmail.set(draft.recipientEmail.toLowerCase(), draft.id);
+    }
+
+    const sinceDate =
+      config.lastReplySyncAt ?? new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+
+    const client = new ImapFlow({
+      host: config.imapHost,
+      port: config.imapPort,
+      secure: config.imapSecure,
+      auth: {
+        user: config.username,
+        pass: decryptSmtpSecret(config.encryptedSecret),
+      },
+      logger: false,
+    });
+
+    const matchedDraftIds = new Set<string>();
+    let syncedCount = 0;
+
+    await client.connect();
+    try {
+      const lock = await client.getMailboxLock('INBOX');
+      try {
+        const messages = client.fetch(
+          { since: sinceDate },
+          { source: true, internalDate: true },
+        );
+
+        for await (const msg of messages) {
+          if (!msg.source) continue;
+          const parsed = await simpleParser(msg.source);
+
+          const rawMessageId = this.normalizeMessageId(parsed.messageId);
+          if (!rawMessageId) continue;
+
+          const fromEmail =
+            parsed.from?.value?.[0]?.address?.trim().toLowerCase() ?? '';
+          if (!fromEmail || fromEmail === config.fromEmail.toLowerCase()) {
+            continue;
+          }
+
+          const inReplyTo = this.normalizeMessageId(parsed.inReplyTo);
+          const references = (
+            Array.isArray(parsed.references)
+              ? parsed.references
+              : parsed.references
+                ? [parsed.references]
+                : []
+          )
+            .map((r) => this.normalizeMessageId(r))
+            .filter((r): r is string => Boolean(r));
+
+          let matchedDraftId =
+            (inReplyTo ? draftByMessageId.get(inReplyTo) : undefined) ??
+            references
+              .map((r) => draftByMessageId.get(r))
+              .find((id): id is string => Boolean(id));
+
+          if (!matchedDraftId) {
+            matchedDraftId = draftByRecipientEmail.get(fromEmail);
+          }
+
+          if (!matchedDraftId) continue;
+
+          const receivedAt =
+            parsed.date ??
+            (msg.internalDate ? new Date(msg.internalDate) : new Date());
+
+          await this.prisma.outreachReply.upsert({
+            where: { messageId: rawMessageId },
+            create: {
+              outreachDraftId: matchedDraftId,
+              fromEmail,
+              subject: parsed.subject ?? null,
+              bodyText: (parsed.text ?? '').trim(),
+              messageId: rawMessageId,
+              inReplyTo: inReplyTo ?? null,
+              receivedAt,
+            },
+            update: {},
+          });
+
+          await this.prisma.outreachDraft.update({
+            where: { id: matchedDraftId },
+            data: {
+              status: OutreachDraftStatus.REPLIED,
+              repliedAt: receivedAt,
+            },
+          });
+
+          matchedDraftIds.add(matchedDraftId);
+          syncedCount++;
+        }
+      } finally {
+        lock.release();
+      }
+    } finally {
+      await client.logout();
+    }
+
+    await this.prisma.userEmailConfiguration.update({
+      where: { userId },
+      data: { lastReplySyncAt: new Date() },
+    });
+
+    return {
+      syncedCount,
+      matchedDraftIds: Array.from(matchedDraftIds),
+    };
+  }
+
+  async listReplies(userId: string, draftId: string) {
+    const draft = await this.prisma.outreachDraft.findFirst({
+      where: { id: draftId, userId },
+      select: { id: true },
+    });
+
+    if (!draft) {
+      throw new NotFoundException('Outreach draft not found.');
+    }
+
+    return this.prisma.outreachReply.findMany({
+      where: { outreachDraftId: draftId },
+      orderBy: { receivedAt: 'asc' },
+    });
   }
 }

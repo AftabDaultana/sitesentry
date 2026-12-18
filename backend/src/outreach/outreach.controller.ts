@@ -141,4 +141,61 @@ export class OutreachController {
   ) {
     return this.outreachService.sendDrafts(req.user.id, dto.draftIds);
   }
+
+  @Get('drafts/:id/follow-ups')
+  @ApiOperation({
+    summary: 'List follow-up emails for a sent outreach draft',
+  })
+  listFollowUps(
+    @Req() req: AuthenticatedRequest,
+    @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
+  ) {
+    return this.outreachService.listFollowUps(req.user.id, id);
+  }
+
+  @Post('drafts/:id/follow-ups/generate')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary:
+      'Generate the next AI follow-up draft for a SENT non-replied outreach email',
+  })
+  generateFollowUp(
+    @Req() req: AuthenticatedRequest,
+    @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
+  ) {
+    return this.outreachService.generateFollowUp(req.user.id, id);
+  }
+
+  @Post('follow-ups/send')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Send selected follow-up emails via user SMTP configuration',
+  })
+  sendFollowUps(
+    @Req() req: AuthenticatedRequest,
+    @Body() dto: SendOutreachDraftsDto,
+  ) {
+    return this.outreachService.sendFollowUps(req.user.id, dto.draftIds);
+  }
+
+  @Post('replies/sync')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary:
+      'Poll user IMAP inbox for lead replies and update outreach draft statuses',
+  })
+  syncReplies(@Req() req: AuthenticatedRequest) {
+    return this.outreachService.syncReplies(req.user.id);
+  }
+
+  @Get('drafts/:id/replies')
+  @ApiOperation({
+    summary: 'List synced replies for a specific outreach draft',
+  })
+  listReplies(
+    @Req() req: AuthenticatedRequest,
+    @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
+  ) {
+    return this.outreachService.listReplies(req.user.id, id);
+  }
 }

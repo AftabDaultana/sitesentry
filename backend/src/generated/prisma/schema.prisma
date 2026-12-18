@@ -49,12 +49,14 @@ enum CampaignStatus {
 enum DiscoverySourceType {
   SEARCH_ENGINE
   BUSINESS_DIRECTORY
+  MANUAL
 }
 
 enum OutreachDraftStatus {
   DRAFT
   READY
   SENT
+  REPLIED
   FAILED
 }
 
@@ -187,6 +189,10 @@ model UserEmailConfiguration {
   isVerified      Boolean   @default(false)
   lastVerifiedAt  DateTime?
   dailySendLimit  Int       @default(30)
+  imapHost        String?
+  imapPort        Int?
+  imapSecure      Boolean   @default(true)
+  lastReplySyncAt DateTime?
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
 
@@ -205,6 +211,9 @@ model OutreachDraft {
   status              OutreachDraftStatus @default(DRAFT)
   sentAt              DateTime?
   messageId           String?
+  repliedAt           DateTime?
+  followUps           OutreachFollowUp[]
+  replies             OutreachReply[]
   errorMessage        String?
   createdAt           DateTime            @default(now())
   updatedAt           DateTime            @updatedAt
@@ -215,4 +224,41 @@ model OutreachDraft {
   @@unique([userId, discoveredListingId])
   @@index([userId, status, createdAt])
   @@index([discoveredListingId])
+  @@index([messageId])
+}
+
+model OutreachFollowUp {
+  id              String              @id @default(uuid())
+  outreachDraftId String
+  stepNumber      Int
+  subject         String
+  body            String              @db.Text
+  status          OutreachDraftStatus @default(DRAFT)
+  scheduledAt     DateTime?
+  sentAt          DateTime?
+  messageId       String?
+  errorMessage    String?
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+
+  outreachDraft OutreachDraft @relation(fields: [outreachDraftId], references: [id], onDelete: Cascade)
+
+  @@unique([outreachDraftId, stepNumber])
+  @@index([status, scheduledAt])
+}
+
+model OutreachReply {
+  id              String   @id @default(uuid())
+  outreachDraftId String
+  fromEmail       String
+  subject         String?
+  bodyText        String   @db.Text
+  messageId       String   @unique
+  inReplyTo       String?
+  receivedAt      DateTime
+  createdAt       DateTime @default(now())
+
+  outreachDraft OutreachDraft @relation(fields: [outreachDraftId], references: [id], onDelete: Cascade)
+
+  @@index([outreachDraftId, receivedAt])
 }

@@ -18,6 +18,10 @@ export interface SanitizedUserEmailConfiguration {
   secure: boolean;
   username: string;
   hasSecret: boolean;
+  imapHost: string | null;
+  imapPort: number | null;
+  imapSecure: boolean;
+  lastReplySyncAt: Date | null;
   isVerified: boolean;
   lastVerifiedAt: Date | null;
   dailySendLimit: number;
@@ -40,6 +44,10 @@ export class UserEmailConfigurationService {
     secure: boolean;
     username: string;
     encryptedSecret: string;
+    imapHost: string | null;
+    imapPort: number | null;
+    imapSecure: boolean;
+    lastReplySyncAt: Date | null;
     isVerified: boolean;
     lastVerifiedAt: Date | null;
     dailySendLimit: number;
@@ -57,6 +65,10 @@ export class UserEmailConfigurationService {
       secure: record.secure,
       username: record.username,
       hasSecret: Boolean(record.encryptedSecret),
+      imapHost: record.imapHost,
+      imapPort: record.imapPort,
+      imapSecure: record.imapSecure,
+      lastReplySyncAt: record.lastReplySyncAt,
       isVerified: record.isVerified,
       lastVerifiedAt: record.lastVerifiedAt,
       dailySendLimit: record.dailySendLimit,
@@ -98,15 +110,36 @@ export class UserEmailConfigurationService {
     const fromName = dto.fromName?.trim() || null;
     const secure = dto.secure ?? dto.port === 465;
 
+    const imapHost =
+      dto.imapHost !== undefined
+        ? dto.imapHost?.trim() || null
+        : (existing?.imapHost ?? null);
+    const imapPort =
+      dto.imapPort !== undefined
+        ? dto.imapPort
+        : (existing?.imapPort ?? (imapHost ? 993 : null));
+    const imapSecure =
+      dto.imapSecure !== undefined
+        ? dto.imapSecure
+        : (existing?.imapSecure ?? (imapPort === 993 || true));
+
     const encryptedSecret = trimmedSecret
       ? encryptSmtpSecret(trimmedSecret)
       : existing!.encryptedSecret;
 
-    const connectionChanged =
+    const smtpConnectionChanged =
       !existing ||
       existing.host !== host ||
       existing.port !== dto.port ||
       existing.secure !== secure ||
+      existing.username !== username ||
+      Boolean(trimmedSecret);
+
+    const imapConnectionChanged =
+      !existing ||
+      existing.imapHost !== imapHost ||
+      existing.imapPort !== imapPort ||
+      existing.imapSecure !== imapSecure ||
       existing.username !== username ||
       Boolean(trimmedSecret);
 
@@ -122,6 +155,9 @@ export class UserEmailConfigurationService {
         secure,
         username,
         encryptedSecret,
+        imapHost,
+        imapPort,
+        imapSecure,
         isVerified: false,
         dailySendLimit: dto.dailySendLimit ?? 30,
       },
@@ -134,9 +170,13 @@ export class UserEmailConfigurationService {
         secure,
         username,
         encryptedSecret,
-        ...(connectionChanged
+        imapHost,
+        imapPort,
+        imapSecure,
+        ...(smtpConnectionChanged
           ? { isVerified: false, lastVerifiedAt: null }
           : {}),
+        ...(imapConnectionChanged ? { lastReplySyncAt: null } : {}),
         ...(dto.dailySendLimit !== undefined
           ? { dailySendLimit: dto.dailySendLimit }
           : {}),

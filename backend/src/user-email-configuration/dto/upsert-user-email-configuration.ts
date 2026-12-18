@@ -59,6 +59,24 @@ export class UpsertUserEmailConfigurationDto {
   @MaxLength(500, { message: 'SMTP secret must be at most 500 characters' })
   secret?: string;
 
+  @ApiProperty({ example: 'imap.hostinger.com', required: false })
+  @IsOptional()
+  @IsString()
+  @MaxLength(255)
+  imapHost?: string | null;
+
+  @ApiProperty({ example: 993, required: false })
+  @IsOptional()
+  @IsInt({ message: 'IMAP port must be an integer' })
+  @Min(1, { message: 'IMAP port must be at least 1' })
+  @Max(65535, { message: 'IMAP port must be at most 65535' })
+  imapPort?: number | null;
+
+  @ApiProperty({ example: true, required: false })
+  @IsOptional()
+  @IsBoolean({ message: 'IMAP secure must be a boolean' })
+  imapSecure?: boolean;
+
   @ApiProperty({ example: 30, required: false })
   @IsOptional()
   @IsInt({ message: 'Daily send limit must be an integer' })

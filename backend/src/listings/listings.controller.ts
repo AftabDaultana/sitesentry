@@ -22,11 +22,13 @@ import {
 import { AuthGuard } from '@nestjs/passport';
 import { QueryListingsDto } from './dto/query-listings.dto.js';
 import { UpdateListingDto } from './dto/update-listing.dto.js';
+import { ManualPsiAuditDto } from './dto/manual-psi-audit.dto.js';
 import { ListingsService } from './listings.service.js';
 import { EnrichmentService } from './enrichment.service.js';
 import { LighthouseAuditService } from './lighthouse-audit.service.js';
 import { PlaywrightAuditService } from './playwright-audit.service.js';
 import { BatchAuditListingsDto } from './dto/batch-audit.dto.js';
+import { CreateListingDto } from './dto/create-listing.dto.js';
 
 interface AuthenticatedRequest {
   user: {
@@ -44,6 +46,23 @@ export class ListingsController {
     private readonly lighthouseAuditService: LighthouseAuditService,
     private readonly playwrightAuditService: PlaywrightAuditService,
   ) {}
+
+  @Post()
+  @ApiOperation({
+    summary: 'Create a discovered listing manually',
+  })
+  @ApiBody({ type: CreateListingDto })
+  @ApiResponse({
+    status: 201,
+    description: 'Discovered listing created successfully.',
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'Discovery campaign not found in active organization.',
+  })
+  create(@Req() req: AuthenticatedRequest, @Body() dto: CreateListingDto) {
+    return this.listingsService.create(req.user.id, dto);
+  }
 
   @Get()
   @ApiOperation({
@@ -190,6 +209,40 @@ export class ListingsController {
     @Param('id', new ParseUUIDPipe()) id: string,
   ) {
     return this.lighthouseAuditService.auditListing(req.user.id, id);
+  }
+
+  @Patch(':id/manual-psi')
+  @ApiOperation({
+    summary: 'Inject manual PageSpeed Insights / Lighthouse audit results',
+  })
+  @ApiParam({
+    name: 'id',
+    description: 'Discovered listing UUID',
+    format: 'uuid',
+  })
+  @ApiBody({ type: ManualPsiAuditDto })
+  @ApiResponse({
+    status: 200,
+    description: 'Manual Lighthouse results saved and shortlist recomputed.',
+  })
+  @ApiResponse({
+    status: 400,
+    description: 'Invalid UUID or no Lighthouse category scores provided.',
+  })
+  @ApiResponse({
+    status: 404,
+    description: 'Discovered listing not found in active organization.',
+  })
+  injectManualPsi(
+    @Req() req: AuthenticatedRequest,
+    @Param('id', new ParseUUIDPipe()) id: string,
+    @Body() dto: ManualPsiAuditDto,
+  ) {
+    return this.lighthouseAuditService.injectManualPsiAudit(
+      req.user.id,
+      id,
+      dto,
+    );
   }
 
   @Get(':id/lighthouse')

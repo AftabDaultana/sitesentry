@@ -214,6 +214,10 @@ exports.Prisma.UserEmailConfigurationScalarFieldEnum = {
   isVerified: 'isVerified',
   lastVerifiedAt: 'lastVerifiedAt',
   dailySendLimit: 'dailySendLimit',
+  imapHost: 'imapHost',
+  imapPort: 'imapPort',
+  imapSecure: 'imapSecure',
+  lastReplySyncAt: 'lastReplySyncAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };
@@ -230,9 +234,37 @@ exports.Prisma.OutreachDraftScalarFieldEnum = {
   status: 'status',
   sentAt: 'sentAt',
   messageId: 'messageId',
+  repliedAt: 'repliedAt',
   errorMessage: 'errorMessage',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
+};
+
+exports.Prisma.OutreachFollowUpScalarFieldEnum = {
+  id: 'id',
+  outreachDraftId: 'outreachDraftId',
+  stepNumber: 'stepNumber',
+  subject: 'subject',
+  body: 'body',
+  status: 'status',
+  scheduledAt: 'scheduledAt',
+  sentAt: 'sentAt',
+  messageId: 'messageId',
+  errorMessage: 'errorMessage',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.OutreachReplyScalarFieldEnum = {
+  id: 'id',
+  outreachDraftId: 'outreachDraftId',
+  fromEmail: 'fromEmail',
+  subject: 'subject',
+  bodyText: 'bodyText',
+  messageId: 'messageId',
+  inReplyTo: 'inReplyTo',
+  receivedAt: 'receivedAt',
+  createdAt: 'createdAt'
 };
 
 exports.Prisma.SortOrder = {
@@ -296,13 +328,15 @@ exports.CampaignStatus = exports.$Enums.CampaignStatus = {
 
 exports.DiscoverySourceType = exports.$Enums.DiscoverySourceType = {
   SEARCH_ENGINE: 'SEARCH_ENGINE',
-  BUSINESS_DIRECTORY: 'BUSINESS_DIRECTORY'
+  BUSINESS_DIRECTORY: 'BUSINESS_DIRECTORY',
+  MANUAL: 'MANUAL'
 };
 
 exports.OutreachDraftStatus = exports.$Enums.OutreachDraftStatus = {
   DRAFT: 'DRAFT',
   READY: 'READY',
   SENT: 'SENT',
+  REPLIED: 'REPLIED',
   FAILED: 'FAILED'
 };
 
@@ -314,7 +348,9 @@ exports.Prisma.ModelName = {
   DiscoveryCampaign: 'DiscoveryCampaign',
   DiscoveredListing: 'DiscoveredListing',
   UserEmailConfiguration: 'UserEmailConfiguration',
-  OutreachDraft: 'OutreachDraft'
+  OutreachDraft: 'OutreachDraft',
+  OutreachFollowUp: 'OutreachFollowUp',
+  OutreachReply: 'OutreachReply'
 };
 
 /**
