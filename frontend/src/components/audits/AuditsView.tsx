@@ -32,9 +32,13 @@ import {
   outreachService,
   userEmailConfigService,
 } from "@/services/outreach.service";
-import type { BatchAuditResponse } from "@/types/campaign-listing";
+import type {
+  BatchAuditResponse,
+  ManualPsiAuditPayload,
+} from "@/types/campaign-listing";
 import type { OutreachDraft, UserEmailConfiguration } from "@/types/outreach";
 import { Button } from "@/components/ui/Button";
+import { ManualPsiModal } from "@/components/audits/ManualPsiModal";
 import { SmtpSettingsModal } from "@/components/outreach/SmtpSettingsModal";
 import {
   getListingShortlist,
@@ -552,6 +556,11 @@ export function AuditsView() {
     null,
   );
 
+  const [psiModalListing, setPsiModalListing] =
+    useState<DiscoveredListing | null>(null);
+  const [psiSubmitting, setPsiSubmitting] = useState<boolean>(false);
+  const [psiError, setPsiError] = useState<string | null>(null);
+
   const [loading, setLoading] = useState<boolean>(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -578,7 +587,8 @@ export function AuditsView() {
     snapshottingListingId !== null ||
     batchAuditing ||
     activePageBatch !== null ||
-    generatingDrafts;
+    generatingDrafts ||
+    psiSubmitting;
 
   useEffect(() => {
     const paramCampaignId = searchParams.get("campaignId") ?? "";
@@ -801,6 +811,56 @@ export function AuditsView() {
     setPage(1);
   };
 
+  const openManualPsiModal = (listing: DiscoveredListing) => {
+    if (isAnyActionRunning) return;
+    setPsiError(null);
+    setPsiModalListing(listing);
+  };
+
+  const closeManualPsiModal = () => {
+    if (psiSubmitting) return;
+    setPsiError(null);
+    setPsiModalListing(null);
+  };
+
+  const handleManualPsiSubmit = async (
+    listingId: string,
+    payload: ManualPsiAuditPayload,
+  ) => {
+    setPsiSubmitting(true);
+    setPsiError(null);
+    try {
+      const { data } = await listingService.injectManualPsi(listingId, payload);
+      if (data.listing) {
+        replaceListingInState(data.listing);
+      }
+
+      const shortlistMeta = getListingShortlist(data.listing);
+      const shortlistText = shortlistMeta?.isShortlisted
+        ? ` · Shortlisted (${shortlistMeta.categories.join(", ")})`
+        : "";
+
+      setListingFeedback(listingId, {
+        type: "success",
+        message: `Manual PSI saved · Perf ${formatScore(
+          payload.performanceScore,
+        )}/100 · SEO ${formatScore(payload.seoScore)}/100 · A11y ${formatScore(
+          payload.accessibilityScore,
+        )}/100 · Best Practices ${formatScore(
+          payload.bestPracticesScore,
+        )}/100${shortlistText}.`,
+      });
+
+      setPsiModalListing(null);
+    } catch (error) {
+      setPsiError(
+        extractAxiosError(error, "Failed to save manual PSI report."),
+      );
+    } finally {
+      setPsiSubmitting(false);
+    }
+  };
+
   const handleSingleAudit = async (listing: DiscoveredListing) => {
     setAuditingListingId(listing.id);
     try {
@@ -1017,9 +1077,9 @@ export function AuditsView() {
             </h1>
           </div>
           <p className="text-sm text-zinc-400 mt-1">
-            Run page-level or campaign-wide Lighthouse scans, capture Playwright
-            snapshots, and generate outreach drafts for up to{" "}
-            {MAX_OUTREACH_SELECTION} selected listings on this page.
+            Run page-level or campaign-wide Lighthouse scans, inject manual PSI
+            reports, capture Playwright snapshots, and generate outreach drafts
+            for up to {MAX_OUTREACH_SELECTION} selected listings on this page.
           </p>
         </div>
 
@@ -1480,6 +1540,8 @@ export function AuditsView() {
             const hasAuditError = Boolean(lh?.error);
             const isAuditingThis = auditingListingId === listing.id;
             const isSnapshottingThis = snapshottingListingId === listing.id;
+            const isSavingPsiThis =
+              psiSubmitting && psiModalListing?.id === listing.id;
             const isSelected = selectedSet.has(listing.id);
             const selectionCapReached =
               !isSelected &&
@@ -1720,7 +1782,7 @@ export function AuditsView() {
                     </div>
                   </div>
 
-                  {/* Single Audit & Snapshot Actions */}
+                  {/* Single Audit, Manual PSI & Snapshot Actions */}
                   <div className="flex flex-wrap items-center gap-2 shrink-0">
                     <Button
                       type="button"
@@ -1742,6 +1804,26 @@ export function AuditsView() {
                         <>
                           <Gauge className="w-4 h-4 mr-1.5" />
                           Run Audit
+                        </>
+                      )}
+                    </Button>
+
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      disabled={isAnyActionRunning}
+                      title="Inject manual PageSpeed Insights scores and recompute shortlisting"
+                      onClick={() => openManualPsiModal(listing)}
+                    >
+                      {isSavingPsiThis ? (
+                        <>
+                          <Loader2 className="w-4 h-4 mr-1.5 animate-spin" />
+                          Saving PSI...
+                        </>
+                      ) : (
+                        <>
+                          <FileText className="w-4 h-4 mr-1.5" />
+                          Manual PSI
                         </>
                       )}
                     </Button>
@@ -1823,6 +1905,15 @@ export function AuditsView() {
           )}
         </div>
       )}
+
+      <ManualPsiModal
+        isOpen={Boolean(psiModalListing)}
+        listing={psiModalListing}
+        submitting={psiSubmitting}
+        error={psiError}
+        onClose={closeManualPsiModal}
+        onSubmit={handleManualPsiSubmit}
+      />
 
       <OutreachDraftsModal
         isOpen={draftsModalOpen}

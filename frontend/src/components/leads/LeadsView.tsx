@@ -16,8 +16,8 @@ import {
   Mail,
   MapPin,
   Phone,
+  Plus,
   RefreshCw,
-  Save,
   Search,
   ShieldAlert,
   Sparkles,
@@ -28,6 +28,8 @@ import {
 import { campaignService } from "@/services/campaign.service";
 import { listingService } from "@/services/listing.service";
 import { Button } from "@/components/ui/Button";
+import { ListingFormModal } from "@/components/leads/ListingFormModal";
+import type { ListingFormSubmitValues } from "@/components/leads/ListingForm";
 import {
   getListingShortlist,
   isListingShortlisted,
@@ -43,19 +45,11 @@ interface ListingFeedback {
   message: string;
 }
 
-type ListingActionType = "enrich" | "audit" | "save";
+type ListingActionType = "enrich" | "audit";
 
 interface ActiveListingAction {
   listingId: string;
   type: ListingActionType;
-}
-
-interface EditDraft {
-  businessName: string;
-  websiteUrl: string;
-  email: string;
-  phone: string;
-  address: string;
 }
 
 const SOURCE_OPTIONS: Array<{
@@ -146,14 +140,12 @@ export function LeadsView() {
     Record<string, ListingFeedback>
   >({});
 
-  const [editingId, setEditingId] = useState<string | null>(null);
-  const [editDraft, setEditDraft] = useState<EditDraft>({
-    businessName: "",
-    websiteUrl: "",
-    email: "",
-    phone: "",
-    address: "",
-  });
+  const [modalOpen, setModalOpen] = useState<boolean>(false);
+  const [modalListing, setModalListing] = useState<DiscoveredListing | null>(
+    null,
+  );
+  const [modalSubmitting, setModalSubmitting] = useState<boolean>(false);
+  const [modalError, setModalError] = useState<string | null>(null);
 
   useEffect(() => {
     const paramCampaignId = searchParams.get("campaignId") ?? "";
@@ -240,6 +232,70 @@ export function LeadsView() {
     setPage(1);
   };
 
+  const openCreateModal = () => {
+    setModalListing(null);
+    setModalError(null);
+    setModalOpen(true);
+  };
+
+  const openEditModal = (listing: DiscoveredListing) => {
+    setModalListing(listing);
+    setModalError(null);
+    setModalOpen(true);
+  };
+
+  const closeModal = () => {
+    if (modalSubmitting) return;
+    setModalOpen(false);
+    setModalListing(null);
+    setModalError(null);
+  };
+
+  const handleModalSubmit = async (values: ListingFormSubmitValues) => {
+    setModalSubmitting(true);
+    setModalError(null);
+    try {
+      if (modalListing) {
+        const payload: UpdateListingPayload = {
+          businessName: values.businessName,
+          websiteUrl: values.websiteUrl,
+          email: values.email,
+          phone: values.phone,
+          address: values.address,
+        };
+        const { data } = await listingService.update(modalListing.id, payload);
+        replaceListingInState(data);
+        setListingFeedback(modalListing.id, {
+          type: "success",
+          message: "Lead contact details updated.",
+        });
+      } else {
+        const { data } = await listingService.create({
+          campaignId: values.campaignId!,
+          businessName: values.businessName,
+          ...(values.websiteUrl ? { websiteUrl: values.websiteUrl } : {}),
+          ...(values.email ? { email: values.email } : {}),
+          ...(values.phone ? { phone: values.phone } : {}),
+          ...(values.address ? { address: values.address } : {}),
+        });
+        setPage(1);
+        await fetchListings();
+        if (data?.id) {
+          setListingFeedback(data.id, {
+            type: "success",
+            message: "Manual lead created.",
+          });
+        }
+      }
+      setModalOpen(false);
+      setModalListing(null);
+    } catch (error) {
+      setModalError(getErrorMessage(error, "Failed to save lead."));
+    } finally {
+      setModalSubmitting(false);
+    }
+  };
+
   const handleSingleEnrich = async (listing: DiscoveredListing) => {
     setActiveAction({ listingId: listing.id, type: "enrich" });
     try {
@@ -305,58 +361,6 @@ export function LeadsView() {
     }
   };
 
-  const startEditing = (listing: DiscoveredListing) => {
-    setEditingId(listing.id);
-    setEditDraft({
-      businessName: listing.businessName,
-      websiteUrl: listing.websiteUrl ?? "",
-      email: listing.email ?? "",
-      phone: listing.phone ?? "",
-      address: listing.address ?? "",
-    });
-  };
-
-  const cancelEditing = () => {
-    setEditingId(null);
-  };
-
-  const handleSaveEdit = async (listing: DiscoveredListing) => {
-    const trimmedName = editDraft.businessName.trim();
-    if (!trimmedName) {
-      setListingFeedback(listing.id, {
-        type: "error",
-        message: "Business name cannot be empty.",
-      });
-      return;
-    }
-
-    const payload: UpdateListingPayload = {
-      businessName: trimmedName,
-      websiteUrl: editDraft.websiteUrl.trim() || null,
-      email: editDraft.email.trim() || null,
-      phone: editDraft.phone.trim() || null,
-      address: editDraft.address.trim() || null,
-    };
-
-    setActiveAction({ listingId: listing.id, type: "save" });
-    try {
-      const { data } = await listingService.update(listing.id, payload);
-      replaceListingInState(data);
-      setEditingId(null);
-      setListingFeedback(listing.id, {
-        type: "success",
-        message: "Lead contact details updated.",
-      });
-    } catch (error) {
-      setListingFeedback(listing.id, {
-        type: "error",
-        message: getErrorMessage(error, "Failed to update listing."),
-      });
-    } finally {
-      setActiveAction(null);
-    }
-  };
-
   const hasActiveFilters =
     Boolean(campaignId) ||
     Boolean(sourceType) ||
@@ -382,12 +386,21 @@ export function LeadsView() {
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={openCreateModal}
+            disabled={loading || activeAction !== null || modalSubmitting}
+          >
+            <Plus className="w-4 h-4 mr-1.5" />
+            Add Lead
+          </Button>
           <Button
             type="button"
             variant="secondary"
             onClick={() => void fetchListings()}
-            disabled={loading || activeAction !== null}
+            disabled={loading || activeAction !== null || modalSubmitting}
           >
             <RefreshCw
               className={`w-4 h-4 mr-1.5 ${loading ? "animate-spin" : ""}`}
@@ -554,9 +567,13 @@ export function LeadsView() {
           <p className="text-sm text-zinc-400 max-w-md mx-auto">
             {hasActiveFilters
               ? "Try clearing active filters or switching off the shortlist filter."
-              : "Run a discovery campaign first to populate prospect websites here."}
+              : "Run a discovery campaign or add a lead manually to populate prospect websites here."}
           </p>
-          <div className="pt-1 flex items-center justify-center gap-2.5">
+          <div className="pt-1 flex flex-wrap items-center justify-center gap-2.5">
+            <Button type="button" variant="secondary" onClick={openCreateModal}>
+              <Plus className="w-4 h-4 mr-1.5" />
+              Add Lead
+            </Button>
             {hasActiveFilters && (
               <Button
                 type="button"
@@ -580,11 +597,9 @@ export function LeadsView() {
             const lighthouse = listing.rawPayload?.lighthouse;
             const shortlistMeta = getListingShortlist(listing);
             const isShortlisted = isListingShortlisted(listing);
-            const isEditing = editingId === listing.id;
             const isBusy = activeAction?.listingId === listing.id;
             const enrichingThis = isBusy && activeAction?.type === "enrich";
             const auditingThis = isBusy && activeAction?.type === "audit";
-            const savingThis = isBusy && activeAction?.type === "save";
             const feedback = feedbackById[listing.id];
 
             const effectiveEmail = listing.email || enrichment?.email || null;
@@ -595,388 +610,251 @@ export function LeadsView() {
                 key={listing.id}
                 className="bg-[#0d0d0d] border border-zinc-700 hover:border-zinc-600 transition-colors rounded-xl p-5 space-y-4"
               >
-                {isEditing ? (
-                  <div className="space-y-4">
-                    <div className="flex items-center justify-between">
-                      <h3 className="text-sm font-semibold text-white">
-                        Edit Lead Record
-                      </h3>
-                      <button
-                        type="button"
-                        onClick={cancelEditing}
-                        className="text-zinc-400 hover:text-white"
-                        aria-label="Cancel editing"
-                      >
-                        <X className="w-4 h-4" />
-                      </button>
-                    </div>
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                      <div>
-                        <label className="block text-xs text-zinc-400 mb-1">
-                          Business Name *
-                        </label>
-                        <input
-                          type="text"
-                          value={editDraft.businessName}
-                          onChange={(e) =>
-                            setEditDraft((prev) => ({
-                              ...prev,
-                              businessName: e.target.value,
-                            }))
-                          }
-                          className="w-full bg-zinc-950 border border-zinc-700 focus:border-zinc-500 focus:outline-none rounded-lg px-3 py-2 text-sm text-white"
-                        />
-                      </div>
-
-                      <div>
-                        <label className="block text-xs text-zinc-400 mb-1">
-                          Website URL
-                        </label>
-                        <input
-                          type="text"
-                          value={editDraft.websiteUrl}
-                          onChange={(e) =>
-                            setEditDraft((prev) => ({
-                              ...prev,
-                              websiteUrl: e.target.value,
-                            }))
-                          }
-                          placeholder="https://example.com"
-                          className="w-full bg-zinc-950 border border-zinc-700 focus:border-zinc-500 focus:outline-none rounded-lg px-3 py-2 text-sm text-white"
-                        />
-                      </div>
-
-                      <div>
-                        <label className="block text-xs text-zinc-400 mb-1">
-                          Email
-                        </label>
-                        <input
-                          type="email"
-                          value={editDraft.email}
-                          onChange={(e) =>
-                            setEditDraft((prev) => ({
-                              ...prev,
-                              email: e.target.value,
-                            }))
-                          }
-                          placeholder="contact@example.com"
-                          className="w-full bg-zinc-950 border border-zinc-700 focus:border-zinc-500 focus:outline-none rounded-lg px-3 py-2 text-sm text-white"
-                        />
-                      </div>
-
-                      <div>
-                        <label className="block text-xs text-zinc-400 mb-1">
-                          Phone
-                        </label>
-                        <input
-                          type="text"
-                          value={editDraft.phone}
-                          onChange={(e) =>
-                            setEditDraft((prev) => ({
-                              ...prev,
-                              phone: e.target.value,
-                            }))
-                          }
-                          placeholder="+61 ..."
-                          className="w-full bg-zinc-950 border border-zinc-700 focus:border-zinc-500 focus:outline-none rounded-lg px-3 py-2 text-sm text-white"
-                        />
-                      </div>
-
-                      <div className="md:col-span-2">
-                        <label className="block text-xs text-zinc-400 mb-1">
-                          Address
-                        </label>
-                        <input
-                          type="text"
-                          value={editDraft.address}
-                          onChange={(e) =>
-                            setEditDraft((prev) => ({
-                              ...prev,
-                              address: e.target.value,
-                            }))
-                          }
-                          className="w-full bg-zinc-950 border border-zinc-700 focus:border-zinc-500 focus:outline-none rounded-lg px-3 py-2 text-sm text-white"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="flex items-center justify-end gap-2">
-                      <Button
-                        type="button"
-                        variant="secondary"
-                        onClick={cancelEditing}
-                        disabled={savingThis}
-                      >
-                        Cancel
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="primary"
-                        disabled={savingThis}
-                        onClick={() => void handleSaveEdit(listing)}
-                      >
-                        {savingThis ? (
-                          <>
-                            <Loader2 className="w-4 h-4 mr-1.5 animate-spin" />
-                            Saving...
-                          </>
-                        ) : (
-                          <>
-                            <Save className="w-4 h-4 mr-1.5" />
-                            Save Changes
-                          </>
-                        )}
-                      </Button>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="flex flex-col xl:flex-row xl:items-start xl:justify-between gap-4">
-                    {/* Left Column: Core Business Info & Signals */}
-                    <div className="space-y-2.5 min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="text-base font-semibold text-white">
-                          <Link
-                            href={`/dashboard/leads/${listing.id}`}
-                            className="hover:text-sky-400 hover:underline underline-offset-4 transition-colors"
-                          >
-                            {listing.businessName}
-                          </Link>
-                        </h3>
-
-                        <span
-                          className={`text-[11px] font-medium px-2.5 py-0.5 rounded-full border ${
-                            SOURCE_BADGE_STYLES[listing.sourceType] ??
-                            "bg-zinc-800 text-zinc-300 border-zinc-700"
-                          }`}
+                <div className="flex flex-col xl:flex-row xl:items-start xl:justify-between gap-4">
+                  {/* Left Column: Core Business Info & Signals */}
+                  <div className="space-y-2.5 min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h3 className="text-base font-semibold text-white">
+                        <Link
+                          href={`/dashboard/leads/${listing.id}`}
+                          className="hover:text-sky-400 hover:underline underline-offset-4 transition-colors"
                         >
-                          {listing.sourceName || listing.sourceType}
+                          {listing.businessName}
+                        </Link>
+                      </h3>
+
+                      <span
+                        className={`text-[11px] font-medium px-2.5 py-0.5 rounded-full border ${
+                          SOURCE_BADGE_STYLES[listing.sourceType] ??
+                          "bg-zinc-800 text-zinc-300 border-zinc-700"
+                        }`}
+                      >
+                        {listing.sourceName || listing.sourceType}
+                      </span>
+
+                      {isShortlisted && (
+                        <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2.5 py-0.5 rounded-full border bg-amber-950/60 text-amber-300 border-amber-700/60">
+                          <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
+                          Shortlisted
+                          {shortlistMeta?.categories?.length
+                            ? ` (${shortlistMeta.categories.join(", ")})`
+                            : ""}
                         </span>
+                      )}
 
-                        {isShortlisted && (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-medium px-2.5 py-0.5 rounded-full border bg-amber-950/60 text-amber-300 border-amber-700/60">
-                            <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
-                            Shortlisted
-                            {shortlistMeta?.categories?.length
-                              ? ` (${shortlistMeta.categories.join(", ")})`
-                              : ""}
-                          </span>
-                        )}
-
-                        {listing.campaign?.name && (
-                          <span className="text-[11px] text-zinc-400 bg-zinc-900 border border-zinc-800 px-2.5 py-0.5 rounded-full">
-                            {listing.campaign.name}
-                          </span>
-                        )}
-                      </div>
-
-                      {/* Website, Email, Phone, Address */}
-                      <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs text-zinc-300">
-                        {listing.websiteUrl ? (
-                          <a
-                            href={listing.websiteUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 text-sky-400 hover:text-sky-300 underline underline-offset-2"
-                          >
-                            <Globe className="w-3.5 h-3.5 shrink-0" />
-                            <span className="truncate max-w-65">
-                              {listing.normalizedDomain || listing.websiteUrl}
-                            </span>
-                            <ExternalLink className="w-3 h-3 shrink-0" />
-                          </a>
-                        ) : (
-                          <span className="inline-flex items-center gap-1.5 text-zinc-500">
-                            <Globe className="w-3.5 h-3.5" />
-                            No website URL
-                          </span>
-                        )}
-
-                        <span className="inline-flex items-center gap-1.5">
-                          <Mail className="w-3.5 h-3.5 text-zinc-500" />
-                          {effectiveEmail ? (
-                            <a
-                              href={`mailto:${effectiveEmail}`}
-                              className="hover:text-white"
-                            >
-                              {effectiveEmail}
-                            </a>
-                          ) : (
-                            <span className="text-zinc-500">No email</span>
-                          )}
+                      {listing.campaign?.name && (
+                        <span className="text-[11px] text-zinc-400 bg-zinc-900 border border-zinc-800 px-2.5 py-0.5 rounded-full">
+                          {listing.campaign.name}
                         </span>
-
-                        <span className="inline-flex items-center gap-1.5">
-                          <Phone className="w-3.5 h-3.5 text-zinc-500" />
-                          {effectivePhone ? (
-                            <span>{effectivePhone}</span>
-                          ) : (
-                            <span className="text-zinc-500">No phone</span>
-                          )}
-                        </span>
-
-                        {listing.address && (
-                          <span className="inline-flex items-center gap-1.5">
-                            <MapPin className="w-3.5 h-3.5 text-zinc-500" />
-                            <span>{listing.address}</span>
-                          </span>
-                        )}
-                      </div>
-
-                      {/* Enrichment & Lighthouse Signal Pills */}
-                      {(enrichment || lighthouse) && (
-                        <div className="flex flex-wrap items-center gap-2 pt-1">
-                          {enrichment && (
-                            <>
-                              <span
-                                className={`inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded border ${
-                                  enrichment.hasHttps
-                                    ? "bg-emerald-950/40 text-emerald-300 border-emerald-800/60"
-                                    : "bg-red-950/40 text-red-300 border-red-800/60"
-                                }`}
-                              >
-                                {enrichment.hasHttps ? (
-                                  <CheckCircle2 className="w-3 h-3" />
-                                ) : (
-                                  <ShieldAlert className="w-3 h-3" />
-                                )}
-                                {enrichment.hasHttps ? "HTTPS" : "No HTTPS"}
-                              </span>
-
-                              <span
-                                className={`text-[11px] px-2 py-0.5 rounded border ${
-                                  enrichment.hasViewport
-                                    ? "bg-zinc-900 text-zinc-300 border-zinc-700"
-                                    : "bg-amber-950/40 text-amber-300 border-amber-800/60"
-                                }`}
-                              >
-                                {enrichment.hasViewport
-                                  ? "Mobile Viewport"
-                                  : "Missing Viewport"}
-                              </span>
-
-                              <span
-                                className={`text-[11px] px-2 py-0.5 rounded border ${
-                                  enrichment.hasMetaDescription
-                                    ? "bg-zinc-900 text-zinc-300 border-zinc-700"
-                                    : "bg-amber-950/40 text-amber-300 border-amber-800/60"
-                                }`}
-                              >
-                                {enrichment.hasMetaDescription
-                                  ? "Meta Description"
-                                  : "Missing Meta"}
-                              </span>
-
-                              <span
-                                className={`text-[11px] px-2 py-0.5 rounded border ${
-                                  enrichment.hasForm
-                                    ? "bg-zinc-900 text-zinc-300 border-zinc-700"
-                                    : "bg-amber-950/40 text-amber-300 border-amber-800/60"
-                                }`}
-                              >
-                                {enrichment.hasForm
-                                  ? "Lead Form Found"
-                                  : "No Lead Form"}
-                              </span>
-                            </>
-                          )}
-
-                          {lighthouse && !lighthouse.error && (
-                            <>
-                              <span
-                                className={`text-[11px] font-medium px-2 py-0.5 rounded border ${getScoreBadgeClasses(
-                                  lighthouse.performanceScore,
-                                )}`}
-                              >
-                                Perf:{" "}
-                                {lighthouse.performanceScore !== null
-                                  ? Math.round(lighthouse.performanceScore)
-                                  : "—"}
-                              </span>
-                              <span
-                                className={`text-[11px] font-medium px-2 py-0.5 rounded border ${getScoreBadgeClasses(
-                                  lighthouse.seoScore,
-                                )}`}
-                              >
-                                SEO:{" "}
-                                {lighthouse.seoScore !== null
-                                  ? Math.round(lighthouse.seoScore)
-                                  : "—"}
-                              </span>
-                              <span
-                                className={`text-[11px] font-medium px-2 py-0.5 rounded border ${getScoreBadgeClasses(
-                                  lighthouse.accessibilityScore,
-                                )}`}
-                              >
-                                A11y:{" "}
-                                {lighthouse.accessibilityScore !== null
-                                  ? Math.round(lighthouse.accessibilityScore)
-                                  : "—"}
-                              </span>
-                            </>
-                          )}
-
-                          {lighthouse?.error && (
-                            <span className="text-[11px] px-2 py-0.5 rounded border bg-red-950/40 text-red-300 border-red-800/60">
-                              Audit error: {lighthouse.error}
-                            </span>
-                          )}
-                        </div>
                       )}
                     </div>
 
-                    {/* Right Column: Actions */}
-                    <div className="flex flex-wrap items-center gap-2 shrink-0">
-                      <Button
-                        type="button"
-                        variant="secondary"
-                        disabled={activeAction !== null || !listing.websiteUrl}
-                        onClick={() => void handleSingleEnrich(listing)}
-                      >
-                        {enrichingThis ? (
-                          <>
-                            <Loader2 className="w-4 h-4 mr-1.5 animate-spin" />
-                            Enriching...
-                          </>
-                        ) : (
-                          <>
-                            <Sparkles className="w-4 h-4 mr-1.5" />
-                            Enrich
-                          </>
-                        )}
-                      </Button>
+                    {/* Website, Email, Phone, Address */}
+                    <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs text-zinc-300">
+                      {listing.websiteUrl ? (
+                        <a
+                          href={listing.websiteUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1.5 text-sky-400 hover:text-sky-300 underline underline-offset-2"
+                        >
+                          <Globe className="w-3.5 h-3.5 shrink-0" />
+                          <span className="truncate max-w-65">
+                            {listing.normalizedDomain || listing.websiteUrl}
+                          </span>
+                          <ExternalLink className="w-3 h-3 shrink-0" />
+                        </a>
+                      ) : (
+                        <span className="inline-flex items-center gap-1.5 text-zinc-500">
+                          <Globe className="w-3.5 h-3.5" />
+                          No website URL
+                        </span>
+                      )}
 
-                      <Button
-                        type="button"
-                        variant="secondary"
-                        disabled={activeAction !== null || !listing.websiteUrl}
-                        onClick={() => void handleSingleAudit(listing)}
-                      >
-                        {auditingThis ? (
-                          <>
-                            <Loader2 className="w-4 h-4 mr-1.5 animate-spin" />
-                            Auditing...
-                          </>
+                      <span className="inline-flex items-center gap-1.5">
+                        <Mail className="w-3.5 h-3.5 text-zinc-500" />
+                        {effectiveEmail ? (
+                          <a
+                            href={`mailto:${effectiveEmail}`}
+                            className="hover:text-white"
+                          >
+                            {effectiveEmail}
+                          </a>
                         ) : (
-                          <>
-                            <Gauge className="w-4 h-4 mr-1.5" />
-                            Audit
-                          </>
+                          <span className="text-zinc-500">No email</span>
                         )}
-                      </Button>
+                      </span>
 
-                      <Button
-                        type="button"
-                        variant="secondary"
-                        disabled={activeAction !== null}
-                        onClick={() => startEditing(listing)}
-                      >
-                        <Edit3 className="w-4 h-4 mr-1.5" />
-                        Edit
-                      </Button>
+                      <span className="inline-flex items-center gap-1.5">
+                        <Phone className="w-3.5 h-3.5 text-zinc-500" />
+                        {effectivePhone ? (
+                          <span>{effectivePhone}</span>
+                        ) : (
+                          <span className="text-zinc-500">No phone</span>
+                        )}
+                      </span>
+
+                      {listing.address && (
+                        <span className="inline-flex items-center gap-1.5">
+                          <MapPin className="w-3.5 h-3.5 text-zinc-500" />
+                          <span>{listing.address}</span>
+                        </span>
+                      )}
                     </div>
+
+                    {/* Enrichment & Lighthouse Signal Pills */}
+                    {(enrichment || lighthouse) && (
+                      <div className="flex flex-wrap items-center gap-2 pt-1">
+                        {enrichment && (
+                          <>
+                            <span
+                              className={`inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded border ${
+                                enrichment.hasHttps
+                                  ? "bg-emerald-950/40 text-emerald-300 border-emerald-800/60"
+                                  : "bg-red-950/40 text-red-300 border-red-800/60"
+                              }`}
+                            >
+                              {enrichment.hasHttps ? (
+                                <CheckCircle2 className="w-3 h-3" />
+                              ) : (
+                                <ShieldAlert className="w-3 h-3" />
+                              )}
+                              {enrichment.hasHttps ? "HTTPS" : "No HTTPS"}
+                            </span>
+
+                            <span
+                              className={`text-[11px] px-2 py-0.5 rounded border ${
+                                enrichment.hasViewport
+                                  ? "bg-zinc-900 text-zinc-300 border-zinc-700"
+                                  : "bg-amber-950/40 text-amber-300 border-amber-800/60"
+                              }`}
+                            >
+                              {enrichment.hasViewport
+                                ? "Mobile Viewport"
+                                : "Missing Viewport"}
+                            </span>
+
+                            <span
+                              className={`text-[11px] px-2 py-0.5 rounded border ${
+                                enrichment.hasMetaDescription
+                                  ? "bg-zinc-900 text-zinc-300 border-zinc-700"
+                                  : "bg-amber-950/40 text-amber-300 border-amber-800/60"
+                              }`}
+                            >
+                              {enrichment.hasMetaDescription
+                                ? "Meta Description"
+                                : "Missing Meta"}
+                            </span>
+
+                            <span
+                              className={`text-[11px] px-2 py-0.5 rounded border ${
+                                enrichment.hasForm
+                                  ? "bg-zinc-900 text-zinc-300 border-zinc-700"
+                                  : "bg-amber-950/40 text-amber-300 border-amber-800/60"
+                              }`}
+                            >
+                              {enrichment.hasForm
+                                ? "Lead Form Found"
+                                : "No Lead Form"}
+                            </span>
+                          </>
+                        )}
+
+                        {lighthouse && !lighthouse.error && (
+                          <>
+                            <span
+                              className={`text-[11px] font-medium px-2 py-0.5 rounded border ${getScoreBadgeClasses(
+                                lighthouse.performanceScore,
+                              )}`}
+                            >
+                              Perf:{" "}
+                              {lighthouse.performanceScore !== null
+                                ? Math.round(lighthouse.performanceScore)
+                                : "—"}
+                            </span>
+                            <span
+                              className={`text-[11px] font-medium px-2 py-0.5 rounded border ${getScoreBadgeClasses(
+                                lighthouse.seoScore,
+                              )}`}
+                            >
+                              SEO:{" "}
+                              {lighthouse.seoScore !== null
+                                ? Math.round(lighthouse.seoScore)
+                                : "—"}
+                            </span>
+                            <span
+                              className={`text-[11px] font-medium px-2 py-0.5 rounded border ${getScoreBadgeClasses(
+                                lighthouse.accessibilityScore,
+                              )}`}
+                            >
+                              A11y:{" "}
+                              {lighthouse.accessibilityScore !== null
+                                ? Math.round(lighthouse.accessibilityScore)
+                                : "—"}
+                            </span>
+                          </>
+                        )}
+
+                        {lighthouse?.error && (
+                          <span className="text-[11px] px-2 py-0.5 rounded border bg-red-950/40 text-red-300 border-red-800/60">
+                            Audit error: {lighthouse.error}
+                          </span>
+                        )}
+                      </div>
+                    )}
                   </div>
-                )}
+
+                  {/* Right Column: Actions */}
+                  <div className="flex flex-wrap items-center gap-2 shrink-0">
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      disabled={activeAction !== null || !listing.websiteUrl}
+                      onClick={() => void handleSingleEnrich(listing)}
+                    >
+                      {enrichingThis ? (
+                        <>
+                          <Loader2 className="w-4 h-4 mr-1.5 animate-spin" />
+                          Enriching...
+                        </>
+                      ) : (
+                        <>
+                          <Sparkles className="w-4 h-4 mr-1.5" />
+                          Enrich
+                        </>
+                      )}
+                    </Button>
+
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      disabled={activeAction !== null || !listing.websiteUrl}
+                      onClick={() => void handleSingleAudit(listing)}
+                    >
+                      {auditingThis ? (
+                        <>
+                          <Loader2 className="w-4 h-4 mr-1.5 animate-spin" />
+                          Auditing...
+                        </>
+                      ) : (
+                        <>
+                          <Gauge className="w-4 h-4 mr-1.5" />
+                          Audit
+                        </>
+                      )}
+                    </Button>
+
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      disabled={activeAction !== null}
+                      onClick={() => openEditModal(listing)}
+                    >
+                      <Edit3 className="w-4 h-4 mr-1.5" />
+                      Edit
+                    </Button>
+                  </div>
+                </div>
 
                 {feedback && (
                   <div
@@ -1033,6 +911,17 @@ export function LeadsView() {
           )}
         </div>
       )}
+
+      <ListingFormModal
+        isOpen={modalOpen}
+        listing={modalListing}
+        campaigns={campaigns}
+        defaultCampaignId={campaignId}
+        submitting={modalSubmitting}
+        error={modalError}
+        onClose={closeModal}
+        onSubmit={handleModalSubmit}
+      />
     </div>
   );
 }

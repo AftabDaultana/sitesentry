@@ -198,4 +198,16 @@ export class OutreachController {
   ) {
     return this.outreachService.listReplies(req.user.id, id);
   }
+
+  @Delete('follow-ups/:id')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Delete a pending/draft follow-up email',
+  })
+  removeFollowUp(
+    @Req() req: AuthenticatedRequest,
+    @Param('id', new ParseUUIDPipe({ version: '4' })) id: string,
+  ) {
+    return this.outreachService.removeFollowUp(req.user.id, id);
+  }
 }

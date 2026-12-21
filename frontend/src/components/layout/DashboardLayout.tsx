@@ -22,6 +22,7 @@ const CORE_NAV_ITEMS: NavItem[] = [
   { label: "Campaigns", href: "/dashboard/campaigns" },
   { label: "Leads", href: "/dashboard/leads" },
   { label: "Audits", href: "/dashboard/audits" },
+  { label: "Inbox", href: "/dashboard/inbox" },
   { label: "Profile", href: "/dashboard/profile" },
 ];
 
@@ -29,6 +30,7 @@ const ORG_REQUIRED_PREFIXES = [
   "/dashboard/campaigns",
   "/dashboard/leads",
   "/dashboard/audits",
+  "/dashboard/inbox",
 ];
 
 type MembershipState = "ACCEPTED" | "PENDING" | "REJECTED" | "NONE" | null;

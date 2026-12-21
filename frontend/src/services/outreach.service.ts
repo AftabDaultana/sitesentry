@@ -1,9 +1,16 @@
 import { api } from "@/services/api";
 import type {
+  CancelFollowUpResponse,
+  GenerateFollowUpPayload,
   GenerateOutreachDraftsPayload,
   GenerateOutreachDraftsResponse,
+  ImapConfigPayload,
+  ImapSyncResponse,
   OutreachDraft,
   OutreachDraftStatus,
+  OutreachFollowUp,
+  OutreachReply,
+  SendFollowUpResponse,
   SendOutreachDraftsResponse,
   UpdateOutreachDraftPayload,
   UpsertUserEmailConfigurationPayload,
@@ -24,6 +31,16 @@ export const userEmailConfigService = {
   ): Promise<UserEmailConfiguration> {
     const { data } = await api.put<UserEmailConfiguration>(
       "/user-email-configuration",
+      payload,
+    );
+    return data;
+  },
+
+  async updateImap(
+    payload: ImapConfigPayload,
+  ): Promise<UserEmailConfiguration> {
+    const { data } = await api.patch<UserEmailConfiguration>(
+      "/user-email-configuration/imap",
       payload,
     );
     return data;
@@ -89,6 +106,64 @@ export const outreachService = {
     const { data } = await api.post<SendOutreachDraftsResponse>(
       "/outreach/drafts/send",
       { draftIds },
+    );
+    return data;
+  },
+
+  async listFollowUps(draftId: string): Promise<OutreachFollowUp[]> {
+    const { data } = await api.get<OutreachFollowUp[]>(
+      `/outreach/drafts/${draftId}/follow-ups`,
+    );
+    return data;
+  },
+
+  async generateFollowUp(
+    draftId: string,
+    payload?: GenerateFollowUpPayload,
+  ): Promise<OutreachFollowUp> {
+    const { data } = await api.post<OutreachFollowUp>(
+      `/outreach/drafts/${draftId}/follow-ups/generate`,
+      payload ?? {},
+    );
+    return data;
+  },
+
+  async sendFollowUp(followUpId: string): Promise<SendOutreachDraftsResponse> {
+    const { data } = await api.post<SendOutreachDraftsResponse>(
+      "/outreach/follow-ups/send",
+      { draftIds: [followUpId] },
+    );
+    return data;
+  },
+
+  async cancelFollowUp(followUpId: string): Promise<CancelFollowUpResponse> {
+    const { data } = await api.post<CancelFollowUpResponse>(
+      `/outreach/follow-ups/${followUpId}/cancel`,
+    );
+    return data;
+  },
+
+  async listReplies(draftId: string): Promise<OutreachReply[]> {
+    const { data } = await api.get<OutreachReply[]>(
+      `/outreach/drafts/${draftId}/replies`,
+    );
+    return data.map((reply) => ({
+      ...reply,
+      bodyText: reply.bodyText ?? reply.snippet ?? "",
+      snippet: reply.snippet ?? reply.bodyText ?? "",
+    }));
+  },
+
+  async syncReplies(): Promise<ImapSyncResponse> {
+    const { data } = await api.post<ImapSyncResponse>("/outreach/replies/sync");
+    return data;
+  },
+
+  async deleteFollowUp(
+    followUpId: string,
+  ): Promise<{ deleted: boolean; id: string }> {
+    const { data } = await api.delete<{ deleted: boolean; id: string }>(
+      `/outreach/follow-ups/${followUpId}`,
     );
     return data;
   },

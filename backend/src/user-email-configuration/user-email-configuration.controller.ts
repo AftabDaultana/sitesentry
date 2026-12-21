@@ -5,6 +5,7 @@ import {
   Get,
   HttpCode,
   HttpStatus,
+  Patch,
   Post,
   Put,
   Req,
@@ -21,6 +22,7 @@ import {
 import { UpsertUserEmailConfigurationDto } from './dto/upsert-user-email-configuration.js';
 import { EmailTransporterService } from './email-transporter.service.js';
 import { UserEmailConfigurationService } from './user-email-configuration.service.js';
+import { UpdateImapConfigDto } from './dto/update-imap-config.dto.js';
 
 interface AuthenticatedRequest {
   user: {
@@ -89,5 +91,21 @@ export class UserEmailConfigurationController {
   })
   removeMine(@Req() req: AuthenticatedRequest) {
     return this.configService.remove(req.user.id);
+  }
+
+  @Patch('imap')
+  @ApiOperation({
+    summary: 'Update IMAP reply-polling settings for current user',
+  })
+  @ApiBody({ type: UpdateImapConfigDto })
+  @ApiResponse({
+    status: 200,
+    description: 'IMAP configuration updated successfully.',
+  })
+  updateImap(
+    @Req() req: AuthenticatedRequest,
+    @Body() dto: UpdateImapConfigDto,
+  ) {
+    return this.configService.updateImap(req.user.id, dto);
   }
 }

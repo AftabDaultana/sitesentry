@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import {
   AlertTriangle,
   CheckCircle2,
+  Inbox,
   Loader2,
   Mail,
   ShieldCheck,
@@ -21,6 +22,17 @@ interface SmtpSettingsModalProps {
   onSaved?: (config: UserEmailConfiguration | null) => void;
 }
 
+function formatSyncTimestamp(iso: string | null | undefined): string | null {
+  if (!iso) return null;
+  const parsed = new Date(iso);
+  if (Number.isNaN(parsed.getTime())) return null;
+  return new Intl.DateTimeFormat("en-PK", {
+    timeZone: "Asia/Karachi",
+    dateStyle: "medium",
+    timeStyle: "short",
+  }).format(parsed);
+}
+
 export function SmtpSettingsModal({
   isOpen,
   onClose,
@@ -29,6 +41,7 @@ export function SmtpSettingsModal({
   const [config, setConfig] = useState<UserEmailConfiguration | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
   const [saving, setSaving] = useState<boolean>(false);
+  const [savingImap, setSavingImap] = useState<boolean>(false);
   const [verifying, setVerifying] = useState<boolean>(false);
   const [deleting, setDeleting] = useState<boolean>(false);
 
@@ -41,12 +54,58 @@ export function SmtpSettingsModal({
   const [secret, setSecret] = useState("");
   const [dailySendLimit, setDailySendLimit] = useState("30");
 
+  const [imapHost, setImapHost] = useState("");
+  const [imapPort, setImapPort] = useState("993");
+  const [imapSecure, setImapSecure] = useState(true);
+  const [imapUser, setImapUser] = useState("");
+  const [imapPassword, setImapPassword] = useState("");
+
   const [feedback, setFeedback] = useState<{
     type: "success" | "error";
     message: string;
   } | null>(null);
 
   const resolvedPort = secure ? 465 : 587;
+
+  const resetFormFields = (existing: UserEmailConfiguration | null) => {
+    if (existing) {
+      setFromName(existing.fromName ?? "");
+      setFromEmail(existing.fromEmail);
+      setReplyToEmail(existing.replyToEmail ?? "");
+      setHost(existing.host);
+      setSecure(
+        existing.port === 465
+          ? true
+          : existing.port === 587
+            ? false
+            : existing.secure,
+      );
+      setUsername(existing.username);
+      setSecret("");
+      setDailySendLimit(String(existing.dailySendLimit));
+
+      setImapHost(existing.imapHost ?? "");
+      setImapPort(String(existing.imapPort ?? 993));
+      setImapSecure(existing.imapSecure ?? true);
+      setImapUser(existing.imapUser ?? "");
+      setImapPassword("");
+    } else {
+      setFromName("");
+      setFromEmail("");
+      setReplyToEmail("");
+      setHost("");
+      setSecure(false);
+      setUsername("");
+      setSecret("");
+      setDailySendLimit("30");
+
+      setImapHost("");
+      setImapPort("993");
+      setImapSecure(true);
+      setImapUser("");
+      setImapPassword("");
+    }
+  };
 
   useEffect(() => {
     if (!isOpen) return;
@@ -60,31 +119,7 @@ export function SmtpSettingsModal({
         const existing = await userEmailConfigService.getMine();
         if (!mounted) return;
         setConfig(existing);
-        if (existing) {
-          setFromName(existing.fromName ?? "");
-          setFromEmail(existing.fromEmail);
-          setReplyToEmail(existing.replyToEmail ?? "");
-          setHost(existing.host);
-          setSecure(
-            existing.port === 465
-              ? true
-              : existing.port === 587
-                ? false
-                : existing.secure,
-          );
-          setUsername(existing.username);
-          setSecret("");
-          setDailySendLimit(String(existing.dailySendLimit));
-        } else {
-          setFromName("");
-          setFromEmail("");
-          setReplyToEmail("");
-          setHost("");
-          setSecure(false);
-          setUsername("");
-          setSecret("");
-          setDailySendLimit("30");
-        }
+        resetFormFields(existing);
       } catch (error) {
         if (mounted) {
           setFeedback({
@@ -107,7 +142,8 @@ export function SmtpSettingsModal({
 
   if (!isOpen) return null;
 
-  const isBusy = loading || saving || verifying || deleting;
+  const isBusy = loading || saving || savingImap || verifying || deleting;
+  const formattedLastSync = formatSyncTimestamp(config?.lastReplySyncAt);
 
   const handleSave = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -158,6 +194,56 @@ export function SmtpSettingsModal({
     }
   };
 
+  const handleSaveImap = async () => {
+    setFeedback(null);
+
+    const parsedImapPort = Number(imapPort);
+    if (!imapHost.trim()) {
+      setFeedback({
+        type: "error",
+        message: "IMAP host is required to enable reply polling.",
+      });
+      return;
+    }
+    if (
+      !Number.isInteger(parsedImapPort) ||
+      parsedImapPort < 1 ||
+      parsedImapPort > 65535
+    ) {
+      setFeedback({
+        type: "error",
+        message: "IMAP port must be a valid port between 1 and 65535.",
+      });
+      return;
+    }
+
+    setSavingImap(true);
+    try {
+      const updated = await userEmailConfigService.updateImap({
+        imapHost: imapHost.trim(),
+        imapPort: parsedImapPort,
+        imapSecure,
+        ...(imapUser.trim() ? { imapUser: imapUser.trim() } : {}),
+        ...(imapPassword.trim() ? { imapPassword: imapPassword.trim() } : {}),
+      });
+
+      setConfig(updated);
+      setImapPassword("");
+      onSaved?.(updated);
+      setFeedback({
+        type: "success",
+        message: "IMAP reply-sync settings saved.",
+      });
+    } catch (error) {
+      setFeedback({
+        type: "error",
+        message: extractAxiosError(error, "Failed to save IMAP settings."),
+      });
+    } finally {
+      setSavingImap(false);
+    }
+  };
+
   const handleVerify = async () => {
     setFeedback(null);
     setVerifying(true);
@@ -192,14 +278,7 @@ export function SmtpSettingsModal({
     try {
       await userEmailConfigService.removeMine();
       setConfig(null);
-      setFromName("");
-      setFromEmail("");
-      setReplyToEmail("");
-      setHost("");
-      setSecure(false);
-      setUsername("");
-      setSecret("");
-      setDailySendLimit("30");
+      resetFormFields(null);
       onSaved?.(null);
       setFeedback({
         type: "success",
@@ -232,10 +311,10 @@ export function SmtpSettingsModal({
                 id="smtp-modal-title"
                 className="text-base font-semibold text-white"
               >
-                SMTP Email Configuration
+                SMTP & IMAP Email Configuration
               </h2>
               <p className="text-xs text-zinc-400">
-                Configure your outbound mail server to send outreach pitches.
+                Configure outbound SMTP sending and inbound IMAP reply polling.
               </p>
             </div>
           </div>
@@ -292,150 +371,274 @@ export function SmtpSettingsModal({
           {loading ? (
             <div className="py-10 flex items-center justify-center gap-2 text-sm text-zinc-400">
               <Loader2 className="w-4 h-4 animate-spin" />
-              Loading SMTP configuration...
+              Loading email configuration...
             </div>
           ) : (
-            <form
-              id="smtp-settings-form"
-              onSubmit={handleSave}
-              className="space-y-4"
-            >
-              {/* Sender Identity */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                <div>
-                  <label className="block text-xs font-medium text-zinc-300 mb-1.5">
-                    From Name
-                  </label>
-                  <input
-                    type="text"
-                    value={fromName}
-                    onChange={(e) => setFromName(e.target.value)}
-                    placeholder="Alex from SiteSentry"
-                    className="w-full h-9.5 bg-zinc-950 border border-zinc-700 focus:border-zinc-500 focus:outline-none rounded-lg px-3 text-sm text-white placeholder:text-zinc-500"
-                  />
+            <div className="space-y-6">
+              <form
+                id="smtp-settings-form"
+                onSubmit={handleSave}
+                className="space-y-4"
+              >
+                {/* Sender Identity */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <div>
+                    <label className="block text-xs font-medium text-zinc-300 mb-1.5">
+                      From Name
+                    </label>
+                    <input
+                      type="text"
+                      value={fromName}
+                      onChange={(e) => setFromName(e.target.value)}
+                      placeholder="Aftab from A.F Tech Hub"
+                      className="w-full h-9.5 bg-zinc-950 border border-zinc-700 focus:border-zinc-500 focus:outline-none rounded-lg px-3 text-sm text-white placeholder:text-zinc-500"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-medium text-zinc-300 mb-1.5">
+                      From Email <span className="text-red-400">*</span>
+                    </label>
+                    <input
+                      type="email"
+                      required
+                      value={fromEmail}
+                      onChange={(e) => setFromEmail(e.target.value)}
+                      placeholder="outreach@aftechhub.com"
+                      className="w-full h-9.5 bg-zinc-950 border border-zinc-700 focus:border-zinc-500 focus:outline-none rounded-lg px-3 text-sm text-white placeholder:text-zinc-500"
+                    />
+                  </div>
                 </div>
 
-                <div>
-                  <label className="block text-xs font-medium text-zinc-300 mb-1.5">
-                    From Email <span className="text-red-400">*</span>
-                  </label>
-                  <input
-                    type="email"
-                    required
-                    value={fromEmail}
-                    onChange={(e) => setFromEmail(e.target.value)}
-                    placeholder="outreach@yourdomain.com"
-                    className="w-full h-9.5 bg-zinc-950 border border-zinc-700 focus:border-zinc-500 focus:outline-none rounded-lg px-3 text-sm text-white placeholder:text-zinc-500"
-                  />
-                </div>
-              </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <div>
+                    <label className="block text-xs font-medium text-zinc-300 mb-1.5">
+                      Reply-To Email
+                    </label>
+                    <input
+                      type="email"
+                      value={replyToEmail}
+                      onChange={(e) => setReplyToEmail(e.target.value)}
+                      placeholder="hello@aftechhub.com"
+                      className="w-full h-9.5 bg-zinc-950 border border-zinc-700 focus:border-zinc-500 focus:outline-none rounded-lg px-3 text-sm text-white placeholder:text-zinc-500"
+                    />
+                  </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                <div>
-                  <label className="block text-xs font-medium text-zinc-300 mb-1.5">
-                    Reply-To Email
-                  </label>
-                  <input
-                    type="email"
-                    value={replyToEmail}
-                    onChange={(e) => setReplyToEmail(e.target.value)}
-                    placeholder="hello@yourdomain.com"
-                    className="w-full h-9.5 bg-zinc-950 border border-zinc-700 focus:border-zinc-500 focus:outline-none rounded-lg px-3 text-sm text-white placeholder:text-zinc-500"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-medium text-zinc-300 mb-1.5">
-                    Daily Send Limit
-                  </label>
-                  <input
-                    type="number"
-                    min={1}
-                    max={500}
-                    value={dailySendLimit}
-                    onChange={(e) => setDailySendLimit(e.target.value)}
-                    className="w-full h-9.5 bg-zinc-950 border border-zinc-700 focus:border-zinc-500 focus:outline-none rounded-lg px-3 text-sm text-white placeholder:text-zinc-500"
-                  />
-                </div>
-              </div>
-
-              {/* SMTP Server */}
-              <div className="grid grid-cols-1 sm:grid-cols-12 gap-3.5 pt-1">
-                <div className="sm:col-span-7">
-                  <label className="block text-xs font-medium text-zinc-300 mb-1.5">
-                    SMTP Host <span className="text-red-400">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={host}
-                    onChange={(e) => setHost(e.target.value)}
-                    placeholder="smtp.hostinger.com"
-                    className="w-full h-9.5 bg-zinc-950 border border-zinc-700 focus:border-zinc-500 focus:outline-none rounded-lg px-3 text-sm text-white placeholder:text-zinc-500"
-                  />
+                  <div>
+                    <label className="block text-xs font-medium text-zinc-300 mb-1.5">
+                      Daily Send Limit
+                    </label>
+                    <input
+                      type="number"
+                      min={1}
+                      max={500}
+                      value={dailySendLimit}
+                      onChange={(e) => setDailySendLimit(e.target.value)}
+                      className="w-full h-9.5 bg-zinc-950 border border-zinc-700 focus:border-zinc-500 focus:outline-none rounded-lg px-3 text-sm text-white placeholder:text-zinc-500"
+                    />
+                  </div>
                 </div>
 
-                <div className="sm:col-span-5">
-                  <label className="block text-xs font-medium text-zinc-300 mb-1.5">
-                    Security / Port
-                  </label>
-                  <label className="w-full h-9.5 bg-zinc-950 border border-zinc-700 rounded-lg px-3 flex items-center justify-between gap-2 text-xs text-zinc-300 cursor-pointer select-none">
-                    <span className="flex items-center gap-2">
+                {/* SMTP Server */}
+                <div className="grid grid-cols-1 sm:grid-cols-12 gap-3.5 pt-1">
+                  <div className="sm:col-span-7">
+                    <label className="block text-xs font-medium text-zinc-300 mb-1.5">
+                      SMTP Host <span className="text-red-400">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={host}
+                      onChange={(e) => setHost(e.target.value)}
+                      placeholder="smtp.hostinger.com"
+                      className="w-full h-9.5 bg-zinc-950 border border-zinc-700 focus:border-zinc-500 focus:outline-none rounded-lg px-3 text-sm text-white placeholder:text-zinc-500"
+                    />
+                  </div>
+
+                  <div className="sm:col-span-5">
+                    <label className="block text-xs font-medium text-zinc-300 mb-1.5">
+                      Security / Port
+                    </label>
+                    <label className="w-full h-9.5 bg-zinc-950 border border-zinc-700 rounded-lg px-3 flex items-center justify-between gap-2 text-xs text-zinc-300 cursor-pointer select-none">
+                      <span className="flex items-center gap-2">
+                        <input
+                          type="checkbox"
+                          checked={secure}
+                          onChange={(e) => setSecure(e.target.checked)}
+                          className="rounded border-zinc-700 bg-zinc-900"
+                        />
+                        <span>SSL/TLS</span>
+                      </span>
+                      <span className="text-zinc-400 font-mono">
+                        Port {resolvedPort}
+                      </span>
+                    </label>
+                  </div>
+                </div>
+
+                {/* SMTP Credentials */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <div>
+                    <label className="block text-xs font-medium text-zinc-300 mb-1.5">
+                      SMTP Username <span className="text-red-400">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={username}
+                      onChange={(e) => setUsername(e.target.value)}
+                      placeholder="outreach@aftechhub.com"
+                      className="w-full h-9.5 bg-zinc-950 border border-zinc-700 focus:border-zinc-500 focus:outline-none rounded-lg px-3 text-sm text-white placeholder:text-zinc-500"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-medium text-zinc-300 mb-1.5">
+                      {config?.hasSecret
+                        ? "New Password / App Password (optional)"
+                        : "Password / App Password"}{" "}
+                      {!config?.hasSecret && (
+                        <span className="text-red-400">*</span>
+                      )}
+                    </label>
+                    <input
+                      type="password"
+                      required={!config?.hasSecret}
+                      value={secret}
+                      onChange={(e) => setSecret(e.target.value)}
+                      placeholder={
+                        config?.hasSecret
+                          ? "•••••••••••••••• (leave blank to keep)"
+                          : "Enter SMTP password"
+                      }
+                      className="w-full h-9.5 bg-zinc-950 border border-zinc-700 focus:border-zinc-500 focus:outline-none rounded-lg px-3 text-sm text-white placeholder:text-zinc-500"
+                    />
+                  </div>
+                </div>
+              </form>
+
+              {/* IMAP Reply-Sync Section */}
+              <div className="border-t border-zinc-800 pt-5 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <Inbox className="w-4 h-4 text-sky-400" />
+                    <div>
+                      <h3 className="text-sm font-semibold text-white">
+                        IMAP Reply Polling
+                      </h3>
+                      <p className="text-xs text-zinc-400">
+                        Syncs inbound replies to mark drafts REPLIED and pause
+                        follow-ups.
+                      </p>
+                    </div>
+                  </div>
+                  {formattedLastSync && (
+                    <span className="text-[11px] text-zinc-400">
+                      Last synced: {formattedLastSync} PKT
+                    </span>
+                  )}
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-12 gap-3.5">
+                  <div className="sm:col-span-6">
+                    <label className="block text-xs font-medium text-zinc-300 mb-1.5">
+                      IMAP Host
+                    </label>
+                    <input
+                      type="text"
+                      value={imapHost}
+                      onChange={(e) => setImapHost(e.target.value)}
+                      placeholder="imap.hostinger.com"
+                      className="w-full h-9.5 bg-zinc-950 border border-zinc-700 focus:border-zinc-500 focus:outline-none rounded-lg px-3 text-sm text-white placeholder:text-zinc-500"
+                    />
+                  </div>
+
+                  <div className="sm:col-span-3">
+                    <label className="block text-xs font-medium text-zinc-300 mb-1.5">
+                      IMAP Port
+                    </label>
+                    <input
+                      type="number"
+                      min={1}
+                      max={65535}
+                      value={imapPort}
+                      onChange={(e) => setImapPort(e.target.value)}
+                      className="w-full h-9.5 bg-zinc-950 border border-zinc-700 focus:border-zinc-500 focus:outline-none rounded-lg px-3 text-sm text-white placeholder:text-zinc-500"
+                    />
+                  </div>
+
+                  <div className="sm:col-span-3">
+                    <label className="block text-xs font-medium text-zinc-300 mb-1.5">
+                      TLS
+                    </label>
+                    <label className="w-full h-9.5 bg-zinc-950 border border-zinc-700 rounded-lg px-3 flex items-center gap-2 text-xs text-zinc-300 cursor-pointer select-none">
                       <input
                         type="checkbox"
-                        checked={secure}
-                        onChange={(e) => setSecure(e.target.checked)}
+                        checked={imapSecure}
+                        onChange={(e) => setImapSecure(e.target.checked)}
                         className="rounded border-zinc-700 bg-zinc-900"
                       />
-                      <span>SSL/TLS</span>
-                    </span>
-                    <span className="text-zinc-400 font-mono">
-                      Port {resolvedPort}
-                    </span>
-                  </label>
-                </div>
-              </div>
-
-              {/* Credentials */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                <div>
-                  <label className="block text-xs font-medium text-zinc-300 mb-1.5">
-                    SMTP Username <span className="text-red-400">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={username}
-                    onChange={(e) => setUsername(e.target.value)}
-                    placeholder="outreach@yourdomain.com"
-                    className="w-full h-9.5 bg-zinc-950 border border-zinc-700 focus:border-zinc-500 focus:outline-none rounded-lg px-3 text-sm text-white placeholder:text-zinc-500"
-                  />
+                      <span>IMAP SSL/TLS</span>
+                    </label>
+                  </div>
                 </div>
 
-                <div>
-                  <label className="block text-xs font-medium text-zinc-300 mb-1.5">
-                    {config?.hasSecret
-                      ? "New Password / App Password (optional)"
-                      : "Password / App Password"}{" "}
-                    {!config?.hasSecret && (
-                      <span className="text-red-400">*</span>
-                    )}
-                  </label>
-                  <input
-                    type="password"
-                    required={!config?.hasSecret}
-                    value={secret}
-                    onChange={(e) => setSecret(e.target.value)}
-                    placeholder={
-                      config?.hasSecret
-                        ? "•••••••••••••••• (leave blank to keep)"
-                        : "Enter SMTP password"
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <div>
+                    <label className="block text-xs font-medium text-zinc-300 mb-1.5">
+                      IMAP Username Override (optional)
+                    </label>
+                    <input
+                      type="text"
+                      value={imapUser}
+                      onChange={(e) => setImapUser(e.target.value)}
+                      placeholder={username || "Defaults to SMTP username"}
+                      className="w-full h-9.5 bg-zinc-950 border border-zinc-700 focus:border-zinc-500 focus:outline-none rounded-lg px-3 text-sm text-white placeholder:text-zinc-500"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-medium text-zinc-300 mb-1.5">
+                      IMAP Password Override (optional)
+                    </label>
+                    <input
+                      type="password"
+                      value={imapPassword}
+                      onChange={(e) => setImapPassword(e.target.value)}
+                      placeholder="Leave blank to reuse SMTP secret"
+                      className="w-full h-9.5 bg-zinc-950 border border-zinc-700 focus:border-zinc-500 focus:outline-none rounded-lg px-3 text-sm text-white placeholder:text-zinc-500"
+                    />
+                  </div>
+                </div>
+
+                <div className="flex justify-end">
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    disabled={isBusy || !config}
+                    title={
+                      !config
+                        ? "Save SMTP settings first to initialize the email config record"
+                        : "Save IMAP reply-sync settings"
                     }
-                    className="w-full h-9.5 bg-zinc-950 border border-zinc-700 focus:border-zinc-500 focus:outline-none rounded-lg px-3 text-sm text-white placeholder:text-zinc-500"
-                  />
+                    onClick={() => void handleSaveImap()}
+                    className="w-auto! whitespace-nowrap px-4"
+                  >
+                    {savingImap ? (
+                      <>
+                        <Loader2 className="w-4 h-4 mr-1.5 animate-spin" />
+                        Saving IMAP...
+                      </>
+                    ) : (
+                      <>
+                        <Inbox className="w-4 h-4 mr-1.5" />
+                        Save IMAP Settings
+                      </>
+                    )}
+                  </Button>
                 </div>
               </div>
-            </form>
+            </div>
           )}
         </div>
 

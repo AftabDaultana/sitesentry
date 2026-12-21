@@ -1,9 +1,12 @@
 import { api } from "./api";
 import type {
   BatchAuditResponse,
+  CreateListingPayload,
   DiscoveredListing,
   ListingLighthouseResponse,
   ListingPlaywrightSnapshotResponse,
+  ManualPsiAuditPayload,
+  ManualPsiAuditResponse,
   PaginatedListingsResponse,
   QueryListingsParams,
   SingleAuditResult,
@@ -25,6 +28,9 @@ export const listingService = {
     }),
 
   findOne: (id: string) => api.get<DiscoveredListing>(`/listings/${id}`),
+
+  create: (payload: CreateListingPayload) =>
+    api.post<DiscoveredListing>("/listings", payload),
 
   update: (id: string, payload: UpdateListingPayload) =>
     api.patch<DiscoveredListing>(`/listings/${id}`, payload),
@@ -73,4 +79,7 @@ export const listingService = {
     );
     return response.data;
   },
+
+  injectManualPsi: (id: string, payload: ManualPsiAuditPayload) =>
+    api.patch<ManualPsiAuditResponse>(`/listings/${id}/manual-psi`, payload),
 };

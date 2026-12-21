@@ -1,19 +1,27 @@
+export type OutreachDraftStatus = "DRAFT" | "SENT" | "FAILED" | "REPLIED";
+
+export type FollowUpStatus = "PENDING" | "SENT" | "FAILED" | "CANCELLED";
+
 export interface UserEmailConfiguration {
   id: string;
-  userId: string;
-  fromName: string | null;
+  fromName?: string | null;
   fromEmail: string;
-  replyToEmail: string | null;
+  replyToEmail?: string | null;
   host: string;
   port: number;
   secure: boolean;
   username: string;
-  hasSecret: boolean;
-  isVerified: boolean;
-  lastVerifiedAt: string | null;
+  hasSecret?: boolean;
   dailySendLimit: number;
-  createdAt: string;
-  updatedAt: string;
+  isVerified: boolean;
+  lastVerifiedAt?: string | null;
+
+  imapHost?: string | null;
+  imapPort?: number | null;
+  imapSecure?: boolean | null;
+  imapUser?: string | null;
+  hasImapSecret?: boolean;
+  lastReplySyncAt?: string | null;
 }
 
 export interface UpsertUserEmailConfigurationPayload {
@@ -33,8 +41,6 @@ export interface VerifyEmailConfigurationResponse {
   verifiedAt: string | null;
   message: string;
 }
-
-export type OutreachDraftStatus = "DRAFT" | "READY" | "SENT" | "FAILED";
 
 export interface OutreachDraftListingSummary {
   id: string;
@@ -102,4 +108,63 @@ export interface SendOutreachDraftsResponse {
   sentCount: number;
   failedCount: number;
   results: SendOutreachDraftResultItem[];
+}
+
+export interface OutreachFollowUp {
+  id: string;
+  outreachDraftId: string;
+  discoveredListingId: string;
+  stepNumber: number;
+  subject: string;
+  body: string;
+  status: FollowUpStatus;
+  scheduledAt: string | null;
+  sentAt: string | null;
+  errorMessage: string | null;
+  createdAt: string;
+}
+
+export interface OutreachReply {
+  id: string;
+  outreachDraftId: string;
+  discoveredListingId?: string;
+  fromEmail: string;
+  subject: string | null;
+  bodyText: string;
+  snippet?: string;
+  messageId: string | null;
+  inReplyTo?: string | null;
+  receivedAt: string;
+}
+
+export interface ImapSyncResponse {
+  syncedCount: number;
+  matchedDraftIds?: string[];
+  repliedDraftIds: string[];
+  lastReplySyncAt: string;
+}
+
+export interface ImapConfigPayload {
+  imapHost: string;
+  imapPort: number;
+  imapSecure: boolean;
+  imapUser?: string;
+  imapPassword?: string;
+}
+
+export interface GenerateFollowUpPayload {
+  stepNumber?: number;
+  delayDays?: number;
+}
+
+export interface SendFollowUpResponse {
+  followUp: OutreachFollowUp;
+  status: FollowUpStatus;
+  messageId?: string | null;
+  errorMessage?: string | null;
+}
+
+export interface CancelFollowUpResponse {
+  followUp: OutreachFollowUp;
+  cancelled: boolean;
 }

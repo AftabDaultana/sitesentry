@@ -6,6 +6,7 @@ import {
 import { PrismaService } from '../prisma/prisma.service.js';
 import { UpsertUserEmailConfigurationDto } from './dto/upsert-user-email-configuration.js';
 import { encryptSmtpSecret } from '../common/utils/smtp-crypto.util.js';
+import { UpdateImapConfigDto } from './dto/update-imap-config.dto.js';
 
 export interface SanitizedUserEmailConfiguration {
   id: string;
@@ -201,5 +202,41 @@ export class UserEmailConfigurationService {
     });
 
     return { deleted: true };
+  }
+
+  async updateImap(
+    userId: string,
+    dto: UpdateImapConfigDto,
+  ): Promise<SanitizedUserEmailConfiguration> {
+    const existing = await this.prisma.userEmailConfiguration.findUnique({
+      where: { userId },
+    });
+
+    if (!existing) {
+      throw new NotFoundException(
+        'Save SMTP email configuration before configuring IMAP.',
+      );
+    }
+
+    const imapHost = dto.imapHost.trim() || null;
+    const imapPort = imapHost ? dto.imapPort : null;
+    const imapSecure = dto.imapSecure;
+
+    const imapChanged =
+      existing.imapHost !== imapHost ||
+      existing.imapPort !== imapPort ||
+      existing.imapSecure !== imapSecure;
+
+    const updated = await this.prisma.userEmailConfiguration.update({
+      where: { userId },
+      data: {
+        imapHost,
+        imapPort,
+        imapSecure,
+        ...(imapChanged ? { lastReplySyncAt: null } : {}),
+      },
+    });
+
+    return this.sanitize(updated);
   }
 }

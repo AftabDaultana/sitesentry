@@ -13,6 +13,15 @@ export type ShortlistCategory =
   | "accessibility"
   | "best_practices";
 
+export interface CreateListingPayload {
+  campaignId: string;
+  businessName: string;
+  websiteUrl?: string;
+  email?: string;
+  phone?: string;
+  address?: string;
+}
+
 export interface ListingShortlistSummary {
   isShortlisted: boolean;
   categories: ShortlistCategory[];
@@ -332,4 +341,24 @@ export function canRunPlaywrightSnapshot(
   listing: Pick<DiscoveredListing, "websiteUrl"> | null | undefined,
 ): boolean {
   return Boolean(listing?.websiteUrl?.trim());
+}
+
+export interface ManualPsiAuditPayload {
+  performanceScore: number;
+  seoScore: number;
+  accessibilityScore: number;
+  bestPracticesScore: number;
+  notes?: string;
+}
+
+export interface ManualPsiAuditResponse {
+  listing: DiscoveredListing;
+  lighthouse: {
+    performanceScore: number | null;
+    seoScore: number | null;
+    accessibilityScore: number | null;
+    bestPracticesScore: number | null;
+    error?: string | null;
+    source?: "MANUAL_PSI";
+  };
 }
