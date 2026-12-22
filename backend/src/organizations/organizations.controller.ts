@@ -87,8 +87,12 @@ export class OrganizationsController {
   @HttpCode(HttpStatus.OK)
   @Roles('ADMIN')
   @ApiOperation({ summary: 'Get Organization details by ID (ADMIN only)' })
-  async findOneForAdmin(@Param('id') id: string) {
-    return this.organizationService.findOneForAdmin(id);
+  async findOneForAdmin(
+    @Param('id') id: string,
+    @Req() req: Request & { user?: any },
+  ) {
+    const userId = req.user?.id ?? req.user?.sub;
+    return this.organizationService.findOneForAdmin(id, userId);
   }
 
   @Get(':id')
@@ -106,15 +110,22 @@ export class OrganizationsController {
   })
   async getJoinRequests(
     @Param('id') id: string,
-    @Query('status') status: 'PENDING' | 'ACCEPTED' | 'REJECTED' | undefined,
+    @Query('status') status: string | undefined,
     @Query('page') page: string | undefined,
     @Query('limit') limit: string | undefined,
     @Req() req: Request & { user?: any },
   ) {
-    return this.organizationService.getJoinRequests(id, req.user.id, status, {
-      page,
-      limit,
-    });
+    const userId = req.user?.id ?? req.user?.sub;
+    const normalizedStatus =
+      status === 'PENDING' || status === 'ACCEPTED' || status === 'REJECTED'
+        ? status
+        : undefined;
+    return this.organizationService.getJoinRequests(
+      id,
+      userId,
+      normalizedStatus,
+      { page, limit },
+    );
   }
 
   @Patch(':id')

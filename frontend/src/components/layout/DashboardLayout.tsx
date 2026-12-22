@@ -11,6 +11,7 @@ import { MouseGradient } from "../ui/MouseGradient";
 import { SmtpSettingsModal } from "../outreach/SmtpSettingsModal";
 import { Mail, Menu, X } from "lucide-react";
 import { Button } from "../ui/Button";
+import { BrandLogo } from "../ui/BrandLogo";
 
 interface NavItem {
   label: string;
@@ -184,12 +185,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
       >
         <div>
           <div className="h-16 px-6 border-b border-zinc-800 flex items-center justify-between">
-            <Link
-              href="/dashboard"
-              className="text-lg font-bold tracking-tight text-white"
-            >
-              SiteSentry
-            </Link>
+            <BrandLogo href="/" size="md" />
             <button
               type="button"
               onClick={() => setSidebarOpen(false)}

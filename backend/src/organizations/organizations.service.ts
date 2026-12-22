@@ -177,34 +177,40 @@ export class OrganizationsService {
   }
 
   async findOne(id: string, userId: string) {
-    const organization = await this.prisma.organization.findUnique({
-      where: { id },
-      select: {
-        id: true,
-        name: true,
-        slug: true,
-        status: true,
-        createdAt: true,
-        updatedAt: true,
-        members: {
-          select: {
-            id: true,
-            userId: true,
-            role: true,
-            status: true,
-            createdAt: true,
-            user: {
-              select: {
-                id: true,
-                name: true,
-                email: true,
-                avatarUrl: true,
+    const [organization, actor] = await Promise.all([
+      this.prisma.organization.findUnique({
+        where: { id },
+        select: {
+          id: true,
+          name: true,
+          slug: true,
+          status: true,
+          createdAt: true,
+          updatedAt: true,
+          members: {
+            select: {
+              id: true,
+              userId: true,
+              role: true,
+              status: true,
+              createdAt: true,
+              user: {
+                select: {
+                  id: true,
+                  name: true,
+                  email: true,
+                  avatarUrl: true,
+                },
               },
             },
           },
         },
-      },
-    });
+      }),
+      this.prisma.user.findUnique({
+        where: { id: userId },
+        select: { role: true },
+      }),
+    ]);
 
     if (!organization) {
       throw new NotFoundException('Organization not found.');
@@ -212,6 +218,9 @@ export class OrganizationsService {
 
     const currentUserMembership =
       organization.members.find((m) => m.userId === userId) ?? null;
+
+    const canViewMembers =
+      actor?.role === 'ADMIN' || currentUserMembership?.status === 'ACCEPTED';
 
     return {
       id: organization.id,
@@ -221,7 +230,7 @@ export class OrganizationsService {
       createdAt: organization.createdAt,
       updatedAt: organization.updatedAt,
       currentUserMembership,
-      members: organization.members,
+      members: canViewMembers ? organization.members : [],
     };
   }
 
@@ -553,11 +562,42 @@ export class OrganizationsService {
       }
     }
 
-    const updatedMembership = await this.prisma.organizationMember.update({
-      where: { id: targetMembership.id },
-      data: {
-        status: dto.status,
-      },
+    const updatedMembership = await this.prisma.$transaction(async (tx) => {
+      if (dto.status === 'ACCEPTED') {
+        const alreadyAcceptedElsewhere = await tx.organizationMember.findFirst({
+          where: {
+            userId: targetMembership.userId,
+            status: 'ACCEPTED',
+            organizationId: { not: organizationId },
+          },
+          select: { id: true },
+        });
+
+        if (alreadyAcceptedElsewhere) {
+          throw new ConflictException(
+            'This user is already an active member of another organization.',
+          );
+        }
+      }
+
+      const result = await tx.organizationMember.updateMany({
+        where: {
+          id: targetMembership.id,
+          organizationId,
+          status: 'PENDING',
+        },
+        data: {
+          status: dto.status,
+        },
+      });
+
+      if (result.count === 0) {
+        throw new ConflictException('This join request was already reviewed.');
+      }
+
+      return tx.organizationMember.findUniqueOrThrow({
+        where: { id: targetMembership.id },
+      });
     });
 
     if (targetMembership.user?.email) {
@@ -684,7 +724,7 @@ export class OrganizationsService {
   }
 
   async leaveOrganization(organizationId: string, userId: string) {
-    const organization = this.prisma.organization.findUnique({
+    const organization = await this.prisma.organization.findUnique({
       where: { id: organizationId },
       select: {
         id: true,
@@ -976,7 +1016,18 @@ export class OrganizationsService {
     return buildPaginatedResponse('organizations', items, total, page, limit);
   }
 
-  async findOneForAdmin(id: string) {
+  async findOneForAdmin(id: string, userId: string) {
+    const actor = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { id: true, role: true },
+    });
+
+    if (!actor || actor.role !== 'ADMIN') {
+      throw new ForbiddenException(
+        'Only a system administrator can view organization details.',
+      );
+    }
+
     const organization = await this.prisma.organization.findUnique({
       where: { id },
       include: {
@@ -1040,7 +1091,7 @@ export class OrganizationsService {
     }
 
     const targetMembership = await this.prisma.organizationMember.findFirst({
-      where: { id: dto.targetMemberId },
+      where: { id: dto.targetMemberId, organizationId },
       select: { id: true, userId: true, role: true, status: true },
     });
 
@@ -1058,7 +1109,7 @@ export class OrganizationsService {
 
     if (targetMembership.status !== 'ACCEPTED') {
       throw new BadRequestException(
-        'Ownership can only br transferred to an ACCEPTED member',
+        'Ownership can only be transferred to an ACCEPTED member',
       );
     }
 
