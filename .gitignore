@@ -26,3 +26,5 @@ pnpm-debug.log*
 
 # Dependencies (handled by nested .gitignore, but kept here as a failsafe)
 node_modules/
+.vercel
+.env*
