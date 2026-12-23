@@ -1,6 +1,6 @@
 import type { NextConfig } from "next";
 
-const devHost = process.env.DEV_ORIGIN_HOST;
+const devHost = process.env.DEV_ORIGIN_HOST ?? process.env.NEXT_PUBLIC_API_URL;
 
 const nextConfig: NextConfig = {
   /* config options here */
