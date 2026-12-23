@@ -5,8 +5,13 @@ import {
   NotFoundException,
   OnModuleDestroy,
 } from '@nestjs/common';
+import {
+  GetObjectCommand,
+  PutObjectCommand,
+  S3Client,
+} from '@aws-sdk/client-s3';
 import { chromium, type Browser, type Page } from 'playwright';
-import { Client as MinioClient } from 'minio';
+import { Readable } from 'node:stream';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { Prisma } from '../generated/prisma/index.js';
 
@@ -82,10 +87,11 @@ export class PlaywrightAuditService implements OnModuleDestroy {
   private browser: Browser | null = null;
   private browserPromise: Promise<Browser> | null = null;
 
-  private minioClient: MinioClient | null = null;
-  private bucketReady = false;
-  private readonly minioBucket =
-    process.env.MINIO_BUCKET || 'sitesentry-snapshots';
+  private s3Client: S3Client | null = null;
+  private readonly storageBucket =
+    process.env.S3_BUCKET_NAME ||
+    process.env.MINIO_BUCKET ||
+    'sitesentry-snapshots';
 
   constructor(private readonly prisma: PrismaService) {}
 
@@ -123,43 +129,53 @@ export class PlaywrightAuditService implements OnModuleDestroy {
     return this.browserPromise;
   }
 
-  private getMinioClient(): MinioClient {
-    if (!this.minioClient) {
-      this.minioClient = new MinioClient({
-        endPoint: process.env.MINIO_ENDPOINT || '127.0.0.1',
-        port: Number(process.env.MINIO_PORT || 9000),
-        useSSL: process.env.MINIO_USE_SSL === 'true',
-        accessKey: process.env.MINIO_ACCESS_KEY || '',
-        secretKey: process.env.MINIO_SECRET_KEY || '',
+  private getS3Client(): S3Client {
+    if (!this.s3Client) {
+      const rawEndpoint = process.env.S3_ENDPOINT;
+      const endpoint = rawEndpoint
+        ? rawEndpoint.replace(/\/+$/, '')
+        : undefined;
+
+      this.s3Client = new S3Client({
+        region: process.env.S3_REGION || 'us-east-1',
+        endpoint,
+        forcePathStyle: true,
+        credentials: {
+          accessKeyId:
+            process.env.S3_ACCESS_KEY_ID || process.env.MINIO_ACCESS_KEY || '',
+          secretAccessKey:
+            process.env.S3_SECRET_ACCESS_KEY ||
+            process.env.MINIO_SECRET_KEY ||
+            '',
+        },
       });
     }
-    return this.minioClient;
-  }
-
-  private async ensureBucket(): Promise<void> {
-    if (this.bucketReady) return;
-
-    const client = this.getMinioClient();
-    const exists = await client.bucketExists(this.minioBucket);
-    if (!exists) {
-      await client.makeBucket(this.minioBucket);
-    }
-    this.bucketReady = true;
+    return this.s3Client;
   }
 
   async getScreenshotBuffer(
     bucket: string,
     objectKey: string,
   ): Promise<Buffer> {
-    const client = this.getMinioClient();
-    const stream = await client.getObject(bucket, objectKey);
+    const client = this.getS3Client();
+    const res = await client.send(
+      new GetObjectCommand({ Bucket: bucket, Key: objectKey }),
+    );
 
-    const chunks: Buffer[] = [];
-    for await (const chunk of stream) {
-      chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+    if (!res.Body) {
+      return Buffer.alloc(0);
     }
 
-    return Buffer.concat(chunks);
+    if (res.Body instanceof Readable) {
+      const chunks: Buffer[] = [];
+      for await (const chunk of res.Body) {
+        chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+      }
+      return Buffer.concat(chunks);
+    }
+
+    const bytes = await res.Body.transformToByteArray();
+    return Buffer.from(bytes);
   }
 
   private async uploadScreenshot(
@@ -168,18 +184,21 @@ export class PlaywrightAuditService implements OnModuleDestroy {
     listingId: string,
     viewport: 'desktop' | 'mobile',
   ): Promise<SnapshotScreenshotRef> {
-    await this.ensureBucket();
-
     const objectKey = `orgs/${organizationId}/listings/${listingId}/${viewport}.png`;
-    const client = this.getMinioClient();
+    const client = this.getS3Client();
 
-    await client.putObject(this.minioBucket, objectKey, buffer, buffer.length, {
-      'Content-Type': 'image/png',
-    });
+    await client.send(
+      new PutObjectCommand({
+        Bucket: this.storageBucket,
+        Key: objectKey,
+        Body: buffer,
+        ContentType: 'image/png',
+      }),
+    );
 
     return {
       viewport,
-      bucket: this.minioBucket,
+      bucket: this.storageBucket,
       objectKey,
       contentType: 'image/png',
       sizeBytes: buffer.length,
@@ -384,7 +403,7 @@ export class PlaywrightAuditService implements OnModuleDestroy {
       );
     } catch (err) {
       this.logger.warn(
-        `Desktop screenshot capture/upload failed for listing ${listingId}: ${
+        `Mobile screenshot capture/upload failed for listing ${listingId}: ${
           err instanceof Error ? err.message : String(err)
         }`,
       );
