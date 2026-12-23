@@ -757,7 +757,7 @@ export class OrganizationsService {
       );
     }
 
-    await this.prisma.organization.delete({
+    await this.prisma.organizationMember.delete({
       where: { id: membership.id },
     });
 
@@ -765,7 +765,7 @@ export class OrganizationsService {
       message:
         membership.status === 'PENDING'
           ? 'Join request cancelled successfully'
-          : 'Left organization successfully. you can now join another organization.',
+          : 'Left organization successfully. You can now join another organization.',
     };
   }
 
@@ -1132,6 +1132,80 @@ export class OrganizationsService {
       message: 'Organization ownership transferred successfully.',
       newOwnerMembership: updatedTarget,
       previousOwnerMembership: updatedCurrentOwner,
+    };
+  }
+
+  async getStats(organizationId: string, userId: string) {
+    const [organization, actor] = await Promise.all([
+      this.prisma.organization.findUnique({
+        where: { id: organizationId },
+        select: {
+          id: true,
+          members: {
+            where: { userId },
+            select: { role: true, status: true },
+          },
+        },
+      }),
+      this.prisma.user.findUnique({
+        where: { id: userId },
+        select: { id: true, role: true },
+      }),
+    ]);
+
+    if (!organization) {
+      throw new NotFoundException('Organization not found.');
+    }
+
+    const membership = organization.members[0];
+    const isAllowed =
+      actor?.role === 'ADMIN' || membership?.status === 'ACCEPTED';
+
+    if (!isAllowed) {
+      throw new ForbiddenException(
+        'Only an active organization member or system administrator can view organization stats.',
+      );
+    }
+
+    const [totalCampaigns, activeCampaigns, discoveredLeads, auditedRows] =
+      await Promise.all([
+        this.prisma.discoveryCampaign.count({
+          where: { organizationId },
+        }),
+        this.prisma.discoveryCampaign.count({
+          where: {
+            organizationId,
+            status: 'RUNNING',
+          },
+        }),
+        this.prisma.discoveredListing.count({
+          where: { organizationId },
+        }),
+        this.prisma.$queryRaw<Array<{ count: bigint }>>`
+        SELECT COUNT(*)::bigint AS count
+        FROM "DiscoveredListing"
+        WHERE "organizationId" = ${organizationId}
+          AND (
+            (
+              "rawPayload"->'lighthouse' IS NOT NULL
+              AND "rawPayload"->'lighthouse'->>'auditedAt' IS NOT NULL
+              AND "rawPayload"->'lighthouse'->>'error' IS NULL
+            )
+            OR (
+              "rawPayload"->'playwrightSnapshot' IS NOT NULL
+              AND "rawPayload"->'playwrightSnapshot'->>'auditedAt' IS NOT NULL
+              AND "rawPayload"->'playwrightSnapshot'->>'error' IS NULL
+            )
+          )
+      `,
+      ]);
+
+    return {
+      organizationId,
+      totalCampaigns,
+      activeCampaigns,
+      discoveredLeads,
+      completedAudits: Number(auditedRows[0]?.count ?? 0),
     };
   }
 }

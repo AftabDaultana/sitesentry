@@ -14,6 +14,14 @@ import type {
   UpdateOrganizationPayload,
 } from "@/types/organization";
 
+export interface OrganizationStats {
+  organizationId: string;
+  totalCampaigns: number;
+  activeCampaigns: number;
+  discoveredLeads: number;
+  completedAudits: number;
+}
+
 export const organizationService = {
   create: (payload: CreateOrganizationPayload) => {
     return api.post<OrganizationDetail>("/organizations", payload);
@@ -34,6 +42,9 @@ export const organizationService = {
   },
 
   findOne: (id: string) => api.get<OrganizationDetail>(`/organizations/${id}`),
+
+  getStats: (id: string) =>
+    api.get<OrganizationStats>(`/organizations/${id}/stats`),
 
   getJoinRequests: (id: string, params?: JoinRequestsQuery) =>
     api.get<PaginatedJoinRequestsResponse>(

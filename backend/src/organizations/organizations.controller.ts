@@ -95,6 +95,20 @@ export class OrganizationsController {
     return this.organizationService.findOneForAdmin(id, userId);
   }
 
+  @Get(':id/stats')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary:
+      'Get campaign, lead, and completed audit counts for an organization',
+  })
+  async getStats(
+    @Param('id') id: string,
+    @Req() req: Request & { user?: any },
+  ) {
+    const userId = req.user?.id ?? req.user?.sub;
+    return this.organizationService.getStats(id, userId);
+  }
+
   @Get(':id')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Get organization details by ID' })

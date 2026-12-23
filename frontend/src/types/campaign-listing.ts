@@ -296,15 +296,6 @@ export interface SingleAuditResponse {
   shortlist?: ListingShortlistSummary | null;
 }
 
-export interface BatchAuditResponse {
-  totalListings: number;
-  audited: number;
-  skipped: number;
-  failed: number;
-  shortlisted: number;
-  avgPerformanceScore: number | null;
-}
-
 export interface BatchAuditItemResult {
   listingId: string;
   businessName: string;
