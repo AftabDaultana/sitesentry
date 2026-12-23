@@ -1,22 +1,41 @@
 import 'dotenv/config';
-import { PrismaService } from '../prisma/prisma.service.js';
-import { seedAdmin } from '../prisma/seed-admin.js';
-import { ConfigService } from '@nestjs/config';
+import { PrismaClient } from '../generated/prisma/client.js';
+import * as bcrypt from 'bcryptjs';
 
-async function run() {
-  const configService = new ConfigService();
-  const prisma = new PrismaService(configService);
+async function main() {
+  const email = (process.env.SEED_ADMIN_EMAIL || 'admin@sitesentry.local')
+    .trim()
+    .toLowerCase();
+  const password = process.env.SEED_ADMIN_PASSWORD || 'ChangeMe123!';
+  const passwordHash = await bcrypt.hash(password, 10);
+
+  const prisma = new PrismaClient();
   await prisma.$connect();
 
   try {
-    const result = await seedAdmin(prisma);
-    console.log('Seed admin result:', result);
+    const user = await prisma.user.upsert({
+      where: { email },
+      update: {
+        passwordHash,
+      },
+      create: {
+        email,
+        passwordHash,
+        role: 'ADMIN',
+      },
+    });
+
+    console.log('Seeded admin user:', {
+      id: user.id,
+      email: user.email,
+      role: user.role,
+    });
   } finally {
     await prisma.$disconnect();
   }
 }
 
-run().catch((err) => {
-  console.error('Seed admin failed:', err);
+main().catch((err) => {
+  console.error('Seed failed:', err);
   process.exit(1);
 });
