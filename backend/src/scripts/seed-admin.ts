@@ -7,9 +7,6 @@ async function main() {
   const url = process.env.DATABASE_URL;
   if (!url) throw new Error('DATABASE_URL is not set');
   const u = new URL(url);
-  console.log(
-    `Seeding host=${u.hostname}:${u.port || 5432} db=${u.pathname.slice(1)}`,
-  );
 
   const email = process.env.SEED_ADMIN_EMAIL?.trim().toLowerCase() ?? '';
   const password = process.env.SEED_ADMIN_PASSWORD;
@@ -25,11 +22,6 @@ async function main() {
       where: { email },
       update: { passwordHash, role: 'ADMIN' },
       create: { email, passwordHash, role: 'ADMIN' },
-    });
-    console.log('Seeded admin user:', {
-      id: user.id,
-      email: user.email,
-      role: user.role,
     });
   } finally {
     await prisma.$disconnect();
